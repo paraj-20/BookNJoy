@@ -1,0 +1,788 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Bookings Management - BookNJoy{% endblock %}
+
+{% block page_title %}Bookings Management{% endblock %}
+{% block page_subtitle %}View and manage all bookings across your platform{% endblock %}
+
+{% block content %}
+<style>
+/* Mobile Responsive Styles for Bookings Table */
+@media (max-width: 768px) {
+    .admin-table {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .admin-table table {
+        min-width: 800px;
+    }
+    
+    .admin-table th,
+    .admin-table td {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .admin-table th:first-child,
+    .admin-table td:first-child {
+        position: sticky;
+        left: 0;
+        background: white;
+        z-index: 10;
+        min-width: 120px;
+    }
+    
+    .admin-table th:last-child,
+    .admin-table td:last-child {
+        position: sticky;
+        right: 0;
+        background: white;
+        z-index: 10;
+        min-width: 100px;
+    }
+    
+    /* Mobile Card View for Small Screens */
+    @media (max-width: 640px) {
+        .admin-table {
+            display: none;
+        }
+        
+        .mobile-bookings {
+            display: block;
+        }
+        
+        .mobile-booking-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .mobile-booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+        
+        .mobile-booking-id {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 1rem;
+        }
+        
+        .mobile-booking-status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .mobile-booking-user {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .mobile-booking-avatar {
+            width: 2rem;
+            height: 2rem;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .mobile-booking-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .mobile-booking-detail {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .mobile-booking-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .mobile-booking-value {
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .mobile-booking-amount {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .mobile-booking-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+    }
+    
+    .mobile-bookings {
+        display: none;
+    }
+}
+
+/* Desktop View */
+@media (min-width: 641px) {
+    .mobile-bookings {
+        display: none;
+    }
+}
+</style>
+
+<!-- Bookings Management Banner -->
+<div class="admin-card mb-8" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">
+    <div class="admin-card-body" style="padding: 2rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h2 style="font-size: 2rem; font-weight: 700; margin: 0 0 0.5rem 0;">Bookings Management</h2>
+                <p style="font-size: 1.125rem; margin: 0; opacity: 0.9;">View and manage all bookings across your platform</p>
+                <div style="display: flex; gap: 2rem; margin-top: 1.5rem;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700;">{{ total_bookings|default:0 }}</div>
+                        <div style="font-size: 0.875rem; opacity: 0.8;">Total Bookings</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700;">{{ paid_bookings|default:0 }}</div>
+                        <div style="font-size: 0.875rem; opacity: 0.8;">Paid</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700;">{{ pending_bookings|default:0 }}</div>
+                        <div style="font-size: 0.875rem; opacity: 0.8;">Pending</div>
+                    </div>
+                </div>
+            </div>
+            <div style="width: 120px; height: 120px; background: rgba(255, 255, 255, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg width="60" height="60" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="opacity: 0.8;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Statistics -->
+<div class="stats-grid responsive-grid-6 mb-8">
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div class="stat-card-title">Total Bookings</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-card-value">{{ total_bookings|default:0 }}</div>
+        <div class="stat-card-change positive">+8% from last month</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div class="stat-card-title">Paid Bookings</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-card-value">{{ paid_bookings|default:0 }}</div>
+        <div class="stat-card-change positive">Confirmed payments</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div class="stat-card-title">Pending Bookings</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-card-value">{{ pending_bookings|default:0 }}</div>
+        <div class="stat-card-change">Awaiting payment</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div class="stat-card-title">Total Revenue</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-card-value">₹{{ total_revenue|default:0|floatformat:0 }}</div>
+        <div class="stat-card-change positive">+23% from last month</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div class="stat-card-title">Online Payments</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-card-value">₹{{ stats.online_payment|floatformat:0 }}</div>
+        <div class="stat-card-change">Paid to BookNJoy</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div class="stat-card-title">Promo Discounts</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-card-value">₹{{ stats.promo_discount|floatformat:0 }}</div>
+        <div class="stat-card-change">{{ stats.bookings_with_promo }} bookings with promo</div>
+    </div>
+</div>
+
+<!-- Filter and Search -->
+<div class="admin-card mb-8">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">Filter Bookings</h3>
+        <p class="admin-card-subtitle">Search and filter bookings by various criteria</p>
+    </div>
+    <div class="admin-card-body">
+        <form method="GET" action="{% url 'booking:admin_booking_list' %}" id="filter-form">
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 200px;">
+                    <label class="form-label">Search Bookings</label>
+                    <div style="position: relative;">
+                        <input type="text" name="search" placeholder="Search by user, turf, or booking ID..." 
+                               class="form-input" style="padding-left: 2.5rem;" 
+                               value="{{ request.GET.search|default:'' }}">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary);">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div style="min-width: 150px;">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="paid" {% if request.GET.status == 'paid' %}selected{% endif %}>Paid</option>
+                        <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                        <option value="refunded" {% if request.GET.status == 'refunded' %}selected{% endif %}>Refunded</option>
+                    </select>
+                </div>
+                <div style="min-width: 150px;">
+                    <label class="form-label">Date From</label>
+                    <input type="date" name="date_from" class="form-input" 
+                           value="{{ request.GET.date_from|default:'' }}">
+                </div>
+                <div style="min-width: 150px;">
+                    <label class="form-label">Date To</label>
+                    <input type="date" name="date_to" class="form-input" 
+                           value="{{ request.GET.date_to|default:'' }}">
+                </div>
+                <div style="min-width: 150px;">
+                    <label class="form-label">Turf</label>
+                    <select name="turf" class="form-select">
+                        <option value="">All Turfs</option>
+                        {% for turf in turfs %}
+                        <option value="{{ turf.id }}" {% if request.GET.turf == turf.id|stringformat:"s" %}selected{% endif %}>{{ turf.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="min-width: 150px;">
+                    <label class="form-label">Payment Type</label>
+                    <select name="payment_type" class="form-select">
+                        <option value="">All Payment Types</option>
+                        <option value="online" {% if request.GET.payment_type == 'online' %}selected{% endif %}>Online Payment</option>
+                        <option value="offline" {% if request.GET.payment_type == 'offline' %}selected{% endif %}>Offline Payment</option>
+                        <option value="advance" {% if request.GET.payment_type == 'advance' %}selected{% endif %}>Advance Payment</option>
+                        <option value="full" {% if request.GET.payment_type == 'full' %}selected{% endif %}>Full Payment</option>
+                    </select>
+                </div>
+                <div style="min-width: 150px;">
+                    <label class="form-label">Promo Code</label>
+                    <select name="promo_code" class="form-select">
+                        <option value="">All Promo Codes</option>
+                        <option value="with_promo" {% if request.GET.promo_code == 'with_promo' %}selected{% endif %}>With Promo Code</option>
+                        <option value="without_promo" {% if request.GET.promo_code == 'without_promo' %}selected{% endif %}>Without Promo Code</option>
+                        {% for promo_code in promo_codes %}
+                        <option value="{{ promo_code }}" {% if request.GET.promo_code == promo_code %}selected{% endif %}>{{ promo_code }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="min-width: 150px;">
+                    <label class="form-label">Amount Range</label>
+                    <select name="amount_range" class="form-select">
+                        <option value="">All Amounts</option>
+                        <option value="0-1000" {% if request.GET.amount_range == '0-1000' %}selected{% endif %}>₹0 - ₹1,000</option>
+                        <option value="1000-5000" {% if request.GET.amount_range == '1000-5000' %}selected{% endif %}>₹1,000 - ₹5,000</option>
+                        <option value="5000+" {% if request.GET.amount_range == '5000+' %}selected{% endif %}>₹5,000+</option>
+                    </select>
+                </div>
+                <div style="display: flex; align-items: end; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.5rem;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        Search
+                    </button>
+                    <a href="{% url 'booking:admin_booking_list' %}" class="btn btn-secondary">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.5rem;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Clear
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bookings Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 class="admin-card-title">All Bookings</h3>
+                <p class="admin-card-subtitle">Manage individual bookings and their status</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-secondary btn-sm">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.25rem;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    Export
+                </button>
+                <a href="{% url 'booking:admin_booking_receipts' %}" class="btn btn-primary btn-sm" style="text-decoration: none;">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.25rem;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    View Receipts
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="admin-card-body" style="padding: 0;">
+        <div class="admin-table">
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>User</th>
+                        <th>Turf</th>
+                        <th>Date & Time</th>
+                        <th>Total Amount</th>
+                        <th>Online Payment</th>
+                        <th>Promo Discount</th>
+                        <th>Venue Payment</th>
+                        <th>Payment Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if bookings %}
+                        {% for booking_receipt in bookings %}
+                        <tr>
+                            <td>
+                                <div style="font-weight: 600; color: var(--primary-color);">
+                                    {% if booking_receipt.type == 'offline' %}
+                                        #{{ booking_receipt.offline_booking.id|default:"N/A" }}
+                                    {% else %}
+                                        #{{ booking_receipt.booking.id|default:"N/A" }}
+                                    {% endif %}
+                                </div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ booking_receipt.booked_on|date:"M d, Y H:i" }}</div>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div style="width: 2rem; height: 2rem; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem;">
+                                        {% if booking_receipt.user %}
+                                            {{ booking_receipt.user.first_name|first|default:booking_receipt.user.username|first|upper }}
+                                        {% elif booking_receipt.customer_name %}
+                                            {{ booking_receipt.customer_name|first|upper }}
+                                        {% else %}
+                                            ?
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 500; color: var(--text-primary);">
+                                            {% if booking_receipt.user %}
+                                                {{ booking_receipt.user.get_full_name|default:booking_receipt.user.username }}
+                                            {% elif booking_receipt.customer_name %}
+                                                {{ booking_receipt.customer_name }}
+                                            {% else %}
+                                                N/A
+                                            {% endif %}
+                                        </div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                            {% if booking_receipt.user %}
+                                                {{ booking_receipt.user.email }}
+                                            {% elif booking_receipt.customer_email %}
+                                                {{ booking_receipt.customer_email }}
+                                            {% else %}
+                                                N/A
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <div style="font-weight: 500; color: var(--text-primary);">
+                                        {% if booking_receipt.turf %}
+                                            {{ booking_receipt.turf.name }}
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </div>
+                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                        {% if booking_receipt.unit %}
+                                            {{ booking_receipt.unit.name }}
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    {% if booking_receipt.slots and booking_receipt.slots.0 %}
+                                        <div style="font-weight: 500; color: var(--text-primary);">{{ booking_receipt.slots.0.date|date:"M d, Y" }}</div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ booking_receipt.slots.0.start_time|time:"H:i" }} - {{ booking_receipt.slots.0.end_time|time:"H:i" }}</div>
+                                    {% else %}
+                                        <div style="font-weight: 500; color: var(--text-primary);">N/A</div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">N/A</div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div style="font-weight: 600; color: var(--text-primary);">₹{{ booking_receipt.total_amount|floatformat:0 }}</div>
+                                {% if booking_receipt.promo_code %}
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Promo: {{ booking_receipt.promo_code }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="font-weight: 500; color: var(--success-color);">₹{{ booking_receipt.online_payment|floatformat:0 }}</div>
+                                {% if booking_receipt.advance_percentage %}
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ booking_receipt.advance_percentage }}% advance</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if booking_receipt.promo_discount > 0 %}
+                                    <div style="font-weight: 500; color: var(--warning-color);">-₹{{ booking_receipt.promo_discount|floatformat:0 }}</div>
+                                {% else %}
+                                    <div style="color: var(--text-secondary);">-</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if booking_receipt.venue_amount > 0 %}
+                                    <div style="font-weight: 500; color: var(--info-color);">₹{{ booking_receipt.venue_amount|floatformat:0 }}</div>
+                                {% else %}
+                                    <div style="color: var(--text-secondary);">-</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="status-badge {% if booking_receipt.payment_type == 'offline' %}inactive{% elif booking_receipt.payment_type == 'advance' %}pending{% else %}active{% endif %}">
+                                    {{ booking_receipt.payment_type|title }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if booking_receipt.status == 'paid' %}
+                                    <span class="status-badge active">Paid</span>
+                                {% elif booking_receipt.status == 'pending' %}
+                                    <span class="status-badge pending">Pending</span>
+                                {% elif booking_receipt.status == 'cancelled' %}
+                                    <span class="status-badge inactive">Cancelled</span>
+                                {% else %}
+                                    <span class="status-badge inactive">{{ booking_receipt.status|title }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    {% if booking_receipt.type == 'offline' %}
+                                        <a href="{% url 'booking:offline_booking_receipt' booking_receipt.offline_booking.id %}" 
+                                           class="btn btn-sm btn-secondary" title="View Receipt" target="_blank">
+                                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                        </a>
+                                    {% elif booking_receipt.booking and booking_receipt.booking.id %}
+                                        <a href="{% url 'booking:booking_receipt' booking_receipt.booking.id %}" 
+                                           class="btn btn-sm btn-secondary" title="View Receipt" target="_blank">
+                                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                        </a>
+                                    {% else %}
+                                        <span class="btn btn-sm btn-secondary" style="opacity: 0.5; cursor: not-allowed;" title="No Receipt Available">
+                                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                        </span>
+                                    {% endif %}
+                                    {% if booking_receipt.status == 'pending' %}
+                                    <button class="btn btn-sm btn-success" title="Mark as Paid">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </button>
+                                    {% endif %}
+                                    <button class="btn btn-sm btn-danger" title="Cancel Booking">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                                <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin: 0 auto 1rem; opacity: 0.5;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                                <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0 0 0.5rem 0;">No bookings found</h3>
+                                <p style="margin: 0 0 1.5rem 0;">Bookings will appear here as users make reservations</p>
+                                <a href="{% url 'booking:admin_analytics' %}" class="btn btn-primary">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.5rem;">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                    View Analytics
+                                </a>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Mobile Bookings View -->
+<div class="mobile-bookings">
+    {% if bookings %}
+        {% for booking_receipt in bookings %}
+        <div class="mobile-booking-card">
+            <div class="mobile-booking-header">
+                <div class="mobile-booking-id">
+                    {% if booking_receipt.type == 'offline' %}
+                        #{{ booking_receipt.offline_booking.id|default:"N/A" }}
+                    {% else %}
+                        #{{ booking_receipt.booking.id|default:"N/A" }}
+                    {% endif %}
+                </div>
+                <div class="mobile-booking-status status-badge {% if booking_receipt.status == 'paid' %}active{% elif booking_receipt.status == 'pending' %}pending{% else %}inactive{% endif %}">
+                    {{ booking_receipt.status|title }}
+                </div>
+            </div>
+            
+            <div class="mobile-booking-user">
+                <div class="mobile-booking-avatar">
+                    {% if booking_receipt.user %}
+                        {{ booking_receipt.user.first_name|first|default:booking_receipt.user.username|first|upper }}
+                    {% elif booking_receipt.customer_name %}
+                        {{ booking_receipt.customer_name|first|upper }}
+                    {% else %}
+                        ?
+                    {% endif %}
+                </div>
+                <div>
+                    <div style="font-weight: 500; color: var(--text-primary);">
+                        {% if booking_receipt.user %}
+                            {{ booking_receipt.user.get_full_name|default:booking_receipt.user.username }}
+                        {% elif booking_receipt.customer_name %}
+                            {{ booking_receipt.customer_name }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                        {% if booking_receipt.user %}
+                            {{ booking_receipt.user.email }}
+                        {% elif booking_receipt.customer_email %}
+                            {{ booking_receipt.customer_email }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mobile-booking-details">
+                <div class="mobile-booking-detail">
+                    <div class="mobile-booking-label">Turf</div>
+                    <div class="mobile-booking-value">
+                        {% if booking_receipt.turf %}
+                            {{ booking_receipt.turf.name }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="mobile-booking-detail">
+                    <div class="mobile-booking-label">Court</div>
+                    <div class="mobile-booking-value">
+                        {% if booking_receipt.unit %}
+                            {{ booking_receipt.unit.name }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="mobile-booking-detail">
+                    <div class="mobile-booking-label">Date</div>
+                    <div class="mobile-booking-value">
+                        {% if booking_receipt.slots and booking_receipt.slots.0 %}
+                            {{ booking_receipt.slots.0.date|date:"M d, Y" }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="mobile-booking-detail">
+                    <div class="mobile-booking-label">Time</div>
+                    <div class="mobile-booking-value">
+                        {% if booking_receipt.slots and booking_receipt.slots.0 %}
+                            {{ booking_receipt.slots.0.start_time|time:"H:i" }} - {{ booking_receipt.slots.0.end_time|time:"H:i" }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 0.75rem;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+                    <div class="mobile-booking-detail">
+                        <div class="mobile-booking-label">Total Amount</div>
+                        <div class="mobile-booking-amount">₹{{ booking_receipt.total_amount|floatformat:0 }}</div>
+                        {% if booking_receipt.promo_code %}
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">Promo: {{ booking_receipt.promo_code }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mobile-booking-detail">
+                        <div class="mobile-booking-label">Payment Type</div>
+                        <div style="font-size: 0.875rem; color: var(--text-primary); font-weight: 500;">
+                            {{ booking_receipt.payment_type|title }}
+                        </div>
+                    </div>
+                    <div class="mobile-booking-detail">
+                        <div class="mobile-booking-label">Online Payment</div>
+                        <div style="font-size: 0.875rem; color: var(--success-color); font-weight: 500;">
+                            ₹{{ booking_receipt.online_payment|floatformat:0 }}
+                        </div>
+                        {% if booking_receipt.advance_percentage %}
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ booking_receipt.advance_percentage }}% advance</div>
+                        {% endif %}
+                    </div>
+                    <div class="mobile-booking-detail">
+                        <div class="mobile-booking-label">Promo Discount</div>
+                        <div style="font-size: 0.875rem; color: var(--warning-color); font-weight: 500;">
+                            {% if booking_receipt.promo_discount > 0 %}
+                                -₹{{ booking_receipt.promo_discount|floatformat:0 }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mobile-booking-detail">
+                        <div class="mobile-booking-label">Venue Payment</div>
+                        <div style="font-size: 0.875rem; color: var(--info-color); font-weight: 500;">
+                            {% if booking_receipt.venue_amount > 0 %}
+                                ₹{{ booking_receipt.venue_amount|floatformat:0 }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mobile-booking-detail">
+                        <div class="mobile-booking-label">Booked On</div>
+                        <div style="font-size: 0.875rem; color: var(--text-primary);">
+                            {{ booking_receipt.booked_on|date:"M d, H:i" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mobile-booking-actions">
+                {% if booking_receipt.type == 'offline' and booking_receipt.offline_booking and booking_receipt.offline_booking.id %}
+                    <a href="{% url 'booking:offline_booking_receipt' booking_receipt.offline_booking.id %}" 
+                       class="btn btn-sm btn-secondary" title="View Receipt" target="_blank">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </a>
+                {% elif booking_receipt.booking and booking_receipt.booking.id %}
+                    <a href="{% url 'booking:booking_receipt' booking_receipt.booking.id %}" 
+                       class="btn btn-sm btn-secondary" title="View Receipt" target="_blank">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </a>
+                {% else %}
+                    <span class="btn btn-sm btn-secondary" style="opacity: 0.5; cursor: not-allowed;" title="No Receipt Available">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </span>
+                {% endif %}
+                
+                {% if booking_receipt.status == 'pending' %}
+                <button class="btn btn-sm btn-success" title="Mark as Paid">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+            <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin: 0 auto 1rem; opacity: 0.5;">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0 0 0.5rem 0;">No bookings found</h3>
+            <p style="margin: 0 0 1.5rem 0;">Bookings will appear here as users make reservations</p>
+            <a href="{% url 'booking:admin_analytics' %}" class="btn btn-primary">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.5rem;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                View Analytics
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

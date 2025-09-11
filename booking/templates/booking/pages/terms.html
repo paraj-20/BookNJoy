@@ -1,0 +1,53 @@
+{% extends 'booking/base.html' %}
+{% block title %}Terms & Conditions - BookNJoy{% endblock %}
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Terms & Conditions</h1>
+  <p class="text-gray-600 mb-6">These Terms govern use of the services provided via <strong>BookNJoy</strong> (the “Platform”) available at <strong>www.booknjoy.co.in</strong>. By creating an account, booking a slot, or using the Platform, you agree to these Terms.</p>
+
+  <div class="space-y-6 text-gray-700">
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">1. Service Nature</h2>
+      <p>BookNJoy acts solely as an online booking facilitator between users and independent turf owners/facility managers. We do not own, operate, manage, or control the facilities. All on‑ground services are provided by the respective turf owners.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">2. Advance‑Only Billing</h2>
+      <p>Payments processed through the Platform are <strong>advance amounts only</strong> to reserve the slot. The balance, if any, is paid directly to the turf owner. Invoices issued by BookNJoy are limited to the advance amount.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">3. No Cancellation / No Refund</h2>
+      <p>All confirmed bookings are <strong>final</strong>. There is <strong>no cancellation</strong> and <strong>no refund</strong> once a slot is booked. Any exceptional adjustments (if offered) are purely at the discretion of the respective turf owner.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">4. Facility Rules & Conduct</h2>
+      <p>Users must comply with the facility’s rules, timings, and safety instructions. The turf owner reserves the right to deny entry or stop play for misconduct or safety concerns without refund.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">5. Liability</h2>
+      <p>BookNJoy is a technology platform and <strong>is not responsible</strong> for any personal injury, loss, damage, theft, or casualty at the facility. All risks related to play, equipment, or premises rest with the user and the facility owner.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">6. Scheduling & Availability</h2>
+      <p>Availability is shown as provided by facility owners. In rare cases of operational issues, owners may adjust schedules. Our role is limited to facilitating alternate slots or forwarding communications where feasible.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">7. Accounts & Fair Use</h2>
+      <p>You are responsible for protecting your account credentials and ensuring accurate information. Misuse, fraud, or abuse of promotional offers may lead to suspension of access.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">8. Taxes</h2>
+      <p>Prices displayed may be exclusive or inclusive of taxes as applicable to the advance component. Any taxes on the balance amount are settled directly with the turf owner.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">9. Changes to Terms</h2>
+      <p>We may update these Terms periodically. Continued use of the Platform constitutes acceptance of the updated Terms.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">10. Contact</h2>
+      <p>For questions, please write to us from the <a href="{% url 'booking:page_contact' %}" class="text-blue-600 underline">Contact Us</a> page.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+

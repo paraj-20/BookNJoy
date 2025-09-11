@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Receipt #{{ booking.id }} - BookNJoy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { margin: 0; }
+            .print-container { margin: 0; padding: 20px; }
+        }
+        .receipt-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="min-h-screen py-8">
+        <div class="max-w-4xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden">
+            <!-- Print Button -->
+            <div class="no-print p-4 bg-gray-50 border-b">
+                <button onclick="window.print()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                    🖨️ Print Receipt
+                </button>
+                <button onclick="window.close()" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors duration-200 ml-2">
+                    ✕ Close
+                </button>
+            </div>
+
+            <!-- Receipt Header -->
+            <div class="receipt-header text-white p-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold">BookNJoy</h1>
+                        <p class="text-lg opacity-90">Turf Booking System</p>
+                    </div>
+                    <div class="text-right">
+                        <h2 class="text-2xl font-bold">Booking Receipt</h2>
+                        <p class="text-lg opacity-90">#{{ booking.id }}</p>
+                        <p class="text-sm opacity-75">{{ booking.created_at|date:"M d, Y H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Receipt Content -->
+            <div class="p-8">
+                <!-- Booking Information -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 border-b pb-2">Booking Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Booking ID:</span>
+                                    <span class="font-semibold">#{{ booking.id }}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Booking Date:</span>
+                                    <span class="font-semibold">{{ booking.created_at|date:"M d, Y H:i" }}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Slot Date:</span>
+                                    <span class="font-semibold">{{ slot.date|date:"M d, Y" }}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Time:</span>
+                                    <span class="font-semibold">{{ slot.start_time }} - {{ slot.end_time }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Turf:</span>
+                                    <span class="font-semibold">{{ slot.turf.name }}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Location:</span>
+                                    <span class="font-semibold">{{ slot.turf.location }}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Unit:</span>
+                                    <span class="font-semibold">{{ slot.unit.name|default:"No Unit" }}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Status:</span>
+                                    <span class="font-semibold capitalize">{{ booking.status }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Information -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 border-b pb-2">Customer Information</h3>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                                <span class="text-white font-bold">{{ booking.user.username|first|upper }}</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-900">{{ booking.user.username }}</h4>
+                                <p class="text-gray-600">{{ booking.user.email }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Details -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 border-b pb-2">Payment Details</h3>
+                    <div class="bg-gray-50 p-6 rounded-lg">
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-lg">
+                                <span class="text-gray-700">Original Amount:</span>
+                                <span class="font-semibold">₹{{ original_amount|floatformat:0 }}</span>
+                            </div>
+                            
+                            {% if discount_amount > 0 %}
+                            <div class="flex justify-between text-lg">
+                                <span class="text-gray-700">Discount ({{ promo_code|default:"Promo" }}):</span>
+                                <span class="font-semibold text-green-600">-₹{{ discount_amount|floatformat:0 }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="flex justify-between text-lg">
+                                <span class="text-gray-700">Final Amount:</span>
+                                <span class="font-semibold">₹{{ final_amount|floatformat:0 }}</span>
+                            </div>
+                            
+                            {% if venue_amount > 0 %}
+                            <div class="flex justify-between text-lg">
+                                <span class="text-gray-700">Collect at Venue:</span>
+                                <span class="font-semibold text-orange-600">₹{{ venue_amount|floatformat:0 }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="border-t pt-3">
+                                <div class="flex justify-between text-xl font-bold">
+                                    <span class="text-gray-900">Total Amount:</span>
+                                    <span class="text-blue-600">₹{{ total_amount|floatformat:0 }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Type Information -->
+                {% if payment_type == 'advance' %}
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 border-b pb-2">Payment Information</h3>
+                    <div class="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
+                        <div class="flex items-center">
+                            <svg class="w-6 h-6 text-yellow-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                            </svg>
+                            <div>
+                                <h4 class="font-semibold text-yellow-800">Advance Payment</h4>
+                                <p class="text-yellow-700 text-sm">This is an advance payment. The remaining amount of ₹{{ venue_amount|floatformat:0 }} should be collected at the venue.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Promo Code Information -->
+                {% if promo_code %}
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 border-b pb-2">Promo Code Applied</h3>
+                    <div class="bg-green-50 border border-green-200 p-4 rounded-lg">
+                        <div class="flex items-center">
+                            <svg class="w-6 h-6 text-green-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                            </svg>
+                            <div>
+                                <h4 class="font-semibold text-green-800">Promo Code: {{ promo_code }}</h4>
+                                <p class="text-green-700 text-sm">You saved ₹{{ discount_amount|floatformat:0 }} with this promo code!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Terms and Conditions -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 border-b pb-2">Terms & Conditions</h3>
+                    <div class="text-sm text-gray-600 space-y-2">
+                        <p>• This receipt serves as proof of booking and payment.</p>
+                        <p>• Please arrive 15 minutes before your scheduled time.</p>
+                        <p>• Cancellations must be made at least 2 hours in advance.</p>
+                        <p>• No refunds for no-shows or late cancellations.</p>
+                        <p>• Please bring a valid ID for verification.</p>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="text-center text-gray-500 text-sm">
+                    <p>Thank you for choosing BookNJoy!</p>
+                    <p>For support, contact us at support@booknjoy.com</p>
+                    <p class="mt-2">Receipt generated on {{ booking.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-print when page loads (optional)
+        // window.onload = function() { window.print(); }
+    </script>
+</body>
+</html>

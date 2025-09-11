@@ -1,0 +1,167 @@
+<!-- CRUD Operations Section -->
+<div class="bg-white rounded-2xl shadow-lg border border-gray-100 mb-8 overflow-hidden">
+  <div class="px-8 py-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100">
+    <h3 class="text-2xl font-bold text-gray-900">Complete CRUD Operations</h3>
+    <p class="mt-1 text-gray-600">Manage all entities in your system with comprehensive tools</p>
+  </div>
+  <div class="p-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <!-- Turf Management -->
+      <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-2xl border border-blue-200 hover:shadow-lg transition-all duration-300">
+        <div class="flex items-center mb-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+            </svg>
+          </div>
+          <div class="ml-4">
+            <h4 class="text-lg font-bold text-gray-900">Turf Management</h4>
+            <p class="text-sm text-gray-600">Complete turf operations</p>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <a href="{% url 'booking:admin_turf_list' %}" class="block w-full bg-blue-600 text-white text-center py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm font-medium">
+            View All Turfs
+          </a>
+          <a href="{% url 'booking:admin_turf_create' %}" class="block w-full bg-indigo-600 text-white text-center py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors duration-200 text-sm font-medium">
+            Create New Turf
+          </a>
+          <a href="{% url 'booking:admin_units_overview' %}" class="block w-full bg-blue-500 text-white text-center py-2 px-4 rounded-lg hover:bg-blue-600 transition-colors duration-200 text-sm font-medium">
+            Manage Units
+          </a>
+        </div>
+      </div>
+
+      <!-- Booking Management -->
+      <div class="bg-gradient-to-br from-green-50 to-emerald-50 p-6 rounded-2xl border border-green-200 hover:shadow-lg transition-all duration-300">
+        <div class="flex items-center mb-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+          </div>
+          <div class="ml-4">
+            <h4 class="text-lg font-bold text-gray-900">Booking Management</h4>
+            <p class="text-sm text-gray-600">Handle all bookings</p>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <a href="{% url 'booking:admin_booking_list' %}" class="block w-full bg-green-600 text-white text-center py-2 px-4 rounded-lg hover:bg-green-700 transition-colors duration-200 text-sm font-medium">
+            View All Bookings
+          </a>
+          <a href="{% url 'booking:admin_bulk_slots' %}" class="block w-full bg-emerald-600 text-white text-center py-2 px-4 rounded-lg hover:bg-emerald-700 transition-colors duration-200 text-sm font-medium">
+            Bulk Slot Creation
+          </a>
+          <a href="#" class="block w-full bg-green-500 text-white text-center py-2 px-4 rounded-lg hover:bg-green-600 transition-colors duration-200 text-sm font-medium">
+            Booking Reports
+          </a>
+        </div>
+      </div>
+
+      <!-- User Management -->
+      <div class="bg-gradient-to-br from-purple-50 to-pink-50 p-6 rounded-2xl border border-purple-200 hover:shadow-lg transition-all duration-300">
+        <div class="flex items-center mb-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+            </svg>
+          </div>
+          <div class="ml-4">
+            <h4 class="text-lg font-bold text-gray-900">User Management</h4>
+            <p class="text-sm text-gray-600">Manage users & roles</p>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <a href="#" class="block w-full bg-purple-600 text-white text-center py-2 px-4 rounded-lg hover:bg-purple-700 transition-colors duration-200 text-sm font-medium">
+            View All Users
+          </a>
+          <a href="{% url 'booking:admin_owner_requests' %}" class="block w-full bg-pink-600 text-white text-center py-2 px-4 rounded-lg hover:bg-pink-700 transition-colors duration-200 text-sm font-medium">
+            Owner Requests
+          </a>
+          <a href="#" class="block w-full bg-purple-500 text-white text-center py-2 px-4 rounded-lg hover:bg-purple-600 transition-colors duration-200 text-sm font-medium">
+            User Analytics
+          </a>
+        </div>
+      </div>
+
+      <!-- Payment Management -->
+      <div class="bg-gradient-to-br from-yellow-50 to-orange-50 p-6 rounded-2xl border border-yellow-200 hover:shadow-lg transition-all duration-300">
+        <div class="flex items-center mb-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+          </div>
+          <div class="ml-4">
+            <h4 class="text-lg font-bold text-gray-900">Payment Management</h4>
+            <p class="text-sm text-gray-600">Handle payments & transactions</p>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <a href="#" class="block w-full bg-yellow-600 text-white text-center py-2 px-4 rounded-lg hover:bg-yellow-700 transition-colors duration-200 text-sm font-medium">
+            Payment History
+          </a>
+          <a href="#" class="block w-full bg-orange-600 text-white text-center py-2 px-4 rounded-lg hover:bg-orange-700 transition-colors duration-200 text-sm font-medium">
+            Refund Management
+          </a>
+          <a href="#" class="block w-full bg-yellow-500 text-white text-center py-2 px-4 rounded-lg hover:bg-yellow-600 transition-colors duration-200 text-sm font-medium">
+            Payment Reports
+          </a>
+        </div>
+      </div>
+
+      <!-- Category Management -->
+      <div class="bg-gradient-to-br from-cyan-50 to-blue-50 p-6 rounded-2xl border border-cyan-200 hover:shadow-lg transition-all duration-300">
+        <div class="flex items-center mb-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+            </svg>
+          </div>
+          <div class="ml-4">
+            <h4 class="text-lg font-bold text-gray-900">Category Management</h4>
+            <p class="text-sm text-gray-600">Manage sport categories</p>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <a href="{% url 'booking:admin_category_list' %}" class="block w-full bg-cyan-600 text-white text-center py-2 px-4 rounded-lg hover:bg-cyan-700 transition-colors duration-200 text-sm font-medium">
+            View Categories
+          </a>
+          <a href="#" class="block w-full bg-blue-600 text-white text-center py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm font-medium">
+            Add Category
+          </a>
+          <a href="#" class="block w-full bg-cyan-500 text-white text-center py-2 px-4 rounded-lg hover:bg-cyan-600 transition-colors duration-200 text-sm font-medium">
+            Category Analytics
+          </a>
+        </div>
+      </div>
+
+      <!-- Media Management -->
+      <div class="bg-gradient-to-br from-red-50 to-pink-50 p-6 rounded-2xl border border-red-200 hover:shadow-lg transition-all duration-300">
+        <div class="flex items-center mb-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+          </div>
+          <div class="ml-4">
+            <h4 class="text-lg font-bold text-gray-900">Media Management</h4>
+            <p class="text-sm text-gray-600">Handle media & advertisements</p>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <a href="{% url 'booking:admin_media_queue' %}" class="block w-full bg-red-600 text-white text-center py-2 px-4 rounded-lg hover:bg-red-700 transition-colors duration-200 text-sm font-medium">
+            Media Queue
+          </a>
+          <a href="#" class="block w-full bg-pink-600 text-white text-center py-2 px-4 rounded-lg hover:bg-pink-700 transition-colors duration-200 text-sm font-medium">
+            Advertisements
+          </a>
+          <a href="#" class="block w-full bg-red-500 text-white text-center py-2 px-4 rounded-lg hover:bg-red-600 transition-colors duration-200 text-sm font-medium">
+            Media Reports
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

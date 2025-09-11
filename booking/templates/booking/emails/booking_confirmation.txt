@@ -1,0 +1,72 @@
+BookNJoy - Booking Confirmed!
+==============================
+
+🎯 BOOKING CONFIRMED!
+
+Hello {{ user.first_name|default:user.username }}!
+
+Your turf booking has been successfully confirmed. We're excited to have you!
+
+BOOKING DETAILS:
+================
+
+🏟️ Turf: {{ turf.name }}
+📅 Date: {{ slot.date|date:"F j, Y" }}
+⏰ Time: {{ slot.start_time|time:"g:i A" }} - {{ slot.end_time|time:"g:i A" }}
+⏱️ Duration: {{ slot.duration }} hours
+💰 Price: ₹{{ booking.price }}
+
+{% if payment %}
+💰 PAYMENT BREAKDOWN:
+=====================
+
+Total Booking Amount: ₹{{ payment.original_amount|default:payment.amount }}
+
+{% if payment.payment_type == 'advance' %}
+📊 ADVANCE PAYMENT DETAILS:
+---------------------------
+Advance Payment ({{ payment.advance_percentage|default:"30" }}%): ₹{{ payment.advance_amount|floatformat:0 }}
+{% if payment.promo_code %}Promo Discount ({{ payment.promo_code }}): -₹{{ payment.promo_discount_amount|floatformat:0 }}{% endif %}
+
+💳 PAID ONLINE: ₹{{ payment.amount|floatformat:0 }}
+🏟️ PENDING AT VENUE: ₹{{ payment.venue_amount|default:0|floatformat:0 }}
+{% else %}
+{% if payment.promo_code %}Promo Discount ({{ payment.promo_code }}): -₹{{ payment.promo_discount_amount|floatformat:0 }}{% endif %}
+💳 FULL PAYMENT: ₹{{ payment.amount|floatformat:0 }}
+{% endif %}
+
+✅ Payment Status: CONFIRMED
+{% endif %}
+
+IMPORTANT INFORMATION:
+=====================
+
+⚠️ Please arrive 10 minutes before your scheduled time
+⚠️ Bring your own sports equipment (balls, rackets, etc.)
+⚠️ Wear appropriate sports shoes
+⚠️ Follow venue rules and regulations
+⚠️ Keep the venue clean and tidy
+⚠️ Bring water and stay hydrated
+
+📱 SHOW THIS AT THE VENUE:
+===========================
+
+A QR code will be generated and sent separately for venue entry.
+Please keep this confirmation email handy.
+
+🎯 READY TO PLAY!
+==================
+
+Your booking is confirmed and you're all set for a great game! 
+If you need to make any changes, please contact us at least 24 hours in advance.
+
+Thank you for choosing BookNJoy!
+We hope you have a fantastic time playing!
+
+Need help? Contact us at support@booknjoy.com
+Visit us at www.booknjoy.com
+
+📱 Mobile App | 💬 Live Chat
+
+---
+© 2024 BookNJoy • This is an automated message; please do not reply.

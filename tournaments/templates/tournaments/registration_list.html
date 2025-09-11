@@ -1,0 +1,478 @@
+{% extends 'booking/base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header Section -->
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center px-4 py-2 bg-green-100 text-green-700 text-sm font-medium rounded-full mb-6">
+        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+        </svg>
+        Team Registrations
+      </div>
+      <h1 class="text-4xl font-bold text-gray-900 mb-4">Tournament Team Registrations</h1>
+      <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+        View all registered teams for "{{ tournament.title }}" tournament
+      </p>
+    </div>
+
+    <!-- Tournament Info Card -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 mb-8">
+      <div class="flex items-start gap-4">
+        <div class="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+          <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ tournament.title }}</h2>
+          <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
+            <div class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+              </svg>
+              {{ tournament.turf.name }}{% if tournament.unit %} — {{ tournament.unit.name }}{% endif %}
+            </div>
+            <div class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+              </svg>
+              {{ tournament.start_date|date:"M d" }} → {{ tournament.end_date|date:"M d, Y" }}
+            </div>
+            <div class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+              </svg>
+              Entry Fee: ₹{{ tournament.entry_fee|floatformat:0 }}
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+              {{ tournament.get_bracket_type_display }}
+            </span>
+            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+              {{ tournament.team_size_min }}-{{ tournament.team_size_max }} players per team
+            </span>
+            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+              {{ registrations|length }}/{{ tournament.max_teams }} teams registered
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
+      <div class="flex items-center gap-4">
+        <!-- Search -->
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <input type="text" id="searchInput" placeholder="Search teams..." 
+                 class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+        </div>
+        
+        <!-- Status Filter -->
+        <select id="statusFilter" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+          <option value="">All Status</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="pending">Pending</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      
+      <div class="flex gap-3">
+        <button id="exportBtn" class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors duration-200">
+          <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+          Export Teams
+        </button>
+        
+        <a href="{% url 'tournaments:tournament_list' %}" class="inline-flex items-center px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition-colors duration-200">
+          <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+          </svg>
+          Back to Tournaments
+        </a>
+      </div>
+    </div>
+
+    <!-- Results Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Registered Teams</h2>
+        <p class="text-gray-600">Found {{ registrations|length }} team registrations</p>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <span class="text-sm text-gray-600">Sort by:</span>
+        <select id="sortSelect" class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+          <option value="registration_date">Registration Date</option>
+          <option value="team_name">Team Name</option>
+          <option value="captain_name">Captain Name</option>
+          <option value="status">Status</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Teams Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+      {% for registration in registrations %}
+      <div class="group bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 team-card">
+        <!-- Team Header -->
+        <div class="relative p-6 bg-gradient-to-r from-green-600 to-blue-600 text-white">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex-1">
+              <h3 class="text-xl font-bold mb-2 group-hover:text-green-100 transition-colors duration-200">
+                {{ registration.team_name }}
+              </h3>
+              <div class="flex items-center gap-2 text-green-100">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                </svg>
+                <span class="text-sm">Captain: {{ registration.captain_name }}</span>
+              </div>
+            </div>
+            
+            <!-- Status Badge -->
+            <div class="flex-shrink-0">
+              {% if registration.status == 'confirmed' %}
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  <svg class="w-2.5 h-2.5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                  Confirmed
+                </span>
+              {% elif registration.status == 'pending' %}
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                  <svg class="w-2.5 h-2.5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                  </svg>
+                  Pending
+                </span>
+              {% else %}
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                  <svg class="w-2.5 h-2.5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                  </svg>
+                  Cancelled
+                </span>
+              {% endif %}
+            </div>
+          </div>
+          
+          <!-- Registration Date -->
+          <div class="inline-flex items-center px-3 py-1 bg-white/20 rounded-full text-sm font-medium">
+            Registered: {{ registration.created_at|date:"M d, Y" }}
+          </div>
+        </div>
+        
+        <!-- Team Details -->
+        <div class="p-6">
+          <!-- Key Info -->
+          <div class="space-y-3 mb-6">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm text-gray-500">Captain Phone</div>
+                <div class="font-medium text-gray-900">{{ registration.captain_phone }}</div>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm text-gray-500">Team Members</div>
+                <div class="font-medium text-gray-900">{{ registration.team_size|default:"N/A" }} players</div>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm text-gray-500">Registration Date</div>
+                <div class="font-medium text-gray-900">{{ registration.created_at|date:"M d, Y H:i" }}</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Payment Status -->
+          <div class="mb-6 p-4 bg-gray-50 rounded-xl">
+            <div class="flex items-center justify-between">
+              <div class="text-sm font-medium text-gray-700">Payment Status</div>
+              <div class="text-sm text-gray-500">
+                {% if registration.payment_status == 'paid' %}
+                  <span class="text-green-600 font-medium">Paid</span>
+                {% elif registration.payment_status == 'pending' %}
+                  <span class="text-yellow-600 font-medium">Pending</span>
+                {% else %}
+                  <span class="text-red-600 font-medium">Unpaid</span>
+                {% endif %}
+              </div>
+            </div>
+            {% if registration.payment_status == 'paid' %}
+              <div class="mt-2 text-xs text-gray-500">
+                Amount: ₹{{ registration.amount|default:tournament.entry_fee|floatformat:0 }}
+              </div>
+            {% endif %}
+          </div>
+          
+          <!-- Action Buttons -->
+          <div class="flex flex-col gap-3">
+            <button class="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors duration-200">
+              <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+              </svg>
+              View Details
+            </button>
+            
+            {% if registration.status == 'pending' %}
+              <button class="inline-flex items-center justify-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors duration-200">
+                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                </svg>
+                Confirm Registration
+              </button>
+            {% endif %}
+            
+            <button class="inline-flex items-center justify-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors duration-200">
+              <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              </svg>
+              Cancel Registration
+            </button>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-span-full">
+        <div class="text-center py-16">
+          <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+          </svg>
+          <h3 class="text-lg font-medium text-gray-900 mb-2">No teams registered yet</h3>
+          <p class="text-gray-500 mb-6">This tournament doesn't have any team registrations yet. Teams will appear here once they register.</p>
+          <a href="{% url 'tournaments:tournament_list' %}" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors duration-200">
+            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+            </svg>
+            Back to Tournaments
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Stats Section -->
+    <div class="mt-16 grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="text-center p-6 bg-white rounded-2xl shadow-sm border border-gray-200">
+        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+          </svg>
+        </div>
+        <div class="text-2xl font-bold text-gray-900 mb-2">{{ registrations|length }}</div>
+        <div class="text-gray-600">Total Teams</div>
+      </div>
+      
+      <div class="text-center p-6 bg-white rounded-2xl shadow-sm border border-gray-200">
+        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <div class="text-2xl font-bold text-gray-900 mb-2">
+          {% for reg in registrations %}
+            {% if reg.status == 'confirmed' %}{{ forloop.counter }}{% endif %}
+          {% endfor %}
+        </div>
+        <div class="text-gray-600">Confirmed Teams</div>
+      </div>
+      
+      <div class="text-center p-6 bg-white rounded-2xl shadow-sm border border-gray-200">
+        <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <div class="text-2xl font-bold text-gray-900 mb-2">
+          {% for reg in registrations %}
+            {% if reg.status == 'pending' %}{{ forloop.counter }}{% endif %}
+          {% endfor %}
+        </div>
+        <div class="text-gray-600">Pending Teams</div>
+      </div>
+      
+      <div class="text-center p-6 bg-white rounded-2xl shadow-sm border border-gray-200">
+        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <div class="text-2xl font-bold text-gray-900 mb-2">
+          {{ tournament.max_teams|add:"-"|add:registrations|length }}
+        </div>
+        <div class="text-gray-600">Spots Available</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Search functionality
+  const searchInput = document.getElementById('searchInput');
+  const teamCards = document.querySelectorAll('.team-card');
+  
+  searchInput.addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    
+    teamCards.forEach(card => {
+      const teamName = card.querySelector('h3').textContent.toLowerCase();
+      const captainName = card.querySelector('.text-green-100').textContent.toLowerCase();
+      
+      if (teamName.includes(searchTerm) || captainName.includes(searchTerm)) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  });
+  
+  // Status filter functionality
+  const statusFilter = document.getElementById('statusFilter');
+  
+  statusFilter.addEventListener('change', function() {
+    const selectedStatus = this.value;
+    
+    teamCards.forEach(card => {
+      if (!selectedStatus) {
+        card.style.display = 'block';
+        return;
+      }
+      
+      const statusElement = card.querySelector('.bg-green-100, .bg-yellow-100, .bg-red-100');
+      if (statusElement) {
+        const statusText = statusElement.textContent.trim().toLowerCase();
+        if (statusText.includes(selectedStatus.toLowerCase())) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      }
+    });
+  });
+  
+  // Sort functionality
+  const sortSelect = document.getElementById('sortSelect');
+  
+  sortSelect.addEventListener('change', function() {
+    const sortBy = this.value;
+    const teamContainer = document.querySelector('.grid');
+    const teamArray = Array.from(teamCards);
+    
+    teamArray.sort((a, b) => {
+      if (sortBy === 'registration_date') {
+        const dateA = new Date(a.querySelector('.bg-white\\/20').textContent.split(': ')[1]);
+        const dateB = new Date(b.querySelector('.bg-white\\/20').textContent.split(': ')[1]);
+        return dateB - dateA;
+      } else if (sortBy === 'team_name') {
+        const nameA = a.querySelector('h3').textContent.toLowerCase();
+        const nameB = b.querySelector('h3').textContent.toLowerCase();
+        return nameA.localeCompare(nameB);
+      } else if (sortBy === 'captain_name') {
+        const captainA = a.querySelector('.text-green-100').textContent.split(': ')[1].toLowerCase();
+        const captainB = b.querySelector('.text-green-100').textContent.split(': ')[1].toLowerCase();
+        return captainA.localeCompare(captainB);
+      } else if (sortBy === 'status') {
+        const statusA = a.querySelector('.bg-green-100, .bg-yellow-100, .bg-red-100').textContent.toLowerCase();
+        const statusB = b.querySelector('.bg-green-100, .bg-yellow-100, .bg-red-100').textContent.toLowerCase();
+        return statusA.localeCompare(statusB);
+      }
+    });
+    
+    teamArray.forEach(card => {
+      teamContainer.appendChild(card);
+    });
+  });
+  
+  // Export functionality
+  const exportBtn = document.getElementById('exportBtn');
+  
+  exportBtn.addEventListener('click', function() {
+    // Create CSV content
+    let csvContent = 'Team Name,Captain Name,Captain Phone,Status,Registration Date\n';
+    
+    teamCards.forEach(card => {
+      const teamName = card.querySelector('h3').textContent;
+      const captainName = card.querySelector('.text-green-100').textContent.split(': ')[1];
+      const captainPhone = card.querySelector('.text-gray-900').textContent;
+      const status = card.querySelector('.bg-green-100, .bg-yellow-100, .bg-red-100').textContent.trim();
+      const regDate = card.querySelector('.bg-white\\/20').textContent.split(': ')[1];
+      
+      csvContent += `"${teamName}","${captainName}","${captainPhone}","${status}","${regDate}"\n`;
+    });
+    
+    // Download CSV file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'tournament_teams.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+});
+</script>
+
+<style>
+  /* Mobile optimization */
+  @media (max-width: 768px) {
+    .max-w-7xl {
+      max-width: 100%;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+    
+    .text-4xl {
+      font-size: 2rem;
+    }
+    
+    .text-xl {
+      font-size: 1.125rem;
+    }
+    
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .flex-col.sm\:flex-row {
+      flex-direction: column;
+    }
+    
+    .gap-4 {
+      gap: 1rem;
+    }
+  }
+</style>
+{% endblock %}

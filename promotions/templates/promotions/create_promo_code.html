@@ -1,0 +1,207 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}Create Promo Code - TurfBook Pro{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+  <!-- Header -->
+  <div class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-6">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Create New Promo Code</h1>
+          <p class="mt-2 text-gray-600">Add a new promotional code to your system</p>
+        </div>
+        <div class="flex space-x-4">
+          <a href="{% url 'promotions:admin_dashboard' %}" 
+             class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+            ← Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-xl font-semibold text-gray-900">Promo Code Details</h2>
+      </div>
+      
+      <form method="post" class="p-6">
+        {% csrf_token %}
+        
+        <!-- Success/Error Messages -->
+        {% if messages %}
+          {% for message in messages %}
+            <div class="mb-4 p-4 rounded-lg {% if message.tags == 'success' %}bg-green-50 border border-green-200 text-green-800{% else %}bg-red-50 border border-red-200 text-red-800{% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+        
+        {% if error %}
+          <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-800 rounded-lg">
+            {{ error }}
+          </div>
+        {% endif %}
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Basic Information -->
+          <div class="space-y-6">
+            <h3 class="text-lg font-medium text-gray-900">Basic Information</h3>
+            
+            <div>
+              <label for="code" class="block text-sm font-medium text-gray-700 mb-2">Promo Code *</label>
+              <input type="text" id="code" name="code" required
+                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                     placeholder="e.g., WEEKEND25">
+              <p class="mt-1 text-sm text-gray-500">Enter a unique code for this promotion</p>
+            </div>
+            
+            <div>
+              <label for="title" class="block text-sm font-medium text-gray-700 mb-2">Title *</label>
+              <input type="text" id="title" name="title" required
+                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                     placeholder="e.g., Weekend Special 25% Off"
+                     value="{{ form_data.title|default:'BOOKNJOY2025' }}">
+            </div>
+            
+            <div>
+              <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+              <textarea id="description" name="description" rows="3"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Describe this promotion...">{{ form_data.description|default:'' }}</textarea>
+            </div>
+            
+            <div>
+              <label for="category" class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+              <select id="category" name="category"
+                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="">Select Category</option>
+                {% for category in categories %}
+                  <option value="{{ category.id }}" {% if form_data.category == category.id|stringformat:"s" %}selected{% endif %}>
+                    {{ category.name }}
+                  </option>
+                {% endfor %}
+              </select>
+              <p class="mt-1 text-sm text-gray-500">Choose a category for this promotion</p>
+            </div>
+          </div>
+          
+          <!-- Discount Settings -->
+          <div class="space-y-6">
+            <h3 class="text-lg font-medium text-gray-900">Discount Settings</h3>
+            
+            <div>
+              <label for="discount_type" class="block text-sm font-medium text-gray-700 mb-2">Discount Type *</label>
+              <select id="discount_type" name="discount_type" required
+                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="">Select Type</option>
+                <option value="percentage">Percentage Off</option>
+                <option value="fixed">Fixed Amount Off</option>
+              </select>
+            </div>
+            
+            <div>
+              <label for="discount_value" class="block text-sm font-medium text-gray-700 mb-2">Discount Value *</label>
+              <input type="number" id="discount_value" name="discount_value" step="0.01" required
+                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                     placeholder="e.g., 25 or 100"
+                     value="{{ form_data.discount_value|default:'100' }}">
+              <p class="mt-1 text-sm text-gray-500">Enter percentage (1-100) or amount in ₹</p>
+            </div>
+            
+            <div>
+              <label for="min_order_amount" class="block text-sm font-medium text-gray-700 mb-2">Minimum Order Amount</label>
+              <input type="number" id="min_order_amount" name="min_order_amount" step="0.01"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                     placeholder="e.g., 500">
+              <p class="mt-1 text-sm text-gray-500">Minimum booking amount to use this code</p>
+            </div>
+            
+            <div>
+              <label for="max_discount_amount" class="block text-sm font-medium text-gray-700 mb-2">Maximum Discount</label>
+              <input type="number" id="max_discount_amount" name="max_discount_amount" step="0.01"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                     placeholder="e.g., 200">
+              <p class="mt-1 text-sm text-gray-500">Maximum discount amount (for percentage discounts)</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Validity Settings -->
+        <div class="mt-8 pt-6 border-t border-gray-200">
+          <h3 class="text-lg font-medium text-gray-900 mb-6">Validity & Usage</h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="valid_from" class="block text-sm font-medium text-gray-700 mb-2">Valid From</label>
+              <input type="datetime-local" id="valid_from" name="valid_from"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            
+            <div>
+              <label for="valid_until" class="block text-sm font-medium text-gray-700 mb-2">Valid Until</label>
+              <input type="datetime-local" id="valid_until" name="valid_until"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            
+            <div>
+              <label for="usage_limit" class="block text-sm font-medium text-gray-700 mb-2">Usage Limit *</label>
+              <input type="number" id="usage_limit" name="usage_limit" required min="1"
+                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                     placeholder="e.g., 100" value="{{ form_data.usage_limit|default:'100' }}">
+              <p class="mt-1 text-sm text-gray-500">Maximum number of times this code can be used</p>
+            </div>
+            
+            <div class="flex items-center">
+              <input type="checkbox" id="is_active" name="is_active" {% if form_data.is_active|default:True %}checked{% endif %}
+                     class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+              <label for="is_active" class="ml-2 block text-sm text-gray-900">
+                Active (Enable this promo code)
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Submit Buttons -->
+        <div class="mt-8 pt-6 border-t border-gray-200 flex justify-end space-x-4">
+          <a href="{% url 'promotions:admin_dashboard' %}" 
+             class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+            Cancel
+          </a>
+          <button type="submit" 
+                  class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+            Create Promo Code
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// Auto-generate code from title
+document.getElementById('title').addEventListener('input', function() {
+  const title = this.value;
+  const code = title.toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 10);
+  document.getElementById('code').value = code;
+});
+
+// Set default dates
+document.addEventListener('DOMContentLoaded', function() {
+  const now = new Date();
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  
+  const nextMonth = new Date(now);
+  nextMonth.setMonth(nextMonth.getMonth() + 1);
+  
+  document.getElementById('valid_from').value = now.toISOString().slice(0, 16);
+  document.getElementById('valid_until').value = nextMonth.toISOString().slice(0, 16);
+});
+</script>
+{% endblock %}

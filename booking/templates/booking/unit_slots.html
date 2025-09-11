@@ -1,0 +1,578 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}{{ unit.name }} - {{ unit.turf.name }} - Available Slots{% endblock %}
+
+{% block extra_css %}
+<style>
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* Internet Explorer 10+ */
+    scrollbar-width: none;  /* Firefox */
+  }
+  .scrollbar-hide::-webkit-scrollbar { 
+    display: none;  /* Safari and Chrome */
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Breadcrumb -->
+    <div class="mb-6">
+      <nav class="flex" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+          <li class="inline-flex items-center">
+            <a href="{% url 'booking:home' %}" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600">
+              <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+              </svg>
+              Home
+            </a>
+          </li>
+          <li>
+            <div class="flex items-center">
+              <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+              </svg>
+              <a href="{% url 'booking:turf_info' unit.turf.id %}" class="ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2">{{ unit.turf.name }}</a>
+            </div>
+          </li>
+          <li aria-current="page">
+            <div class="flex items-center">
+              <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+              </svg>
+              <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">{{ unit.name }}</span>
+            </div>
+          </li>
+        </ol>
+      </nav>
+    </div>
+
+    <!-- Unit Information and Pricing -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+      <!-- Unit Information Card -->
+      <div class="lg:col-span-2">
+        <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 rounded-2xl shadow-xl p-6 text-white">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex-1">
+              <h2 class="text-3xl font-bold mb-2">{{ unit.name }}</h2>
+              <p class="text-blue-100 mb-3">{{ unit.description|default:"Professional sports facility" }}</p>
+              <div class="flex items-center text-blue-100">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
+                </svg>
+                <span>{{ unit.turf.location }}</span>
+              </div>
+            </div>
+            
+            <!-- Unit Number Badge -->
+            <div class="text-center">
+              <div class="w-16 h-16 bg-white bg-opacity-20 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white border-opacity-30">
+                <div class="text-center">
+                  <div class="text-2xl font-bold">{{ unit.order|default:"1" }}</div>
+                  <div class="text-xs text-blue-100">Unit</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Sport Categories -->
+          {% if unit.turf.categories.all %}
+          <div class="flex flex-wrap gap-2">
+            {% for category in unit.turf.categories.all %}
+            <div class="inline-flex items-center px-3 py-1 bg-white bg-opacity-20 backdrop-blur-sm border border-white border-opacity-30 rounded-full text-sm">
+              <span class="text-yellow-300">{{ category.name|upper }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      
+      <!-- Collapsible Pricing Information Card -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+          <!-- Pricing Header (Always Visible) -->
+          <div class="p-4 border-b border-gray-100">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+                  <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-gray-900">Pricing</h3>
+                  <p class="text-sm text-gray-500">Click to view details</p>
+                </div>
+              </div>
+              <button id="pricing-toggle" class="p-2 rounded-lg hover:bg-gray-100 transition-colors duration-200">
+                <svg id="pricing-icon" class="w-5 h-5 text-gray-600 transform transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Collapsible Pricing Content -->
+          <div id="pricing-content" class="hidden">
+            <div class="p-4">
+              {% if pricing_matrix %}
+              <!-- Horizontal Pricing Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                {% for pricing in pricing_matrix %}
+                <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-3 border border-green-200 hover:border-green-300 transition-colors duration-200">
+                  <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="text-sm font-bold text-gray-900">{{ pricing.session.get_name_display|default:pricing.session.name }}</span>
+                        <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">{{ pricing.day_type.name|default:"Unknown" }}</span>
+                      </div>
+                      <div class="text-xs text-gray-500">Time slot pricing</div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-lg font-black text-green-600">₹{{ pricing.price }}</div>
+                      <div class="text-xs text-gray-500">per hour</div>
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              
+              <!-- Quick Summary -->
+              <div class="mt-4 p-3 bg-blue-50 rounded-xl border border-blue-200">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-sm font-medium text-blue-900">Pricing Summary</span>
+                  </div>
+                  <div class="text-sm text-blue-700">
+                    {{ pricing_matrix|length }} time slots available
+                  </div>
+                </div>
+              </div>
+              {% else %}
+              <div class="text-center py-6">
+                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                  </svg>
+                </div>
+                <p class="text-gray-500 font-medium">No pricing information available</p>
+                <p class="text-sm text-gray-400 mt-1">Contact the turf owner for pricing details</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Date Selection -->
+    <div class="bg-white rounded-2xl shadow-xl p-4 md:p-6 mb-8">
+      <h3 class="text-xl md:text-2xl font-bold text-gray-900 mb-4 md:mb-6 text-center">Select Date</h3>
+      <div class="flex space-x-2 md:space-x-4 overflow-x-auto pb-2 md:pb-4 scrollbar-hide">
+        {% for date_info in available_dates %}
+        <a href="?date={{ date_info.formatted }}" class="date-btn flex-shrink-0 px-3 py-3 md:px-6 md:py-4 rounded-xl border-2 transition-all duration-200 min-w-[80px] md:min-w-[100px] {% if date_info.date == selected_date %}border-blue-500 bg-blue-50 text-blue-700{% else %}border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:shadow-md{% endif %}">
+          <div class="text-center">
+            <div class="text-xs md:text-sm font-medium">{{ date_info.date|date:"D" }}</div>
+            <div class="text-lg md:text-xl font-bold">{{ date_info.date|date:"j" }}</div>
+            <div class="text-xs text-gray-500">{{ date_info.date|date:"M" }}</div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Selection Summary -->
+    <div id="selection-summary" class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl shadow-xl p-6 mb-8 text-white" style="display: none;">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-2xl font-bold mb-2">Selected Slots</h3>
+          <p class="text-green-100">Review your selection before proceeding to payment</p>
+        </div>
+        <div class="text-right">
+          <div class="text-3xl font-bold" id="total-amount">₹0</div>
+          <div class="text-green-100" id="slots-count">0 slots selected</div>
+        </div>
+      </div>
+      
+      <div class="mt-6">
+        <div id="selected-slots-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
+          <!-- Selected slots will be displayed here -->
+        </div>
+        
+        <div class="flex justify-center">
+          <button id="proceed-to-payment" class="px-8 py-3 bg-white text-green-600 font-bold rounded-xl hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
+            Proceed to Payment
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Available Slots -->
+    <div class="bg-white rounded-2xl shadow-xl p-6">
+      <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">Available Time Slots</h3>
+      
+      {% if slots %}
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {% for slot in slots %}
+        <div class="slot-card bg-white rounded-xl border-2 transition-all duration-300 overflow-hidden hover:shadow-lg {% if slot.is_blocked %}border-red-200 bg-red-50{% else %}border-green-200 bg-green-50 hover:border-green-300{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+          <!-- Time Header -->
+          <div class="{% if slot.is_blocked %}bg-red-500{% else %}bg-green-500{% endif %} text-white px-4 py-3 text-center">
+            <div class="text-lg font-bold">{{ slot.start_time|time:"H:i" }}</div>
+            <div class="text-sm opacity-90">{{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}</div>
+          </div>
+          
+          <!-- Slot Content -->
+          <div class="p-4">
+            <!-- Availability Status -->
+            <div class="flex items-center justify-center mb-3">
+              {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+              <div class="flex items-center px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-medium">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+                </svg>
+                Booked
+              </div>
+              {% else %}
+              <div class="flex items-center px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+                <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                </svg>
+                Available
+              </div>
+              {% endif %}
+            </div>
+            
+            <!-- Price -->
+            <div class="text-center mb-4">
+              <div class="text-2xl font-bold text-gray-900">₹{{ slot.price|default:"0" }}</div>
+              <div class="text-sm text-gray-500">per hour</div>
+            </div>
+            
+            <!-- Action Button -->
+            {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+            <button disabled class="w-full px-4 py-2 bg-gray-300 text-gray-500 font-medium rounded-lg cursor-not-allowed flex items-center justify-center">
+              <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+              </svg>
+              Slot Booked
+            </button>
+            {% else %}
+              {% if user.is_authenticated %}
+              <button data-slot-id="{{ slot.id }}" data-start-time="{{ slot.start_time|time:'H:i' }}" data-end-time="{{ slot.end_time|time:'H:i' }}" data-price="{{ slot.price|default:0 }}" data-date="{{ slot.date|date:'Y-m-d' }}" data-unit-name="{{ unit.name }}" data-turf-name="{{ unit.turf.name }}"
+                      class="slot-select-btn w-full px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-medium rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center">
+                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 12.586 5.707 6.293a1 1 0 00-1.414 1.414l2.586 2.586a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                </svg>
+                Select Slot
+              </button>
+              {% else %}
+              <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-medium rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center">
+                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                </svg>
+                Login to Book
+              </a>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-12">
+        <svg class="w-24 h-24 text-gray-300 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <h3 class="text-2xl font-bold text-gray-900 mb-2">No Slots Available</h3>
+        <p class="text-gray-600">No time slots are available for the selected date.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Hidden form for slot selection -->
+<form id="slot-selection-form" method="post" action="{% url 'booking:book_multiple_slots' turf_id=unit.turf.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="unit_id" value="{{ unit.id }}">
+  <div id="selected-slots-inputs"></div>
+</form>
+
+<script>
+let selectedSlots = new Map();
+let totalAmount = 0;
+
+  function toggleSlotSelection(slotId, startTime, endTime, price, date, unitName, turfName) {
+    const slotCard = document.querySelector(`[data-slot-id="${slotId}"]`);
+    const button = slotCard.querySelector('.slot-select-btn');
+    
+    if (selectedSlots.has(slotId)) {
+      // Remove slot from selection
+      selectedSlots.delete(slotId);
+      button.innerHTML = `
+        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 12.586 5.707 6.293a1 1 0 00-1.414 1.414l2.586 2.586a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+        </svg>
+        Select Slot
+      `;
+      button.classList.remove('bg-red-500', 'hover:bg-red-600');
+      button.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'hover:from-green-600', 'hover:to-emerald-700');
+    } else {
+      // Add slot to selection
+      selectedSlots.set(slotId, { 
+        startTime, 
+        endTime, 
+        price, 
+        date, 
+        unitName, 
+        turfName 
+      });
+      button.innerHTML = `
+        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+        </svg>
+        Remove
+      `;
+      button.classList.remove('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'hover:from-green-600', 'hover:to-emerald-700');
+      button.classList.add('bg-red-500', 'hover:bg-red-600');
+    }
+    
+    updateSelectionSummary();
+  }
+
+  // Function to remove slot from selection (used by X button in selected slots list)
+  function removeSlotFromSelection(slotId) {
+    if (selectedSlots.has(slotId)) {
+      // Remove from selected slots
+      selectedSlots.delete(slotId);
+      
+      // Update the slot button back to "Select Slot" state
+      const slotCard = document.querySelector(`[data-slot-id="${slotId}"]`);
+      if (slotCard) {
+        const button = slotCard.querySelector('.slot-select-btn');
+        if (button) {
+          button.innerHTML = `
+            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 12.586 5.707 6.293a1 1 0 00-1.414 1.414l2.586 2.586a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+            </svg>
+            Select Slot
+          `;
+          button.classList.remove('bg-red-500', 'hover:bg-red-600');
+          button.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'hover:from-green-600', 'hover:to-emerald-700');
+        }
+      }
+      
+      // Update the selection summary
+      updateSelectionSummary();
+    }
+  }
+
+function updateSelectionSummary() {
+  const summaryDiv = document.getElementById('selection-summary');
+  const totalAmountDiv = document.getElementById('total-amount');
+  const slotsCountDiv = document.getElementById('slots-count');
+  const selectedSlotsList = document.getElementById('selected-slots-list');
+  const selectedSlotsInputs = document.getElementById('selected-slots-inputs');
+  
+  if (selectedSlots.size === 0) {
+    summaryDiv.style.display = 'none';
+    return;
+  }
+  
+  // Calculate total amount
+  totalAmount = 0;
+  selectedSlotsList.innerHTML = '';
+  selectedSlotsInputs.innerHTML = '';
+  
+  selectedSlots.forEach((slotData, slotId) => {
+    totalAmount += slotData.price;
+    
+    // Add to visual list
+    const slotItem = document.createElement('div');
+    slotItem.className = 'bg-white bg-opacity-20 rounded-lg p-3 border border-white border-opacity-30';
+    slotItem.innerHTML = `
+      <div class="flex justify-between items-center">
+        <div>
+          <div class="font-medium">${slotData.startTime} - ${slotData.endTime}</div>
+          <div class="text-sm text-green-100">${slotData.turfName} - ${slotData.unitName}</div>
+          <div class="text-xs text-green-200">${new Date(slotData.date).toLocaleDateString()}</div>
+          <div class="text-sm text-green-100">₹${slotData.price}</div>
+        </div>
+        <button onclick="removeSlotFromSelection(${slotId})" 
+                class="text-white hover:text-red-200 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+          </svg>
+        </button>
+      </div>
+    `;
+    selectedSlotsList.appendChild(slotItem);
+    
+    // Add hidden input for form submission
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'slot_ids';
+    input.value = slotId;
+    selectedSlotsInputs.appendChild(input);
+  });
+  
+  totalAmountDiv.textContent = `₹${totalAmount}`;
+  slotsCountDiv.textContent = `${selectedSlots.size} slot${selectedSlots.size > 1 ? 's' : ''} selected`;
+  summaryDiv.style.display = 'block';
+}
+
+// Add event listeners to all slot select buttons
+document.addEventListener('DOMContentLoaded', function() {
+  // Pricing toggle functionality
+  const pricingToggle = document.getElementById('pricing-toggle');
+  const pricingContent = document.getElementById('pricing-content');
+  const pricingIcon = document.getElementById('pricing-icon');
+  
+  if (pricingToggle && pricingContent) {
+    pricingToggle.addEventListener('click', function() {
+      const isHidden = pricingContent.classList.contains('hidden');
+      
+      if (isHidden) {
+        // Show pricing content
+        pricingContent.classList.remove('hidden');
+        pricingContent.classList.add('animate-slideDown');
+        pricingIcon.style.transform = 'rotate(180deg)';
+      } else {
+        // Hide pricing content
+        pricingContent.classList.add('hidden');
+        pricingIcon.style.transform = 'rotate(0deg)';
+      }
+    });
+  }
+  
+  document.querySelectorAll('.slot-select-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      const slotId = this.getAttribute('data-slot-id');
+      const startTime = this.getAttribute('data-start-time');
+      const endTime = this.getAttribute('data-end-time');
+      const price = parseFloat(this.getAttribute('data-price'));
+      const date = this.getAttribute('data-date');
+      const unitName = this.getAttribute('data-unit-name');
+      const turfName = this.getAttribute('data-turf-name');
+      
+      toggleSlotSelection(slotId, startTime, endTime, price, date, unitName, turfName);
+    });
+  });
+  
+  // Proceed to payment button
+  document.getElementById('proceed-to-payment').addEventListener('click', function() {
+    if (selectedSlots.size > 0) {
+      // Create pending payment first
+      createPendingPayment();
+    }
+  });
+  
+  function createPendingPayment() {
+    const selectedSlotsArray = Array.from(selectedSlots.entries()).map(([slotId, slotData]) => ({
+      slot_id: slotId,
+      start_time: slotData.startTime,
+      end_time: slotData.endTime,
+      price: slotData.price,
+      date: slotData.date,
+      unit_name: slotData.unitName,
+      turf_name: slotData.turfName
+    }));
+    
+    fetch("{% url 'booking:create_pending_payment' %}", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+      },
+      body: JSON.stringify({
+        selectedSlots: selectedSlotsArray,
+        totalAmount: totalAmount,
+        unitId: '{{ unit.id }}',
+        turfId: '{{ unit.turf.id }}'
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Store pending payment ID
+        sessionStorage.setItem('pendingPaymentId', data.pending_payment_id);
+        sessionStorage.setItem('selectedSlots', JSON.stringify(Array.from(selectedSlots.entries())));
+        sessionStorage.setItem('totalAmount', totalAmount);
+        sessionStorage.setItem('unitId', '{{ unit.id }}');
+        sessionStorage.setItem('turfId', '{{ unit.turf.id }}');
+        
+        // Redirect to payment page with turf_id
+        window.location.href = "{% url 'booking:payment_with_timer' %}?turf_id={{ unit.turf.id }}";
+      } else {
+        alert('Error creating pending payment: ' + data.error);
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Error creating pending payment. Please try again.');
+    });
+  }
+});
+</script>
+
+<style>
+.date-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.slot-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Custom scrollbar for date selection */
+.overflow-x-auto::-webkit-scrollbar {
+  height: 6px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 3px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Pricing toggle animations */
+.animate-slideDown {
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Pricing card hover effects */
+.pricing-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+</style>
+{% endblock %}

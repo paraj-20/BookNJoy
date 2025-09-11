@@ -1,0 +1,248 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Pricing Management - BookNJoy{% endblock %}
+
+{% block page_title %}Pricing Management{% endblock %}
+{% block page_subtitle %}Manage pricing across all turfs, units, sessions, and day types{% endblock %}
+
+{% block content %}
+<!-- Pricing Management Banner -->
+<div class="admin-card mb-8" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">
+    <div class="admin-card-body" style="padding: 2rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h2 style="font-size: 2rem; font-weight: 700; margin: 0 0 0.5rem 0;">Pricing Management</h2>
+                <p style="font-size: 1.125rem; margin: 0; opacity: 0.9;">Manage pricing across all turfs, units, sessions, and day types</p>
+                <div style="display: flex; gap: 2rem; margin-top: 1.5rem;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700;">{{ total_entries|default:0 }}</div>
+                        <div style="font-size: 0.875rem; opacity: 0.8;">Total Entries</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700;">{{ turfs_with_pricing|default:0 }}</div>
+                        <div style="font-size: 0.875rem; opacity: 0.8;">Turfs with Pricing</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700;">{{ total_entries|default:0 }}</div>
+                        <div style="font-size: 0.875rem; opacity: 0.8;">Active Rules</div>
+                    </div>
+                </div>
+            </div>
+            <div style="width: 120px; height: 120px; background: rgba(255, 255, 255, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg width="60" height="60" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="opacity: 0.8;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="admin-card mb-8">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">Quick Actions</h3>
+        <p class="admin-card-subtitle">Common pricing management tasks</p>
+    </div>
+    <div class="admin-card-body">
+        <div class="responsive-grid responsive-grid-3">
+            <a href="{% url 'booking:admin_pricing_add' %}" class="btn btn-primary" style="display: flex; align-items: center; justify-content: center; padding: 1rem; text-decoration: none;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.5rem;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Add New Pricing
+            </a>
+
+            <a href="{% url 'booking:admin_manage_all_turf_pricing' %}" class="btn btn-secondary" style="display: flex; align-items: center; justify-content: center; padding: 1rem; text-decoration: none;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.5rem;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+                Manage All Pricing
+            </a>
+
+            <a href="{% url 'booking:admin_analytics' %}" class="btn btn-secondary" style="display: flex; align-items: center; justify-content: center; padding: 1rem; text-decoration: none;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.5rem;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                View Analytics
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Pricing Statistics -->
+<div class="stats-grid responsive-grid-3 mb-8">
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div class="stat-card-title">Total Entries</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-card-value">{{ total_entries|default:0 }}</div>
+        <div class="stat-card-change">Pricing rules</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div class="stat-card-title">Turfs with Pricing</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-card-value">{{ turfs_with_pricing|default:0 }}</div>
+        <div class="stat-card-change">Configured turfs</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div class="stat-card-title">Active Rules</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-card-value">{{ total_entries|default:0 }}</div>
+        <div class="stat-card-change">Currently active</div>
+    </div>
+</div>
+
+<!-- Pricing Matrix by Turf -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">Pricing Matrix by Turf</h3>
+        <p class="admin-card-subtitle">View and manage pricing for each turf facility</p>
+    </div>
+    <div class="admin-card-body">
+        {% if pricing_by_turf %}
+            {% for turf_data in pricing_by_turf %}
+            <div class="admin-card mb-6" style="border: 1px solid var(--border-color);">
+                <div class="admin-card-header" style="background: linear-gradient(135deg, #f8fafc, #f1f5f9);">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <h4 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0 0 0.25rem 0;">{{ turf_data.turf.name }}</h4>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0;">{{ turf_data.pricing.count }} pricing entries</p>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            {% if turf_data.turf and turf_data.turf.id %}
+                                <a href="{% url 'booking:admin_manage_turf_pricing' turf_data.turf.id %}" class="btn btn-sm btn-secondary" style="text-decoration: none;">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.25rem;">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    Manage
+                                </a>
+                            {% else %}
+                                <span class="btn btn-sm btn-secondary" style="text-decoration: none; opacity: 0.5; cursor: not-allowed;">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.25rem;">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    N/A
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-card-body" style="padding: 0;">
+                    {% if turf_data.pricing %}
+                        <div class="admin-table">
+                            <table style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>Unit</th>
+                                        <th>Session</th>
+                                        <th>Day Type</th>
+                                        <th>Price</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for pricing in turf_data.pricing %}
+                                    <tr>
+                                        <td>
+                                            <div style="font-weight: 500; color: var(--text-primary);">{{ pricing.unit.name|default:"N/A" }}</div>
+                                        </td>
+                                        <td>
+                                            <div style="color: var(--text-primary);">{{ pricing.session.name|default:"N/A" }}</div>
+                                            <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                                                {{ pricing.session.start_time|time:"H:i" }} - {{ pricing.session.end_time|time:"H:i" }}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="status-badge active">{{ pricing.day_type.name|default:"N/A" }}</span>
+                                        </td>
+                                        <td>
+                                            <div style="font-weight: 600; color: var(--text-primary);">₹{{ pricing.price|floatformat:0 }}</div>
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; gap: 0.5rem;">
+                                                {% if pricing.id %}
+                                                    <a href="{% url 'booking:admin_pricing_edit' pricing.id %}" class="btn btn-sm btn-secondary" style="text-decoration: none;">
+                                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                        </svg>
+                                                    </a>
+                                                    <a href="{% url 'booking:admin_pricing_delete' pricing.id %}" class="btn btn-sm btn-danger" style="text-decoration: none;" onclick="return confirm('Are you sure you want to delete this pricing entry?')">
+                                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                        </svg>
+                                                    </a>
+                                                {% else %}
+                                                    <span class="btn btn-sm btn-secondary" style="text-decoration: none; opacity: 0.5; cursor: not-allowed;">
+                                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                        </svg>
+                                                    </span>
+                                                    <span class="btn btn-sm btn-danger" style="text-decoration: none; opacity: 0.5; cursor: not-allowed;">
+                                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                        </svg>
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                            <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin: 0 auto 1rem; opacity: 0.5;">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                            <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0 0 0.5rem 0;">No pricing entries</h3>
+                            <p style="margin: 0 0 1.5rem 0;">Add pricing rules for this turf</p>
+                            <a href="{% url 'booking:admin_pricing_add' %}" class="btn btn-primary">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.5rem;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                </svg>
+                                Add Pricing
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                <svg width="64" height="64" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin: 0 auto 1rem; opacity: 0.5;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                </svg>
+                <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin: 0 0 0.5rem 0;">No pricing data found</h3>
+                <p style="margin: 0 0 1.5rem 0;">Get started by adding pricing rules for your turfs</p>
+                <a href="{% url 'booking:admin_pricing_add' %}" class="btn btn-primary">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 0.5rem;">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Add First Pricing Rule
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

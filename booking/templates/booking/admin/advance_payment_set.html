@@ -1,0 +1,393 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Set Advance Payment Percentage - BookNJoy Admin{% endblock %}
+
+{% block extra_head %}
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .main-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .main-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    .header-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        position: relative;
+    }
+    
+    .header-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0 0 10px 0;
+    }
+    
+    .header-subtitle {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin: 0;
+    }
+    
+    .back-btn {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .back-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        text-decoration: none;
+        transform: translateY(-2px);
+    }
+    
+    .content-section {
+        padding: 40px;
+    }
+    
+    .turf-info {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .turf-name {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #495057;
+        margin: 0 0 10px 0;
+    }
+    
+    .turf-details {
+        color: #6c757d;
+        margin: 0;
+        line-height: 1.6;
+    }
+    
+    .form-section {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e9ecef;
+    }
+    
+    .form-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #495057;
+        margin: 0 0 25px 0;
+        text-align: center;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 10px;
+        font-size: 1rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-help {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-top: 8px;
+    }
+    
+    .btn {
+        padding: 15px 30px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 16px;
+        margin-right: 15px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+    }
+    
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .button-group {
+        text-align: center;
+        margin-top: 30px;
+    }
+    
+    .current-percentage {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 25px;
+    }
+    
+    .current-percentage h4 {
+        margin: 0 0 5px 0;
+        font-size: 1.1rem;
+    }
+    
+    .current-percentage .percentage-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .no-percentage {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        color: #333;
+    }
+    
+    .alert {
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        border: 1px solid transparent;
+    }
+    
+    .alert-info {
+        background-color: #d1ecf1;
+        border-color: #bee5eb;
+        color: #0c5460;
+    }
+    
+    .alert-warning {
+        background-color: #fff3cd;
+        border-color: #ffeaa7;
+        color: #856404;
+    }
+    
+    @media (max-width: 768px) {
+        .main-container {
+            padding: 10px;
+        }
+        
+        .content-section {
+            padding: 20px;
+        }
+        
+        .header-title {
+            font-size: 1.8rem;
+        }
+        
+        .button-group {
+            text-align: center;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="main-card">
+        <!-- Header Section -->
+        <div class="header-section">
+            <a href="{% url 'booking:admin_advance_payment_percentages' %}" class="back-btn">
+                ← Back to List
+            </a>
+            <h1 class="header-title">Set Advance Payment Percentage</h1>
+            <p class="header-subtitle">Configure advance payment percentage for {{ turf.name }}</p>
+        </div>
+        
+        <div class="content-section">
+            <!-- Turf Information -->
+            <div class="turf-info">
+                <h2 class="turf-name">{{ turf.name }}</h2>
+                <p class="turf-details">
+                    <strong>Owner:</strong> {{ turf.owner.username }}<br>
+                    <strong>Location:</strong> {{ turf.location }}<br>
+                    <strong>City:</strong> {{ turf.city }}<br>
+                    <strong>Default Price:</strong> ₹{{ turf.default_price_per_hour }}/hour
+                </p>
+            </div>
+            
+            <!-- Current Percentage Display -->
+            {% if turf.advance_payment_percentage %}
+            <div class="current-percentage">
+                <h4>Current Advance Payment Percentage</h4>
+                <p class="percentage-value">{{ turf.advance_payment_percentage }}%</p>
+            </div>
+            {% else %}
+            <div class="current-percentage no-percentage">
+                <h4>No Advance Payment Percentage Set</h4>
+                <p class="percentage-value">0%</p>
+            </div>
+            {% endif %}
+            
+            <!-- Form Section -->
+            <div class="form-section">
+                <h3 class="form-title">Update Advance Payment Percentage</h3>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="percentage" class="form-label">Advance Payment Percentage</label>
+                        <input type="number" 
+                               id="percentage" 
+                               name="percentage" 
+                               class="form-control" 
+                               value="{{ turf.advance_payment_percentage|default:'' }}"
+                               min="0" 
+                               max="100" 
+                               step="0.01" 
+                               placeholder="Enter percentage (0-100)"
+                               required>
+                        <div class="form-help">
+                            Enter the percentage of total booking amount required as advance payment (e.g., 20 for 20%)
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Update Percentage
+                        </button>
+                        <a href="{% url 'booking:admin_advance_payment_percentages' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        {% if turf.advance_payment_percentage %}
+                        <a href="{% url 'booking:admin_advance_payment_delete' turf.id %}" 
+                           class="btn btn-danger"
+                           onclick="return confirm('Are you sure you want to remove the advance payment percentage for {{ turf.name }}?')">
+                            <i class="fas fa-trash"></i> Remove Percentage
+                        </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add form validation
+    const form = document.querySelector('form');
+    const percentageInput = document.querySelector('input[name="percentage"]');
+    
+    form.addEventListener('submit', function(e) {
+        const percentage = parseFloat(percentageInput.value);
+        
+        if (isNaN(percentage) || percentage < 0 || percentage > 100) {
+            e.preventDefault();
+            alert('Please enter a valid percentage between 0 and 100.');
+            percentageInput.focus();
+            return;
+        }
+        
+        // Add loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        submitBtn.disabled = true;
+    });
+    
+    // Add real-time validation
+    percentageInput.addEventListener('input', function() {
+        const value = parseFloat(this.value);
+        if (value > 100) {
+            this.value = 100;
+        } else if (value < 0) {
+            this.value = 0;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,885 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Turf Analytics - {{ turf.name }}{% endblock %}
+
+{% block extrahead %}
+<style>
+/* Simple Analytics Page Styles - No aggressive resets */
+.analytics-page {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.analytics-page .container,
+.analytics-page .main-content,
+.analytics-page .content {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    background: none;
+    width: 100%;
+}
+
+/* Header */
+.analytics-header {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: white;
+    padding: 2rem 0;
+    margin: 0;
+}
+
+.header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+.header-title {
+    font-size: 3rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+}
+
+.header-subtitle {
+    font-size: 1.25rem;
+    color: #cbd5e1;
+    margin-bottom: 2rem;
+}
+
+.header-badges {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.header-badge {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: white;
+}
+
+/* Main Container */
+.analytics-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Date Filter */
+.date-filter-section {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.filter-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.filter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+
+.filter-btn.active {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+}
+
+/* Metrics Grid */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.metric-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+.metric-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+}
+
+.metric-card.revenue::before {
+    background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%);
+}
+
+.metric-card.bookings::before {
+    background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+}
+
+.metric-card.units::before {
+    background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+.metric-card.utilization::before {
+    background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+}
+
+.metric-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.metric-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.metric-icon.revenue {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+}
+
+.metric-icon.bookings {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.metric-icon.units {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    color: white;
+}
+
+.metric-icon.utilization {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+}
+
+.metric-info {
+    flex: 1;
+}
+
+.metric-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+}
+
+.metric-value {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #1e293b;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.metric-trend {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #10b981;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.metric-trend.negative {
+    color: #ef4444;
+}
+
+/* Charts Section */
+.charts-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.chart-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.chart-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.legend-dot.blue {
+    background: #3b82f6;
+}
+
+.legend-dot.green {
+    background: #10b981;
+}
+
+.chart-placeholder {
+    height: 300px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed #cbd5e1;
+    position: relative;
+    overflow: hidden;
+}
+
+.placeholder-content {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+.placeholder-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+}
+
+.placeholder-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 0.5rem;
+}
+
+.placeholder-subtitle {
+    font-size: 0.875rem;
+    color: #94a3b8;
+}
+
+/* Unit Performance */
+.units-section {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 2rem;
+}
+
+.units-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+}
+
+.units-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.units-count {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.units-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.unit-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 16px;
+    padding: 1.5rem;
+    border-left: 4px solid #3b82f6;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.unit-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+}
+
+.unit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 2;
+}
+
+.unit-name {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.unit-utilization {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.unit-stats {
+    position: relative;
+    z-index: 2;
+}
+
+.unit-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.stat-value.revenue {
+    color: #10b981;
+}
+
+.unit-progress {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 1rem;
+    position: relative;
+    z-index: 2;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+/* Quick Actions */
+.actions-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.action-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    display: block;
+}
+
+.action-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 25px 50px rgba(102, 126, 234, 0.4);
+}
+
+.action-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 2;
+}
+
+.action-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 2;
+}
+
+.action-description {
+    font-size: 0.875rem;
+    opacity: 0.9;
+    position: relative;
+    z-index: 2;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .header-title {
+        font-size: 2.5rem;
+    }
+    
+    .analytics-container {
+        padding: 1rem;
+    }
+    
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .charts-section {
+        grid-template-columns: 1fr;
+    }
+    
+    .units-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .actions-section {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Simple body class addition -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add analytics-page class to body
+    document.body.classList.add('analytics-page');
+    
+    // Set progress bar widths based on utilization data
+    const progressBars = document.querySelectorAll('.progress-fill[data-utilization]');
+    progressBars.forEach(bar => {
+        const utilization = bar.getAttribute('data-utilization');
+        bar.style.width = utilization + '%';
+    });
+});
+</script>
+
+<!-- Header -->
+<div class="analytics-header">
+  <div class="header-content">
+    <h1 class="header-title">📊 {{ turf.name }} Analytics</h1>
+    <p class="header-subtitle">Comprehensive performance insights and trends</p>
+    <div class="header-badges">
+      <span class="header-badge">Owner: {{ turf.owner.username }}</span>
+      <span class="header-badge">Location: {{ turf.city }}</span>
+      <span class="header-badge">Status: Active</span>
+    </div>
+  </div>
+</div>
+
+<div class="analytics-container">
+  <!-- Date Range Filter -->
+  <div class="date-filter-section">
+    <h3 class="filter-title">
+      <span>📅</span>
+      Select Date Range
+    </h3>
+    <div class="filter-buttons">
+      <button class="filter-btn active" data-days="1">Today</button>
+      <button class="filter-btn" data-days="7">Last 7 Days</button>
+      <button class="filter-btn" data-days="15">Last 15 Days</button>
+      <button class="filter-btn" data-days="30">Last 30 Days</button>
+    </div>
+  </div>
+  
+  <!-- Key Metrics -->
+  <div class="metrics-grid">
+    <div class="metric-card revenue">
+      <div class="metric-content">
+        <div class="metric-icon revenue">
+          💰
+        </div>
+        <div class="metric-info">
+          <p class="metric-label">Total Revenue</p>
+          <p class="metric-value">₹{{ total_revenue|floatformat:2 }}</p>
+          <p class="metric-trend">
+            <span>↗</span>
+            +12.5% from last period
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="metric-card bookings">
+      <div class="metric-content">
+        <div class="metric-icon bookings">
+          📅
+        </div>
+        <div class="metric-info">
+          <p class="metric-label">Total Bookings</p>
+          <p class="metric-value">{{ total_bookings }}</p>
+          <p class="metric-trend">
+            <span>↗</span>
+            +8.3% from last period
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="metric-card units">
+      <div class="metric-content">
+        <div class="metric-icon units">
+          🏟️
+        </div>
+        <div class="metric-info">
+          <p class="metric-label">Total Units</p>
+          <p class="metric-value">{{ total_units }}</p>
+          <p class="metric-trend">
+            <span>✓</span>
+            Active units
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="metric-card utilization">
+      <div class="metric-content">
+        <div class="metric-icon utilization">
+          📈
+        </div>
+        <div class="metric-info">
+          <p class="metric-label">Avg Utilization</p>
+          <p class="metric-value">
+            {% if unit_analytics %}
+              {% with total_utilization=0 %}
+                {% for unit_data in unit_analytics %}
+                  {% with total_utilization=total_utilization|add:unit_data.utilization %}{% endwith %}
+                {% endfor %}
+                {% widthratio total_utilization unit_analytics|length 1 %}%
+              {% endwith %}
+            {% else %}
+              0%
+            {% endif %}
+          </p>
+          <p class="metric-trend">
+            <span>📊</span>
+            Overall efficiency
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <!-- Booking Trends Chart -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3 class="chart-title">
+          <span>📈</span>
+          Booking Trends
+        </h3>
+        <div class="chart-legend">
+          <div class="legend-dot blue"></div>
+          <span>Bookings</span>
+        </div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="placeholder-content">
+          <div class="placeholder-icon">📊</div>
+          <div class="placeholder-title">Interactive Chart Coming Soon</div>
+          <div class="placeholder-subtitle">Real-time booking trends will be displayed here</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Revenue Chart -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3 class="chart-title">
+          <span>💰</span>
+          Revenue Trends
+        </h3>
+        <div class="chart-legend">
+          <div class="legend-dot green"></div>
+          <span>Revenue (₹)</span>
+        </div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="placeholder-content">
+          <div class="placeholder-icon">💹</div>
+          <div class="placeholder-title">Interactive Chart Coming Soon</div>
+          <div class="placeholder-subtitle">Real-time revenue trends will be displayed here</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unit Analytics -->
+  <div class="units-section">
+    <div class="units-header">
+      <h3 class="units-title">
+        <span>🏟️</span>
+        Unit Performance
+      </h3>
+      <span class="units-count">{{ unit_analytics|length }} units</span>
+    </div>
+    {% if unit_analytics %}
+      <div class="units-grid">
+        {% for unit_data in unit_analytics %}
+          <div class="unit-card">
+            <div class="unit-header">
+              <h4 class="unit-name">{{ unit_data.unit.name }}</h4>
+              <span class="unit-utilization">{{ unit_data.utilization }}% utilization</span>
+            </div>
+            <div class="unit-stats">
+              <div class="unit-stat">
+                <span class="stat-label">Bookings:</span>
+                <button type="button" class="stat-value underline hover:text-blue-700" data-open-bookers data-unit-id="{{ unit_data.unit.id }}" data-turf-id="{{ turf.id }}">{{ unit_data.total_bookings }}</button>
+              </div>
+              <div class="unit-stat">
+                <span class="stat-label">Revenue:</span>
+                <span class="stat-value revenue">₹{{ unit_data.total_revenue|floatformat:2 }}</span>
+              </div>
+            </div>
+            <div class="unit-progress">
+              <div class="progress-fill" data-utilization="{{ unit_data.utilization }}"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-12">
+        <div class="placeholder-icon">🏟️</div>
+        <h3 class="placeholder-title">No Unit Data Available</h3>
+        <p class="placeholder-subtitle">Create units for this turf to start tracking performance.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="actions-section">
+    <a href="{% url 'booking:admin_manage_turf_units' turf.id %}" class="action-card">
+      <div class="action-icon">🏟️</div>
+      <h3 class="action-title">Manage Units</h3>
+      <p class="action-description">Configure and manage turf units</p>
+    </a>
+    
+    <a href="{% url 'booking:admin_manage_turf_pricing' turf.id %}" class="action-card">
+      <div class="action-icon">💰</div>
+      <h3 class="action-title">Manage Pricing</h3>
+      <p class="action-description">Set and adjust pricing rules</p>
+    </a>
+    
+    <a href="{% url 'booking:admin_bulk_slots' %}" class="action-card">
+      <div class="action-icon">⚡</div>
+      <h3 class="action-title">Create Slots</h3>
+      <p class="action-description">Bulk slot creation for efficiency</p>
+    </a>
+  </div>
+</div>
+
+<script>
+// Date filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Date filter buttons
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Remove active class from all buttons
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            // Get days from data attribute and reload page with new date range
+            const days = parseInt(this.getAttribute('data-days'));
+            const currentUrl = new URL(window.location);
+            currentUrl.searchParams.set('days', days);
+            window.location.href = currentUrl.toString();
+        });
+    });
+    
+    // Set active button based on current selection
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentDays = urlParams.get('days') || 1;
+    const activeButton = document.querySelector(`[data-days="${currentDays}"]`);
+    if (activeButton) {
+        filterButtons.forEach(btn => btn.classList.remove('active'));
+        activeButton.classList.add('active');
+    }
+});
+
+// Bookers modal logic (parity with owner)
+(function(){
+  const modalId = 'admin-bookers-modal';
+  let modal = document.getElementById(modalId);
+  if (!modal) {
+    const wrapper = document.createElement('div');
+    wrapper.id = modalId;
+    wrapper.className = 'fixed inset-0 bg-black bg-opacity-40 hidden items-center justify-center z-50';
+    wrapper.innerHTML = `
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl mx-4">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+          <h3 class="text-lg font-semibold text-gray-900">Unit Bookers</h3>
+          <button data-close class="text-gray-500 hover:text-gray-700">✕</button>
+        </div>
+        <div data-body class="p-6 max-h-[70vh] overflow-y-auto text-sm">
+          <p class="text-gray-600">Loading...</p>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 text-right">
+          <button data-close class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">Close</button>
+        </div>
+      </div>`;
+    document.body.appendChild(wrapper);
+    modal = wrapper;
+  }
+
+  const body = modal.querySelector('[data-body]');
+  modal.addEventListener('click', (e) => { if (e.target === modal || e.target.hasAttribute('data-close')) modal.classList.add('hidden'); });
+  document.addEventListener('click', function(e){
+    const trigger = e.target.closest('[data-open-bookers]');
+    if (!trigger) return;
+    const unitId = trigger.getAttribute('data-unit-id');
+    const turfId = trigger.getAttribute('data-turf-id');
+    modal.classList.remove('hidden');
+    body.innerHTML = '<p class="text-gray-600">Loading...</p>';
+    fetch(`/api/admin/turf/${turfId}/unit/${unitId}/bookers/`)
+      .then(r => r.json())
+      .then(data => {
+        if (!data || data.error) { body.innerHTML = `<p class=\"text-red-600\">${data && data.error ? data.error : 'Failed to load bookers.'}</p>`; return; }
+        if (!data.users || data.users.length === 0) { body.innerHTML = '<p class="text-gray-600">No bookings found for this unit.</p>'; return; }
+        body.innerHTML = data.users.map(u => `
+          <div class=\"border border-gray-200 rounded-lg p-4 mb-3\">
+            <div class=\"flex items-center justify-between\">
+              <div>
+                <p class=\"font-semibold text-gray-900\">${u.full_name || u.username}</p>
+                <p class=\"text-gray-500 text-xs\">${u.username}${u.email ? ' • ' + u.email : ''}</p>
+              </div>
+              <div class=\"text-right\">
+                <p class=\"text-sm text-gray-600\">Bookings</p>
+                <p class=\"text-lg font-bold\">${u.total_bookings}</p>
+              </div>
+            </div>
+            <div class=\"mt-3 text-sm text-gray-700\">
+              <p class=\"mb-2\">Total Paid: <span class=\"font-semibold\">₹${u.total_paid}</span></p>
+              <div class=\"bg-gray-50 rounded-lg p-3\">
+                ${(u.bookings || []).slice(0, 10).map(b => `
+                  <div class=\"flex items-center justify-between py-1\">
+                    <span>#${b.id} • ${b.date} ${b.time}</span>
+                    <span>₹${b.amount} • ${b.status}</span>
+                  </div>
+                `).join('')}
+                ${u.bookings && u.bookings.length > 10 ? `<p class=\"text-xs text-gray-500 mt-2\">+${u.bookings.length-10} more...</p>` : ''}
+              </div>
+            </div>
+          </div>`).join('');
+      })
+      .catch(() => { body.innerHTML = '<p class="text-red-600">Failed to load bookers.</p>'; });
+  });
+})();
+</script>
+{% endblock %}
