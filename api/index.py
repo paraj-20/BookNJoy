@@ -18,6 +18,24 @@ try:
     if not settings.configured:
         django.setup()
     
+    # Run production setup if needed
+    try:
+        from django.core.management import call_command
+        from django.db import connection
+        
+        # Test database connection
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        
+        # Run migrations if needed
+        call_command('migrate', verbosity=0)
+        
+        # Collect static files
+        call_command('collectstatic', '--noinput', verbosity=0)
+        
+    except Exception as setup_error:
+        print(f"Setup warning: {setup_error}")
+    
     from django.core.wsgi import get_wsgi_application
     application = get_wsgi_application()
     
