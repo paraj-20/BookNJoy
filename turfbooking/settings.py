@@ -6,7 +6,19 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('SECRET_KEY', 'dev-key')
 DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost,0.0.0.0,*.vercel.app').split(',')
+# Allow all Vercel domains and localhost
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost', 
+    '0.0.0.0',
+    '.vercel.app',  # This allows all Vercel subdomains
+    'book-website-zshv.vercel.app',
+    'book-website-zshv-lmgk7r5gp-sujals-projects-16143a66.vercel.app'
+]
+
+# Add any additional hosts from environment variable
+if os.getenv('ALLOWED_HOSTS'):
+    ALLOWED_HOSTS.extend(os.getenv('ALLOWED_HOSTS').split(','))
 
 INSTALLED_APPS = [
     'django.contrib.admin','django.contrib.auth','django.contrib.contenttypes',
@@ -131,6 +143,8 @@ SECURE_HSTS_PRELOAD = True
 # CSRF settings
 CSRF_TRUSTED_ORIGINS = [
     "https://*.vercel.app",
+    "https://book-website-zshv.vercel.app",
+    "https://book-website-zshv-lmgk7r5gp-sujals-projects-16143a66.vercel.app",
     "http://localhost:8000",
     "http://127.0.0.1:8000"
 ]
