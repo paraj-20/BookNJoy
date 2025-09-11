@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Support Ticket - {{ site_name }} Admin</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .header p {
+            margin: 0;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 30px;
+        }
+        .alert {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #ffc107;
+        }
+        .alert h3 {
+            margin: 0 0 10px 0;
+            color: #856404;
+        }
+        .ticket-summary {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 4px solid #dc3545;
+        }
+        .ticket-summary h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 1.3rem;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .summary-label {
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .summary-value {
+            color: #333;
+            font-weight: 500;
+        }
+        .customer-info {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        .customer-info h3 {
+            color: #1565c0;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+        .customer-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .customer-detail {
+            display: flex;
+            flex-direction: column;
+        }
+        .customer-detail-label {
+            font-size: 0.8rem;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        .customer-detail-value {
+            color: #333;
+            font-weight: 500;
+        }
+        .message-section {
+            margin-bottom: 25px;
+        }
+        .message-section h3 {
+            color: #333;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        .message-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            font-style: italic;
+            color: #555;
+        }
+        .action-buttons {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 0 10px;
+            transition: transform 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 25px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+        }
+        .footer p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .priority-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .priority-low {
+            background: #d4edda;
+            color: #155724;
+        }
+        .priority-medium {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .priority-high {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .priority-urgent {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 8px;
+            }
+            .content {
+                padding: 20px;
+            }
+            .header {
+                padding: 20px;
+            }
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            .customer-details {
+                grid-template-columns: 1fr;
+            }
+            .action-buttons {
+                text-align: center;
+            }
+            .btn {
+                display: block;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚨 New Support Ticket</h1>
+            <p>Action Required - Customer Support</p>
+        </div>
+        
+        <div class="content">
+            <div class="alert">
+                <h3>⚠️ New Support Ticket Received</h3>
+                <p>A customer has submitted a new support request that requires your attention. Please review and respond as soon as possible.</p>
+            </div>
+            
+            <div class="ticket-summary">
+                <h3>Ticket Summary</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Ticket Number</div>
+                        <div class="summary-value">#{{ ticket.id }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Priority</div>
+                        <div class="summary-value">
+                            <span class="priority-badge priority-{{ ticket.priority }}">
+                                {{ ticket.get_priority_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Category</div>
+                        <div class="summary-value">{{ ticket.get_category_display }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Submitted</div>
+                        <div class="summary-value">{{ ticket.created_at|date:"F d, Y \a\t g:i A" }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="customer-info">
+                <h3>Customer Information</h3>
+                <div class="customer-details">
+                    <div class="customer-detail">
+                        <div class="customer-detail-label">Name</div>
+                        <div class="customer-detail-value">{{ ticket.name }}</div>
+                    </div>
+                    <div class="customer-detail">
+                        <div class="customer-detail-label">Email</div>
+                        <div class="customer-detail-value">{{ ticket.email }}</div>
+                    </div>
+                    {% if ticket.phone %}
+                    <div class="customer-detail">
+                        <div class="customer-detail-label">Phone</div>
+                        <div class="customer-detail-value">{{ ticket.phone }}</div>
+                    </div>
+                    {% endif %}
+                    {% if ticket.user %}
+                    <div class="customer-detail">
+                        <div class="customer-detail-label">User Account</div>
+                        <div class="customer-detail-value">{{ ticket.user.username }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="message-section">
+                <h3>Customer Message</h3>
+                <div class="message-content">
+                    <strong>Subject:</strong> {{ ticket.subject }}<br><br>
+                    {{ ticket.message|linebreaks }}
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="{{ request.scheme }}://{{ request.get_host }}/admin/support/{{ ticket.id }}/" class="btn">
+                    View & Respond to Ticket
+                </a>
+                <a href="{{ request.scheme }}://{{ request.get_host }}/admin/support/" class="btn btn-secondary">
+                    Go to Support Dashboard
+                </a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>{{ site_name }} Admin Panel</strong></p>
+            <p>This is an automated notification. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

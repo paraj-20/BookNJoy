@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Response to Your Support Ticket - {{ site_name }}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .header p {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .ticket-info {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #28a745;
+        }
+        .ticket-info h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 1.3rem;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .info-label {
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            color: #333;
+            font-weight: 500;
+        }
+        .response-section {
+            margin-bottom: 30px;
+        }
+        .response-section h3 {
+            color: #333;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        .response-content {
+            background: #e8f5e8;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid #28a745;
+            color: #155724;
+            line-height: 1.6;
+        }
+        .admin-info {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        .admin-info h4 {
+            color: #1565c0;
+            margin: 0 0 10px 0;
+            font-size: 1rem;
+        }
+        .admin-info p {
+            margin: 5px 0;
+            color: #333;
+            font-size: 0.9rem;
+        }
+        .next-steps {
+            background: #fff3cd;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #ffc107;
+        }
+        .next-steps h3 {
+            color: #856404;
+            margin: 0 0 15px 0;
+            font-size: 1.2rem;
+        }
+        .next-steps ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .next-steps li {
+            margin-bottom: 8px;
+            color: #856404;
+        }
+        .contact-info {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .contact-info h3 {
+            color: #333;
+            margin: 0 0 15px 0;
+            font-size: 1.2rem;
+        }
+        .contact-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+        .contact-info a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .contact-info a:hover {
+            text-decoration: underline;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+        }
+        .footer p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        .status-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-in-progress {
+            background: #ffc107;
+            color: #856404;
+        }
+        .status-resolved {
+            background: #17a2b8;
+            color: white;
+        }
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 8px;
+            }
+            .content {
+                padding: 30px 20px;
+            }
+            .header {
+                padding: 30px 20px;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ {{ site_name }}</h1>
+            <p>Response to Your Support Ticket</p>
+        </div>
+        
+        <div class="content">
+            <div class="ticket-info">
+                <h3>Ticket Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Ticket Number</div>
+                        <div class="info-value">#{{ ticket.id }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Status</div>
+                        <div class="info-value">
+                            <span class="status-badge status-{{ ticket.status }}">
+                                {{ ticket.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Original Subject</div>
+                        <div class="info-value">{{ ticket.subject }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Response Date</div>
+                        <div class="info-value">{{ ticket.updated_at|date:"F d, Y \a\t g:i A" }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="response-section">
+                <h3>Our Response</h3>
+                <div class="response-content">
+                    {{ ticket.admin_response|linebreaks }}
+                </div>
+            </div>
+            
+            {% if ticket.assigned_to %}
+            <div class="admin-info">
+                <h4>Response from our Support Team</h4>
+                <p><strong>Support Agent:</strong> {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}</p>
+                <p><strong>Response Time:</strong> {{ ticket.updated_at|date:"F d, Y \a\t g:i A" }}</p>
+            </div>
+            {% endif %}
+            
+            <div class="next-steps">
+                <h3>What's Next?</h3>
+                <ul>
+                    {% if ticket.status == 'resolved' %}
+                    <li>Your issue has been resolved. If you have any further questions, please don't hesitate to contact us.</li>
+                    <li>We hope you had a great experience with our support team!</li>
+                    {% else %}
+                    <li>We're working on resolving your issue and will keep you updated on the progress.</li>
+                    <li>If you have any additional information or questions, please reply to this email.</li>
+                    <li>You can also call us at +91 98765 43210 for immediate assistance.</li>
+                    {% endif %}
+                    <li>Your ticket will remain open until you confirm the issue is resolved.</li>
+                </ul>
+            </div>
+            
+            <div class="contact-info">
+                <h3>Still Need Help?</h3>
+                <p><strong>Phone:</strong> <a href="tel:+919876543210">+91 98765 43210</a></p>
+                <p><strong>Email:</strong> <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+                <p><strong>Business Hours:</strong> Monday - Friday: 9:00 AM - 6:00 PM</p>
+                <p><strong>Reference:</strong> Ticket #{{ ticket.id }}</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>{{ site_name }}</strong> - Premium Turf Booking Platform</p>
+            <p>Thank you for choosing us for your sports booking needs!</p>
+            <p>
+                <a href="#">Privacy Policy</a> | 
+                <a href="#">Terms of Service</a> | 
+                <a href="#">Contact Us</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

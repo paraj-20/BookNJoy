@@ -1,0 +1,54 @@
+{% extends 'booking/base.html' %}
+{% block content %}
+<section class="py-4">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h1 class="h5 mb-0">Manage Units (Courts/Pitches)</h1>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'tournaments:tournament_list' %}">Back to Tournaments</a>
+        <a class="btn btn-primary" href="{% url 'tournaments:unit_create' %}">New Unit</a>
+      </div>
+    </div>
+
+    <div class="tb-filter p-3 p-md-4 mb-3 rounded-2xl">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Turf</label>
+          <select class="form-select" name="turf">
+            <option value="">All turfs</option>
+            {% for tf in turfs %}
+              <option value="{{ tf.id }}" {% if filter_turf|default:'' == tf.id|stringformat:'s' %}selected{% endif %}>{{ tf.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-3 d-grid">
+          <label class="form-label invisible">Submit</label>
+          <button class="btn btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover table-sm align-middle border-0 shadow-sm rounded-2">
+        <thead><tr><th>Turf</th><th>Unit</th><th>Price</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for u in units %}
+          <tr>
+            <td>{{ u.turf.name }}</td>
+            <td class="fw-semibold">{{ u.name }}</td>
+            <td>₹ {{ u.effective_price|default:u.price_per_hour|floatformat:0 }}</td>
+            <td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Hidden</span>{% endif %}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-primary" href="{% url 'tournaments:unit_edit' u.id %}">Edit</a>
+              <a class="btn btn-sm btn-outline-danger" href="{% url 'tournaments:unit_delete' u.id %}">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-secondary">No units yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

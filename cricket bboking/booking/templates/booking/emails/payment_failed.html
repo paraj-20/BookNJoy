@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Failed - BookNJoy</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .failure-box {
+            background-color: #f8d7da;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 4px solid #dc3545;
+            text-align: center;
+        }
+        .failure-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        .failure-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #721c24;
+            margin-bottom: 10px;
+        }
+        .failure-message {
+            color: #721c24;
+            font-size: 16px;
+            margin: 0;
+        }
+        .payment-details {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            font-size: 14px;
+            color: #6c757d;
+            font-weight: 600;
+        }
+        .detail-value {
+            font-size: 16px;
+            color: #495057;
+            font-weight: 500;
+        }
+        .error-section {
+            background-color: #fff3cd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 4px solid #ffc107;
+        }
+        .error-section h4 {
+            margin: 0 0 15px 0;
+            color: #856404;
+        }
+        .error-message {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 15px;
+            color: #721c24;
+            font-family: monospace;
+            font-size: 14px;
+            border: 1px solid #e9ecef;
+        }
+        .action-section {
+            background-color: #e8f5e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 4px solid #28a745;
+            text-align: center;
+        }
+        .action-section h4 {
+            margin: 0 0 15px 0;
+            color: #155724;
+        }
+        .action-section p {
+            margin: 0 0 20px 0;
+            color: #155724;
+            font-size: 16px;
+        }
+        .retry-button {
+            display: inline-block;
+            background-color: #28a745;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .retry-button:hover {
+            background-color: #218838;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 25px 30px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+        }
+        .footer p {
+            margin: 5px 0;
+            color: #6c757d;
+            font-size: 14px;
+        }
+        .contact-info {
+            margin-top: 15px;
+        }
+        .contact-info a {
+            color: #dc3545;
+            text-decoration: none;
+        }
+        .contact-info a:hover {
+            text-decoration: underline;
+        }
+        .help-section {
+            background-color: #d1ecf1;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 4px solid #17a2b8;
+        }
+        .help-section h4 {
+            margin: 0 0 15px 0;
+            color: #0c5460;
+        }
+        .help-section ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #0c5460;
+        }
+        .help-section li {
+            margin-bottom: 8px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 8px;
+            }
+            .content {
+                padding: 25px 20px;
+            }
+            .header {
+                padding: 25px 20px;
+            }
+            .detail-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 BookNJoy</h1>
+            <p>Payment Failed</p>
+        </div>
+        
+        <div class="content">
+            <div class="failure-box">
+                <div class="failure-icon">❌</div>
+                <div class="failure-title">Payment Failed</div>
+                <div class="failure-message">
+                    We're sorry, but your payment could not be processed. Please try again.
+                </div>
+            </div>
+            
+            <div class="payment-details">
+                <h3 style="margin: 0 0 20px 0; color: #495057; border-bottom: 2px solid #dee2e6; padding-bottom: 15px;">
+                    📋 Payment Details
+                </h3>
+                <div class="detail-row">
+                    <div class="detail-label">Reference Number:</div>
+                    <div class="detail-value">{{ payment.reference }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Amount:</div>
+                    <div class="detail-value">₹{{ payment.amount }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Date:</div>
+                    <div class="detail-value">{{ payment.updated_at|date:"F j, Y \a\t g:i A" }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Status:</div>
+                    <div class="detail-value" style="color: #dc3545; font-weight: 600;">Failed</div>
+                </div>
+            </div>
+            
+            {% if payment.error_message %}
+            <div class="error-section">
+                <h4>⚠️ Error Details</h4>
+                <div class="error-message">
+                    {{ payment.error_message }}
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="help-section">
+                <h4>🔍 Common Causes & Solutions</h4>
+                <ul>
+                    <li><strong>Insufficient Funds:</strong> Ensure your account has sufficient balance</li>
+                    <li><strong>Card Expired:</strong> Check if your card is still valid</li>
+                    <li><strong>Incorrect Details:</strong> Verify card number, expiry date, and CVV</li>
+                    <li><strong>Bank Restrictions:</strong> Some banks block online transactions</li>
+                    <li><strong>Network Issues:</strong> Try again in a few minutes</li>
+                </ul>
+            </div>
+            
+            <div class="action-section">
+                <h4>🔄 What's Next?</h4>
+                <p>Don't worry! You can easily retry your payment or contact us for assistance.</p>
+                <a href="{{ request.build_absolute_uri }}/retry-payment/{{ payment.reference }}/" class="retry-button">
+                    Retry Payment
+                </a>
+            </div>
+            
+            <div style="background-color: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 25px; border: 1px solid #e9ecef;">
+                <h4 style="margin: 0 0 10px 0; color: #495057;">💡 Need Help?</h4>
+                <p style="margin: 0; color: #6c757d; font-size: 14px;">
+                    If you continue to experience issues, please contact our support team. 
+                    We're here to help you complete your booking successfully.
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>We're here to help!</strong></p>
+            <p>Don't hesitate to reach out if you need assistance.</p>
+            <div class="contact-info">
+                <p>Contact us at <a href="mailto:support@booknjoy.com">support@booknjoy.com</a></p>
+                <p>Visit us at <a href="https://booknjoy.com">www.booknjoy.com</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

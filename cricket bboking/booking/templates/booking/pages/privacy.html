@@ -1,0 +1,45 @@
+{% extends 'booking/base.html' %}
+{% block title %}Privacy Policy - BookNJoy{% endblock %}
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Privacy Policy</h1>
+  <p class="text-gray-600 mb-6">This Privacy Policy explains how BookNJoy collects and uses information when you access <strong>www.booknjoy.co.in</strong> or our services.</p>
+
+  <div class="space-y-6 text-gray-700">
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">1. Information We Collect</h2>
+      <ul class="list-disc ml-5 text-gray-700">
+        <li>Account data: name, email, phone.</li>
+        <li>Booking details and payment references for advances.</li>
+        <li>Technical logs (device, IP, cookies) for security and analytics.</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">2. Use of Information</h2>
+      <ul class="list-disc ml-5">
+        <li>Provide and confirm bookings with turf owners.</li>
+        <li>Send transactional messages and support responses.</li>
+        <li>Improve reliability, security, and user experience.</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">3. Sharing</h2>
+      <p>We share booking details with the relevant turf owner to honour your reservation. We do not sell personal data. Limited data may be shared with payment processors and service providers under contracts.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">4. Data Security & Retention</h2>
+      <p>We use reasonable safeguards and retain data for as long as needed for bookings, legal compliance, and operational purposes.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">5. Your Choices</h2>
+      <p>You may access or update basic account info. You can contact us for data queries via the <a href="{% url 'booking:page_contact' %}" class="text-blue-600 underline">Contact Us</a> page.</p>
+    </div>
+    <div>
+      <h2 class="font-semibold text-gray-900 mb-2">6. Changes</h2>
+      <p>We may update this policy periodically. Continued use indicates acceptance of updates.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+

@@ -1,0 +1,433 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+{% block title %}{% if turf %}Edit Turf{% else %}Add New Turf{% endif %} · Admin{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-green-50 to-emerald-100">
+  <!-- Header -->
+  <header class="bg-white/80 backdrop-blur-xl shadow-xl border-b border-white/20 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-6">
+        <div>
+          <h1 class="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+            {% if turf %}Edit Turf{% else %}Add New Turf{% endif %}
+          </h1>
+          <p class="mt-2 text-lg text-gray-600">{% if turf %}Update turf information and settings{% else %}Create a new turf facility with comprehensive details{% endif %}</p>
+        </div>
+        <div class="flex items-center space-x-4">
+          <a href="{% url 'booking:admin_turf_list' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 font-medium rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all duration-200">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Back to Turfs
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- Sidebar Navigation -->
+      <aside class="lg:w-80 flex-shrink-0">
+        <div class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 sticky top-32">
+          <div class="p-6 border-b border-gray-100/50">
+            <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+              <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center mr-3">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                </svg>
+              </div>
+              Admin Panel
+            </h2>
+          </div>
+          <nav class="p-6">
+            <div class="space-y-3">
+              <a href="{% url 'booking:admin_home' %}" class="flex items-center px-4 py-4 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-2xl font-medium transition-all duration-200">
+                <div class="w-6 h-6 bg-blue-500 rounded-lg flex items-center justify-center mr-3">
+                  <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2zm0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                  </svg>
+                </div>
+                Analytics Dashboard
+              </a>
+              <a href="{% url 'booking:admin_turf_list' %}" class="flex items-center px-4 py-4 text-green-700 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-2xl font-semibold transition-all duration-200 shadow-lg">
+                <div class="w-6 h-6 bg-green-500 rounded-lg flex items-center justify-center mr-3">
+                  <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                  </svg>
+                </div>
+                Manage Turfs
+              </a>
+              <a href="{% url 'booking:admin_booking_list' %}" class="flex items-center px-4 py-4 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-2xl font-medium transition-all duration-200">
+                <div class="w-6 h-6 bg-purple-500 rounded-lg flex items-center justify-center mr-3">
+                  <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                </div>
+                All Bookings
+              </a>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1">
+        <div class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-8">
+          <form method="post" enctype="multipart/form-data" class="space-y-8">
+            {% csrf_token %}
+            
+            <!-- Basic Information -->
+            <div class="border-b border-gray-200 pb-8">
+              <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center mr-3">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                  </svg>
+                </div>
+                Basic Information
+              </h3>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Turf Name <span class="text-red-500">*</span>
+                  </label>
+                  {{ form.name }}
+                  {% if form.name.errors %}
+                    <div class="mt-1 text-sm text-red-600">{{ form.name.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div>
+                  <label for="{{ form.category.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Sport Category <span class="text-red-500">*</span>
+                  </label>
+                  {{ form.category }}
+                  {% if form.category.errors %}
+                    <div class="mt-1 text-sm text-red-600">{{ form.category.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div>
+                  <label for="{{ form.owner.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Owner <span class="text-red-500">*</span>
+                  </label>
+                  {{ form.owner }}
+                  {% if form.owner.errors %}
+                    <div class="mt-1 text-sm text-red-600">{{ form.owner.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div>
+                  <label for="{{ form.price.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Price per Hour (₹) <span class="text-red-500">*</span>
+                  </label>
+                  {{ form.price }}
+                  {% if form.price.errors %}
+                    <div class="mt-1 text-sm text-red-600">{{ form.price.errors.0 }}</div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <!-- Location Information -->
+            <div class="border-b border-gray-200 pb-8">
+              <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mr-3">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  </svg>
+                </div>
+                Location Details
+              </h3>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label for="{{ form.city.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    City <span class="text-red-500">*</span>
+                  </label>
+                  {{ form.city }}
+                  {% if form.city.errors %}
+                    <div class="mt-1 text-sm text-red-600">{{ form.city.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div>
+                  <label for="{{ form.location.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Location/Address <span class="text-red-500">*</span>
+                  </label>
+                  {{ form.location }}
+                  {% if form.location.errors %}
+                    <div class="mt-1 text-sm text-red-600">{{ form.location.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div>
+                  <label for="{{ form.latitude.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Latitude
+                  </label>
+                  {{ form.latitude }}
+                  {% if form.latitude.errors %}
+                    <div class="mt-1 text-sm text-red-600">{{ form.latitude.errors.0 }}</div>
+                  {% endif %}
+                </div>
+
+                <div>
+                  <label for="{{ form.longitude.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Longitude
+                  </label>
+                  {{ form.longitude }}
+                  {% if form.longitude.errors %}
+                    <div class="mt-1 text-sm text-red-600">{{ form.longitude.errors.0 }}</div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <!-- Description & Details -->
+            <div class="border-b border-gray-200 pb-8">
+              <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-purple-400 to-pink-500 rounded-xl flex items-center justify-center mr-3">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                </div>
+                Description & Details
+              </h3>
+              
+              <div class="space-y-6">
+                <div>
+                  <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Description
+                  </label>
+                  {{ form.description }}
+                  {% if form.description.errors %}
+                    <div class="mt-1 text-sm text-red-600">{{ form.description.errors.0 }}</div>
+                  {% endif %}
+                  <p class="mt-1 text-sm text-gray-500">Provide a detailed description of the turf facility, amenities, and any special features.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div>
+                    <label for="{{ form.is_active.id_for_label }}" class="flex items-center">
+                      {{ form.is_active }}
+                      <span class="ml-2 text-sm font-medium text-gray-700">Active Status</span>
+                    </label>
+                    {% if form.is_active.errors %}
+                      <div class="mt-1 text-sm text-red-600">{{ form.is_active.errors.0 }}</div>
+                    {% endif %}
+                  </div>
+
+                  <div>
+                    <label for="{{ form.has_lighting.id_for_label }}" class="flex items-center">
+                      {{ form.has_lighting }}
+                      <span class="ml-2 text-sm font-medium text-gray-700">Lighting Available</span>
+                    </label>
+                    {% if form.has_lighting.errors %}
+                      <div class="mt-1 text-sm text-red-600">{{ form.has_lighting.errors.0 }}</div>
+                    {% endif %}
+                  </div>
+
+                  <div>
+                    <label for="{{ form.has_parking.id_for_label }}" class="flex items-center">
+                      {{ form.has_parking }}
+                      <span class="ml-2 text-sm font-medium text-gray-700">Parking Available</span>
+                    </label>
+                    {% if form.has_parking.errors %}
+                      <div class="mt-1 text-sm text-red-600">{{ form.has_parking.errors.0 }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Media Upload -->
+            <div class="border-b border-gray-200 pb-8">
+              <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center mr-3">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                </div>
+                Media & Images
+              </h3>
+              
+              <div class="space-y-6">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Upload Images
+                  </label>
+                  <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-xl hover:border-green-400 transition-colors duration-200">
+                    <div class="space-y-1 text-center">
+                      <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <div class="flex text-sm text-gray-600">
+                        <label for="file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-green-600 hover:text-green-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-green-500">
+                          <span>Upload files</span>
+                          <input id="file-upload" name="images" type="file" class="sr-only" multiple accept="image/*">
+                        </label>
+                        <p class="pl-1">or drag and drop</p>
+                      </div>
+                      <p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB each</p>
+                    </div>
+                  </div>
+                </div>
+
+                {% if turf and turf.media.all %}
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Current Images</label>
+                  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {% for media in turf.media.all %}
+                    <div class="relative group">
+                      <img src="{{ media.file.url }}" alt="{{ media.file.name }}" class="w-full h-24 object-cover rounded-lg">
+                      <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg flex items-center justify-center">
+                        <button type="button" class="text-white hover:text-red-400 transition-colors duration-200">
+                          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6">
+              <div class="flex items-center space-x-4">
+                <button type="submit" 
+                        class="inline-flex items-center px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-medium rounded-xl hover:from-green-700 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                  </svg>
+                  {% if turf %}Update Turf{% else %}Create Turf{% endif %}
+                </button>
+                
+                <a href="{% url 'booking:admin_turf_list' %}" 
+                   class="inline-flex items-center px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all duration-200">
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                  Cancel
+                </a>
+              </div>
+
+              {% if turf %}
+              <div class="flex items-center space-x-2 text-sm text-gray-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Last updated: {{ turf.updated_at|date:"M d, Y H:i"|default:"N/A" }}</span>
+              </div>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- Custom JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Add loading state to form submission
+  document.querySelector('form').addEventListener('submit', function() {
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = `
+      <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      {% if turf %}Updating...{% else %}Creating...{% endif %}
+    `;
+    submitBtn.disabled = true;
+  });
+
+  // File upload preview
+  const fileInput = document.getElementById('file-upload');
+  if (fileInput) {
+    fileInput.addEventListener('change', function(e) {
+      const files = Array.from(e.target.files);
+      if (files.length > 0) {
+        console.log(`${files.length} files selected`);
+        // You can add preview functionality here
+      }
+    });
+  }
+
+  // Auto-save draft functionality
+  let autoSaveTimer;
+  const formInputs = document.querySelectorAll('input, textarea, select');
+  formInputs.forEach(input => {
+    input.addEventListener('input', function() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        console.log('Auto-saving draft...');
+        // Implement auto-save functionality here
+      }, 2000);
+    });
+  });
+});
+
+// Form validation
+function validateForm() {
+  const requiredFields = document.querySelectorAll('[required]');
+  let isValid = true;
+  
+  requiredFields.forEach(field => {
+    if (!field.value.trim()) {
+      field.classList.add('border-red-500');
+      isValid = false;
+    } else {
+      field.classList.remove('border-red-500');
+    }
+  });
+  
+  return isValid;
+}
+
+// Enhanced form submission
+document.querySelector('form').addEventListener('submit', function(e) {
+  if (!validateForm()) {
+    e.preventDefault();
+    alert('Please fill in all required fields.');
+    return false;
+  }
+});
+</script>
+
+<style>
+/* Custom form styling */
+input, select, textarea {
+  @apply block w-full px-3 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200;
+}
+
+textarea {
+  @apply resize-none;
+  min-height: 120px;
+}
+
+/* Checkbox styling */
+input[type="checkbox"] {
+  @apply w-4 h-4 text-green-600 bg-gray-100 border-gray-300 rounded focus:ring-green-500 focus:ring-2;
+}
+
+/* File upload styling */
+input[type="file"] {
+  @apply hidden;
+}
+
+/* Error state styling */
+.border-red-500 {
+  @apply border-red-500 focus:ring-red-500 focus:border-red-500;
+}
+</style>
+{% endblock %}

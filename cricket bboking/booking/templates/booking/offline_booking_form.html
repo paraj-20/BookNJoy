@@ -1,0 +1,724 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}Create Offline Booking{% endblock %}
+
+{% block content %}
+<style>
+    /* Reset and Base Styles */
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f8fafc;
+    }
+
+    /* Main Container */
+    .offline-booking-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem 0;
+        position: relative;
+    }
+
+    .offline-booking-page::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23dots)"/></svg>');
+        opacity: 0.3;
+    }
+
+    /* Main Content Card */
+    .main-card {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+        animation: slideUp 0.8s ease-out;
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    /* Header Section */
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 3rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin: 0 0 1rem 0;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        position: relative;
+        z-index: 2;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin: 0;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Content Area */
+    .content-area {
+        padding: 2rem;
+    }
+
+    /* Section Cards */
+    .section-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .section-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin: 0 0 1.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .section-title i {
+        color: #667eea;
+        font-size: 1.5rem;
+    }
+
+    /* Slot Information Grid */
+    .slot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .slot-item {
+        text-align: center;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: 12px;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .slot-item:hover {
+        transform: translateY(-2px);
+        border-color: #667eea;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+    }
+
+    .slot-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .slot-value {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .price-value {
+        color: #059669;
+        font-size: 1.25rem;
+    }
+
+    /* Owner Notice */
+    .owner-notice {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #f59e0b;
+        text-align: center;
+    }
+
+    .owner-notice-text {
+        color: #92400e;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    /* Form Layout */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        position: relative;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #fafafa;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-input:hover {
+        border-color: #9ca3af;
+        background: white;
+    }
+
+    .form-input::placeholder {
+        color: #9ca3af;
+    }
+
+    .error-message {
+        color: #dc2626;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /* Payment Summary */
+    .payment-summary {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border-left: 4px solid #667eea;
+    }
+
+    .payment-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin: 0 0 1rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .payment-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .payment-item:last-child {
+        border-bottom: none;
+        border-top: 2px solid #d1d5db;
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+        font-weight: 700;
+    }
+
+    .payment-label {
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    .payment-value {
+        font-weight: 700;
+        font-size: 1.125rem;
+    }
+
+    .payment-value.online {
+        color: #10b981;
+    }
+
+    .payment-value.venue {
+        color: #f59e0b;
+    }
+
+    .payment-value.total {
+        color: #1f2937;
+        font-size: 1.25rem;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 0.875rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        min-width: 180px;
+        justify-content: center;
+    }
+
+    .btn-cancel {
+        background: transparent;
+        color: #6b7280;
+        border: 2px solid #6b7280;
+    }
+
+    .btn-cancel:hover {
+        background: #6b7280;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-submit:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Loading States */
+    .loading-spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+        border-top-color: transparent;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .success-checkmark {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #10b981;
+        position: relative;
+    }
+
+    .success-checkmark::after {
+        content: '';
+        position: absolute;
+        left: 4px;
+        top: 7px;
+        width: 4px;
+        height: 8px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .offline-booking-page {
+            padding: 1rem 0;
+        }
+
+        .main-card {
+            margin: 0 1rem;
+            border-radius: 16px;
+        }
+
+        .page-header {
+            padding: 2rem 1.5rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .content-area {
+            padding: 1.5rem;
+        }
+
+        .section-card {
+            padding: 1.5rem;
+        }
+
+        .slot-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .slot-item {
+            padding: 1rem;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            min-width: auto;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 1.75rem;
+        }
+
+        .slot-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-card {
+            padding: 1rem;
+        }
+
+        .form-input {
+            padding: 0.75rem;
+        }
+    }
+
+    /* Animation Classes */
+    .fade-in {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-in-left {
+        animation: slideInLeft 0.6s ease-out;
+    }
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-30px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .slide-in-right {
+        animation: slideInRight 0.6s ease-out;
+    }
+
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(30px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+</style>
+
+<div class="offline-booking-page">
+    <div class="main-card">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="bi bi-calendar-plus"></i>
+                Create Offline Booking
+            </h1>
+            <p class="page-subtitle">Book slot for customer without online payment</p>
+        </div>
+
+        <div class="content-area">
+            <!-- Slot Information -->
+            <div class="section-card fade-in">
+                <h3 class="section-title">
+                    <i class="bi bi-info-circle"></i>
+                    Slot Information
+                </h3>
+                <div class="slot-grid">
+                    <div class="slot-item">
+                        <div class="slot-label">Turf</div>
+                        <div class="slot-value">{{ slot.turf.name }}</div>
+                    </div>
+                    <div class="slot-item">
+                        <div class="slot-label">Date</div>
+                        <div class="slot-value">{{ slot.date|date:"M d, Y" }}</div>
+                    </div>
+                    <div class="slot-item">
+                        <div class="slot-label">Time</div>
+                        <div class="slot-value">{{ slot.start_time }} - {{ slot.end_time }}</div>
+                    </div>
+                    <div class="slot-item">
+                        <div class="slot-label">Price</div>
+                        <div class="slot-value price-value">₹{{ slot.price|floatformat:2 }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Owner Notice -->
+            <div class="owner-notice slide-in-left">
+                <div class="owner-notice-text">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Creating offline booking as: {{ user.profile.full_name|default:user.username }}</strong>
+                </div>
+            </div>
+
+            <!-- Customer Details Form -->
+            <div class="section-card slide-in-right">
+                <h3 class="section-title">
+                    <i class="bi bi-person"></i>
+                    Customer Details
+                </h3>
+                
+                <form id="offlineBookingForm" method="post">
+                    {% csrf_token %}
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ form.customer_name.id_for_label }}" class="form-label">Customer Name *</label>
+                            {{ form.customer_name }}
+                            {% if form.customer_name.errors %}
+                                <div class="error-message">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    {{ form.customer_name.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.customer_email.id_for_label }}" class="form-label">Customer Email *</label>
+                            {{ form.customer_email }}
+                            {% if form.customer_email.errors %}
+                                <div class="error-message">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    {{ form.customer_email.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="{{ form.customer_phone.id_for_label }}" class="form-label">Customer Phone (Optional)</label>
+                        {{ form.customer_phone }}
+                        {% if form.customer_phone.errors %}
+                            <div class="error-message">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                {{ form.customer_phone.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Payment Summary -->
+                    <div class="payment-summary">
+                        <h4 class="payment-title">
+                            <i class="bi bi-credit-card"></i>
+                            Payment Summary
+                        </h4>
+                        <div class="payment-item">
+                            <span class="payment-label">Total Amount:</span>
+                            <span class="payment-value total">₹{{ slot.price|floatformat:2 }}</span>
+                        </div>
+                        <div class="payment-item">
+                            <span class="payment-label">Online Payment:</span>
+                            <span class="payment-value online">₹0.00</span>
+                        </div>
+                        <div class="payment-item">
+                            <span class="payment-label">Payment at Venue:</span>
+                            <span class="payment-value venue">₹{{ slot.price|floatformat:2 }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button type="button" onclick="history.back()" class="btn btn-cancel">
+                            <i class="bi bi-arrow-left"></i>
+                            Cancel
+                        </button>
+                        <button type="submit" id="submitBtn" class="btn btn-submit">
+                            <i class="bi bi-check-circle"></i>
+                            Create Offline Booking
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('offlineBookingForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const formInputs = document.querySelectorAll('.form-input');
+    
+    // Add focus animations to form inputs
+    formInputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'translateY(-2px)';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Form submission with enhanced animations
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const originalContent = submitBtn.innerHTML;
+        
+        // Show loading state
+        submitBtn.innerHTML = '<div class="loading-spinner"></div> Creating Booking...';
+        submitBtn.disabled = true;
+        
+        // Get form data
+        const formData = new FormData(this);
+        
+        // Submit via AJAX
+        fetch('{% url "booking:create_offline_booking" slot.id %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show success animation
+                submitBtn.innerHTML = '<div class="success-checkmark"></div> Booking Created!';
+                submitBtn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+                
+                // Show success message and redirect
+                setTimeout(() => {
+                    alert(`Offline booking created successfully!\nReference: ${data.booking_reference}`);
+                    window.location.href = data.redirect_url;
+                }, 1000);
+            } else {
+                // Show error state
+                submitBtn.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Try Again';
+                submitBtn.style.background = 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)';
+                
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalContent;
+                    submitBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                    submitBtn.disabled = false;
+                }, 2000);
+                
+                alert('Error: ' + (data.error || 'Failed to create booking'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            
+            // Show error state
+            submitBtn.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Try Again';
+            submitBtn.style.background = 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)';
+            
+            setTimeout(() => {
+                submitBtn.innerHTML = originalContent;
+                submitBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                submitBtn.disabled = false;
+            }, 2000);
+            
+            alert('An error occurred. Please try again.');
+        });
+    });
+});
+</script>
+{% endblock %}

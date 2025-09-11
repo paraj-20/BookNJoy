@@ -1,0 +1,287 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block extrahead %}{{ block.super }}
+<script type="text/javascript" src="{% url 'admin:jsi18n' %}"></script>
+{{ form.media }}
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+&rsaquo; {% trans 'Bulk Slot Creation' %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>{% trans 'Create Bulk Slots' %}</h1>
+    
+    <div class="module aligned">
+        <h2>Bulk Slot Creation Form</h2>
+        <p class="description">Fill out this form to create multiple slots automatically between the specified dates and times.</p>
+        
+        {% if messages %}
+            <div class="messagelist">
+                {% for message in messages %}
+                    <div class="{% if message.tags == 'error' %}errornote{% elif message.tags == 'warning' %}warning{% else %}success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="field-box">
+                    <label for="{{ form.turf.id_for_label }}">{{ form.turf.label }}:</label>
+                    {{ form.turf }}
+                    {% if form.turf.help_text %}
+                        <p class="help">{{ form.turf.help_text }}</p>
+                    {% endif %}
+                    {% if form.turf.errors %}
+                        <p class="errornote">{{ form.turf.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="field-box">
+                    <label for="{{ form.unit.id_for_label }}">{{ form.unit.label }}:</label>
+                    <select name="unit" id="{{ form.unit.id_for_label }}" required>
+                        <option value="">---------</option>
+                    </select>
+                    <div id="unit-loading" style="display: none; color: #666; font-style: italic;">Loading units...</div>
+                    {% if form.unit.help_text %}
+                        <p class="help">{{ form.unit.help_text }}</p>
+                    {% endif %}
+                    {% if form.unit.errors %}
+                        <p class="errornote">{{ form.unit.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="field-box">
+                    <label for="{{ form.start_date.id_for_label }}">{{ form.start_date.label }}:</label>
+                    {{ form.start_date }}
+                    {% if form.start_date.help_text %}
+                        <p class="help">{{ form.start_date.help_text }}</p>
+                    {% endif %}
+                    {% if form.start_date.errors %}
+                        <p class="errornote">{{ form.start_date.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="field-box">
+                    <label for="{{ form.end_date.id_for_label }}">{{ form.end_date.label }}:</label>
+                    {{ form.end_date }}
+                    {% if form.end_date.help_text %}
+                        <p class="help">{{ form.end_date.help_text }}</p>
+                    {% endif %}
+                    {% if form.end_date.errors %}
+                        <p class="errornote">{{ form.end_date.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="field-box">
+                    <label for="{{ form.start_time.id_for_label }}">{{ form.start_time.label }}:</label>
+                    {{ form.start_time }}
+                    {% if form.start_time.help_text %}
+                        <p class="help">{{ form.start_time.help_text }}</p>
+                    {% endif %}
+                    {% if form.start_time.errors %}
+                        <p class="errornote">{{ form.start_time.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="field-box">
+                    <label for="{{ form.end_time.id_for_label }}">{{ form.end_time.label }}:</label>
+                    {{ form.end_time }}
+                    {% if form.end_time.help_text %}
+                        <p class="help">{{ form.end_time.help_text }}</p>
+                    {% endif %}
+                    {% if form.end_time.errors %}
+                        <p class="errornote">{{ form.end_time.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="field-box">
+                    <label for="{{ form.slot_duration.id_for_label }}">{{ form.slot_duration.label }}:</label>
+                    {{ form.slot_duration }}
+                    {% if form.slot_duration.help_text %}
+                        <p class="help">{{ form.slot_duration.help_text }}</p>
+                    {% endif %}
+                    {% if form.slot_duration.errors %}
+                        <p class="errornote">{{ form.slot_duration.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="field-box">
+                    <label for="{{ form.price.id_for_label }}">{{ form.price.label }}:</label>
+                    {{ form.price }}
+                    {% if form.price.help_text %}
+                        <p class="help">{{ form.price.help_text }}</p>
+                    {% endif %}
+                    {% if form.price.errors %}
+                        <p class="errornote">{{ form.price.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="submit-row">
+                <input type="submit" value="{% trans 'Create Bulk Slots' %}" class="default" id="submit-btn" />
+                <a href="{% url 'admin:index' %}" class="button cancel-link">{% trans 'Cancel' %}</a>
+            </div>
+        </form>
+        
+        <!-- Preview Section -->
+        <div id="preview-section" style="display: none; margin-top: 20px; padding: 15px; background-color: #f8f8f8; border: 1px solid #ddd; border-radius: 4px;">
+            <h3>Preview</h3>
+            <div id="preview-content"></div>
+        </div>
+    </div>
+    
+    <div class="module aligned">
+        <h2>How It Works</h2>
+        <div class="description">
+            <ul>
+                <li><strong>Select Turf & Unit:</strong> Choose the turf and specific unit (e.g., Court 1, Court 2)</li>
+                <li><strong>Date Range:</strong> Set start and end dates for bulk slot creation</li>
+                <li><strong>Time Range:</strong> Set the daily start and end times for slots</li>
+                <li><strong>Slot Duration:</strong> Choose how long each slot should be (1, 2, 3, or 4 hours)</li>
+                <li><strong>Price:</strong> Set price per hour (leave empty for automatic pricing)</li>
+            </ul>
+            <p><strong>Automatic Features:</strong></p>
+            <ul>
+                <li>Slots are automatically distributed into Morning/Afternoon/Evening/Night sessions</li>
+                <li>Day types are automatically detected (Weekday/Weekend)</li>
+                <li>Multiple slots are created for each day based on duration</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('{{ form.start_date.id_for_label }}').min = today;
+    document.getElementById('{{ form.end_date.id_for_label }}').min = today;
+    
+    // Update end date min when start date changes
+    document.getElementById('{{ form.start_date.id_for_label }}').addEventListener('change', function() {
+        document.getElementById('{{ form.end_date.id_for_label }}').min = this.value;
+        updatePreview();
+    });
+    
+    // Update units when turf changes
+    document.getElementById('{{ form.turf.id_for_label }}').addEventListener('change', function() {
+        const turfId = this.value;
+        const unitSelect = document.getElementById('{{ form.unit.id_for_label }}');
+        const loadingDiv = document.getElementById('unit-loading');
+        
+        // Clear existing units and show loading
+        unitSelect.innerHTML = '<option value="">---------</option>';
+        loadingDiv.style.display = 'block';
+        
+        if (turfId) {
+            // Fetch units for this turf using our custom API
+            fetch(`/admin/booking/slot/get-units/${turfId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(unit => {
+                        const option = document.createElement('option');
+                        option.value = unit.id;
+                        option.textContent = unit.name;
+                        unitSelect.appendChild(option);
+                    });
+                    loadingDiv.style.display = 'none';
+                    updatePreview();
+                })
+                .catch(error => {
+                    console.error('Error fetching units:', error);
+                    loadingDiv.style.display = 'none';
+                    unitSelect.innerHTML = '<option value="">Error loading units</option>';
+                });
+        } else {
+            loadingDiv.style.display = 'none';
+        }
+    });
+    
+    // Add event listeners for preview updates
+    const formFields = ['{{ form.start_date.id_for_label }}', '{{ form.end_date.id_for_label }}', 
+                       '{{ form.start_time.id_for_label }}', '{{ form.end_time.id_for_label }}', 
+                       '{{ form.slot_duration.id_for_label }}', '{{ form.unit.id_for_label }}'];
+    
+    formFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        if (field) {
+            field.addEventListener('change', updatePreview);
+        }
+    });
+    
+    function updatePreview() {
+        const startDate = document.getElementById('{{ form.start_date.id_for_label }}').value;
+        const endDate = document.getElementById('{{ form.end_date.id_for_label }}').value;
+        const startTime = document.getElementById('{{ form.start_time.id_for_label }}').value;
+        const endTime = document.getElementById('{{ form.end_time.id_for_label }}').value;
+        const slotDuration = document.getElementById('{{ form.slot_duration.id_for_label }}').value;
+        const unitSelect = document.getElementById('{{ form.unit.id_for_label }}');
+        const selectedUnit = unitSelect.options[unitSelect.selectedIndex];
+        
+        const previewSection = document.getElementById('preview-section');
+        const previewContent = document.getElementById('preview-content');
+        
+        if (startDate && endDate && startTime && endTime && slotDuration && selectedUnit.value) {
+            try {
+                const start = new Date(startDate + 'T' + startTime);
+                const end = new Date(endDate + 'T' + endTime);
+                const duration = parseInt(slotDuration);
+                
+                // Calculate number of days
+                const daysDiff = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                
+                // Calculate slots per day
+                const startTimeObj = new Date('2000-01-01T' + startTime);
+                const endTimeObj = new Date('2000-01-01T' + endTime);
+                const timeDiff = (endTimeObj - startTimeObj) / (1000 * 60 * 60);
+                const slotsPerDay = Math.floor(timeDiff / duration);
+                
+                const totalSlots = daysDiff * slotsPerDay;
+                
+                previewContent.innerHTML = `
+                    <p><strong>Unit:</strong> ${selectedUnit.textContent}</p>
+                    <p><strong>Date Range:</strong> ${startDate} to ${endDate} (${daysDiff} days)</p>
+                    <p><strong>Time Range:</strong> ${startTime} to ${endTime}</p>
+                    <p><strong>Slot Duration:</strong> ${duration} hour(s)</p>
+                    <p><strong>Slots per day:</strong> ${slotsPerDay}</p>
+                    <p><strong>Total slots to create:</strong> <span style="color: #007cba; font-weight: bold;">${totalSlots}</span></p>
+                `;
+                
+                previewSection.style.display = 'block';
+                
+                // Update submit button text
+                const submitBtn = document.getElementById('submit-btn');
+                submitBtn.value = `Create ${totalSlots} Slots`;
+                
+            } catch (error) {
+                previewSection.style.display = 'none';
+            }
+        } else {
+            previewSection.style.display = 'none';
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.value = 'Create Bulk Slots';
+        }
+    }
+    
+    // Initial preview update
+    updatePreview();
+});
+</script>
+{% endblock %}

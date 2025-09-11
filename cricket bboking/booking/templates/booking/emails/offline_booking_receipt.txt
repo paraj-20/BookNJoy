@@ -1,0 +1,42 @@
+OFFLINE BOOKING RECEIPT
+========================
+
+Booking Reference: #{{ booking.booking_reference }}
+Booking Date: {{ booking.created_at|date:"M d, Y H:i" }}
+
+CUSTOMER INFORMATION
+====================
+Name: {{ booking.customer_name }}
+Email: {{ booking.customer_email }}
+{% if booking.customer_phone %}Phone: {{ booking.customer_phone }}{% endif %}
+
+BOOKING DETAILS
+===============
+Turf: {{ booking.slot.turf.name }}
+Date: {{ booking.slot.date|date:"M d, Y" }}
+Time: {{ booking.slot.start_time }} - {{ booking.slot.end_time }}
+Status: {{ booking.get_status_display }}
+
+PAYMENT SUMMARY
+===============
+Total Amount: {{ booking.formatted_amount }}
+Online Payment: {{ booking.formatted_online_payment }}
+Payment at Venue: {{ booking.formatted_venue_payment }}
+
+IMPORTANT NOTES
+===============
+- This is an offline booking - no online payment required
+- Payment must be made at the venue before the booking time
+- Please arrive 15 minutes before your scheduled time
+- Contact the turf owner for any queries or changes
+- Keep this receipt for reference
+
+VIEW YOUR BOOKINGS
+==================
+You can view all your offline bookings anytime by visiting:
+{{ request.scheme }}://{{ request.get_host }}{% url 'booking:customer_offline_bookings' %}
+
+Simply enter your email address ({{ booking.customer_email }}) to view all your bookings.
+
+Thank you for choosing BookNJoy!
+For support, contact us at support@booknjoy.com

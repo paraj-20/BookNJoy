@@ -1,0 +1,307 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Admin - Manage {{ turf.name }} Pricing{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 text-white py-12">
+  <div class="container mx-auto px-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-4xl font-bold mb-2">💰 {{ turf.name }} - Pricing Management</h1>
+        <p class="text-emerald-100 text-lg">Set hourly rates for different time sessions and day types</p>
+        <p class="text-emerald-200 text-sm mt-2">{{ turf.location }}</p>
+      </div>
+      <a href="{% url 'booking:admin_manage_turf_units' turf.id %}" class="bg-white bg-opacity-20 backdrop-blur-sm border border-white border-opacity-30 rounded-xl px-6 py-3 text-white hover:bg-white hover:bg-opacity-30 transition-all duration-300">
+        ← Back to Units
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="bg-gray-50 min-h-screen py-8">
+  <div class="container mx-auto px-4">
+    
+    <!-- Turf Info Card -->
+    <div class="bg-white rounded-3xl shadow-xl border-0 overflow-hidden mb-8">
+      <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-700 px-8 py-8 text-white">
+        <div class="grid md:grid-cols-3 gap-6">
+          <div>
+            <h3 class="text-xl font-semibold mb-2">Turf Information</h3>
+            <p class="text-blue-100">{{ turf.name }}</p>
+            <p class="text-blue-200 text-sm">{{ turf.location }}</p>
+          </div>
+          <div>
+            <h3 class="text-xl font-semibold mb-2">Total Units</h3>
+            <p class="text-blue-100 text-2xl font-bold">{{ turf.turf_units.count }}</p>
+            <p class="text-blue-200 text-sm">Available for pricing</p>
+          </div>
+          <div>
+            <h3 class="text-xl font-semibold mb-2">Pricing Rules</h3>
+            <p class="text-blue-100 text-2xl font-bold">{{ total_pricing_rules }}</p>
+            <p class="text-blue-200 text-sm">Active rules</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Pricing Management -->
+    <div class="bg-white rounded-3xl shadow-xl border-0 overflow-hidden mb-8">
+      <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-8 py-8 text-white">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-3xl font-bold mb-2">💵 Pricing Rules</h3>
+            <p class="text-indigo-100 text-lg">Set hourly rates for different combinations</p>
+          </div>
+          <button onclick="openAddPricingModal()" class="bg-white bg-opacity-20 backdrop-blur-sm border border-white border-opacity-30 rounded-xl px-6 py-3 text-white hover:bg-white hover:bg-opacity-30 transition-all duration-300">
+            + Add Pricing Rule
+          </button>
+        </div>
+      </div>
+      
+      <div class="p-8">
+        {% if pricing_rules %}
+        <div class="overflow-x-auto">
+          <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Unit</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Session</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Day Type</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Price/Hour</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              {% for rule in pricing_rules %}
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                      <span class="text-sm font-medium text-blue-600">{{ rule.unit.order }}</span>
+                    </div>
+                    <div>
+                      <div class="text-sm font-medium text-gray-900">{{ rule.unit.name }}</div>
+                      <div class="text-sm text-gray-500">{{ rule.unit.description|default:"No description" }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    {{ rule.session.get_name_display }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                    {{ rule.day_type.name }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-bold text-green-600">₹{{ rule.price_per_hour }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <button onclick="openEditPricingModal({{ rule.id }}, {{ rule.unit.id }}, {{ rule.session.id }}, {{ rule.day_type.id }}, {{ rule.price_per_hour }})" 
+                          class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                  <button onclick="deletePricingRule({{ rule.id }})" 
+                          class="text-red-600 hover:text-red-900">Delete</button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-16">
+          <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-3">No Pricing Rules Set</h3>
+          <p class="text-gray-600 text-lg mb-6">Start by creating pricing rules for your turf units</p>
+          <button onclick="openAddPricingModal()" class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold py-3 px-8 rounded-xl transition-all duration-300 transform hover:scale-105">
+            Create First Pricing Rule
+          </button>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Session Management -->
+      <div class="bg-white rounded-3xl shadow-xl border-0 overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-8 py-8 text-white">
+          <h3 class="text-3xl font-bold mb-4">⏰ Session Management</h3>
+          <p class="text-blue-100 text-lg">Manage time sessions (Morning, Afternoon, Evening)</p>
+        </div>
+        
+        <div class="p-8">
+          <div class="space-y-4">
+            <a href="{% url 'admin:booking_session_changelist' %}" target="_blank"
+               class="block bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-2xl border border-blue-200 hover:shadow-lg transition-all duration-300 group">
+              <div class="text-center">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                  <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                </div>
+                <h4 class="text-xl font-bold text-gray-900 mb-2">Manage Sessions</h4>
+                <p class="text-gray-600 text-sm">Create and configure time sessions for pricing</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Day Type Management -->
+      <div class="bg-white rounded-3xl shadow-xl border-0 overflow-hidden">
+        <div class="bg-gradient-to-r from-purple-600 via-pink-600 to-red-600 px-8 py-8 text-white">
+          <h3 class="text-3xl font-bold mb-4">📅 Day Type Management</h3>
+          <p class="text-purple-100 text-lg">Configure weekday/weekend pricing</p>
+        </div>
+        
+        <div class="p-8">
+          <div class="space-y-4">
+            <a href="{% url 'admin:booking_daytype_changelist' %}" target="_blank"
+               class="block bg-gradient-to-br from-purple-50 to-pink-50 p-6 rounded-2xl border border-purple-200 hover:shadow-lg transition-all duration-300 group">
+              <div class="text-center">
+                <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+                  <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                </div>
+                <h4 class="text-xl font-bold text-gray-900 mb-2">Manage Day Types</h4>
+                <p class="text-gray-600 text-sm">Set up weekday and weekend pricing rules</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Pricing Modal -->
+<div id="pricingModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+  <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div class="mt-3">
+      <h3 class="text-lg font-medium text-gray-900 mb-4" id="pricingModalTitle">Add Pricing Rule</h3>
+      
+      <form id="pricingForm" method="post">
+        {% csrf_token %}
+        <input type="hidden" id="pricingId" name="pricing_id" value="">
+        
+        <div class="mb-4">
+          <label for="pricingUnit" class="block text-sm font-medium text-gray-700 mb-2">Unit</label>
+          <select id="pricingUnit" name="unit" required
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Select a unit</option>
+            {% for unit in turf.turf_units.all %}
+            <option value="{{ unit.id }}">{{ unit.name }} (#{{ unit.order }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <div class="mb-4">
+          <label for="pricingSession" class="block text-sm font-medium text-gray-700 mb-2">Session</label>
+          <select id="pricingSession" name="session" required
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Select a session</option>
+            {% for session in sessions %}
+            <option value="{{ session.id }}">{{ session.get_name_display }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <div class="mb-4">
+          <label for="pricingDayType" class="block text-sm font-medium text-gray-700 mb-2">Day Type</label>
+          <select id="pricingDayType" name="day_type" required
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Select a day type</option>
+            {% for day_type in day_types %}
+            <option value="{{ day_type.id }}">{{ day_type.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <div class="mb-6">
+          <label for="pricingPrice" class="block text-sm font-medium text-gray-700 mb-2">Price per Hour (₹)</label>
+          <input type="number" id="pricingPrice" name="price_per_hour" min="0" step="0.01" required
+                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        
+        <div class="flex justify-end space-x-3">
+          <button type="button" onclick="closePricingModal()" 
+                  class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition-colors duration-200">
+            Cancel
+          </button>
+          <button type="submit" 
+                  class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors duration-200">
+            Save Pricing Rule
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function openAddPricingModal() {
+    document.getElementById('pricingModalTitle').textContent = 'Add Pricing Rule';
+    document.getElementById('pricingId').value = '';
+    document.getElementById('pricingUnit').value = '';
+    document.getElementById('pricingSession').value = '';
+    document.getElementById('pricingDayType').value = '';
+    document.getElementById('pricingPrice').value = '';
+    document.getElementById('pricingModal').classList.remove('hidden');
+}
+
+function openEditPricingModal(pricingId, unitId, sessionId, dayTypeId, price) {
+    document.getElementById('pricingModalTitle').textContent = 'Edit Pricing Rule';
+    document.getElementById('pricingId').value = pricingId;
+    document.getElementById('pricingUnit').value = unitId;
+    document.getElementById('pricingSession').value = sessionId;
+    document.getElementById('pricingDayType').value = dayTypeId;
+    document.getElementById('pricingPrice').value = price;
+    document.getElementById('pricingModal').classList.remove('hidden');
+}
+
+function closePricingModal() {
+    document.getElementById('pricingModal').classList.add('hidden');
+}
+
+function deletePricingRule(pricingId) {
+    if (confirm('Are you sure you want to delete this pricing rule? This action cannot be undone.')) {
+        // Create a form to submit the delete request
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{% url "booking:admin_manage_turf_pricing" turf.id %}';
+        
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = 'csrfmiddlewaretoken';
+        csrfToken.value = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        const deleteInput = document.createElement('input');
+        deleteInput.type = 'hidden';
+        deleteInput.name = 'delete_pricing';
+        deleteInput.value = pricingId;
+        
+        form.appendChild(csrfToken);
+        form.appendChild(deleteInput);
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const pricingModal = document.getElementById('pricingModal');
+    if (event.target === pricingModal) {
+        closePricingModal();
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+Thank You for Contacting {{ site_name }}!
+==============================================
+
+Dear {{ ticket.name }},
+
+Thank you for reaching out to us! We have received your support request and will get back to you soon.
+
+TICKET DETAILS:
+- Ticket Number: #{{ ticket.id }}
+- Status: New
+- Category: {{ ticket.get_category_display }}
+- Submitted: {{ ticket.created_at|date:"F d, Y \a\t g:i A" }}
+
+YOUR MESSAGE:
+Subject: {{ ticket.subject }}
+
+{{ ticket.message }}
+
+WHAT HAPPENS NEXT:
+- Our support team will review your inquiry within 2-4 hours during business hours
+- You'll receive a response via email with updates on your ticket
+- If urgent, you can call us at +91 98765 43210
+- You can track your ticket status using ticket number #{{ ticket.id }}
+
+NEED IMMEDIATE HELP?
+Phone: +91 98765 43210
+Email: {{ support_email }}
+Business Hours: Monday - Friday: 9:00 AM - 6:00 PM
+
+Thank you for choosing {{ site_name }} for your sports booking needs!
+
+Best regards,
+{{ site_name }} Support Team
+
+---
+{{ site_name }} - Premium Turf Booking Platform
+Privacy Policy: [link]
+Terms of Service: [link]
+Contact Us: [link]

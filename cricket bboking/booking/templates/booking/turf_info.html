@@ -1,0 +1,359 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}{{ turf.name }} - TurfBook{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-hidden">
+  <div class="absolute inset-0">
+    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.05"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-30"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-pink-600/20"></div>
+  </div>
+  
+  <div class="relative z-10 container mx-auto px-4 py-20">
+    <div class="text-center text-white">
+      <h1 class="text-5xl lg:text-7xl font-black mb-8 leading-none tracking-tight">
+        {{ turf.name }}
+      </h1>
+      <p class="text-xl lg:text-2xl text-gray-300 mb-8 max-w-4xl mx-auto leading-relaxed">
+        {{ turf.get_formatted_location }}
+      </p>
+      
+      <!-- Category Badges -->
+      {% if turf.categories.all %}
+      <div class="flex flex-wrap justify-center gap-3 mb-8">
+        {% for category in turf.categories.all %}
+        <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg">
+          {{ category.name }}
+        </span>
+        {% endfor %}
+      </div>
+      {% endif %}
+      
+      <!-- CTA Buttons -->
+      <div class="flex flex-col sm:flex-row gap-6 justify-center">
+        {% if turf.turf_units.first %}
+        <a href="{% url 'booking:unit_slots' turf.turf_units.first.id %}" class="group relative inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-lg font-bold rounded-2xl hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-4 focus:ring-cyan-500/50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+          <span class="relative z-10 flex items-center">
+            <svg class="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+            </svg>
+            Book Now
+          </span>
+        </a>
+        {% else %}
+        <a href="{% url 'booking:turf_detail' turf.id %}" class="group relative inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-lg font-bold rounded-2xl hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-4 focus:ring-cyan-500/50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+          <span class="relative z-10 flex items-center">
+            <svg class="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+            </svg>
+            View Units
+          </span>
+        </a>
+        {% endif %}
+        
+        <!-- View Tournaments Button -->
+        <a href="{% url 'tournaments:tournament_list_for_turf' turf.id %}" class="group relative inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white text-lg font-bold rounded-2xl hover:from-orange-600 hover:to-red-700 focus:outline-none focus:ring-4 focus:ring-orange-500/50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+          <span class="relative z-10 flex items-center">
+            <svg class="w-6 h-6 mr-3 group-hover:scale-110 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            View Tournaments
+          </span>
+        </a>
+        
+        <a href="{% url 'booking:home' %}" class="group inline-flex items-center justify-center px-8 py-4 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white text-lg font-bold rounded-2xl hover:bg-white/20 hover:border-white/50 focus:outline-none focus:ring-4 focus:ring-white/30 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+          <span class="relative z-10 flex items-center">
+            <svg class="w-6 h-6 mr-3 group-hover:scale-110 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-2.293 2.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+            Back to Turfs
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Turf Information Section -->
+<section class="py-24 bg-white">
+  <div class="container mx-auto px-4">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+      <!-- Main Content -->
+      <div class="lg:col-span-2">
+        <!-- Turf Images -->
+        {% if approved_media %}
+        <div class="mb-12">
+          <h2 class="text-3xl font-black text-gray-900 mb-8">Photos & Gallery</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for media in approved_media %}
+            <div class="rounded-2xl overflow-hidden shadow-xl">
+              {% if media.is_image %}
+                <img src="{{ media.file.url }}" alt="{{ turf.name }}" class="w-full h-64 object-cover hover:scale-105 transition-transform duration-500">
+              {% else %}
+                <div class="w-full h-64 bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center">
+                  <svg class="w-20 h-20 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        
+        <!-- Turf Description -->
+        {% if turf.description %}
+        <div class="mb-12">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">About This Turf</h2>
+          <div class="bg-gray-50 rounded-2xl p-8">
+            <p class="text-lg text-gray-700 leading-relaxed">{{ turf.description }}</p>
+          </div>
+        </div>
+        {% endif %}
+        
+        <!-- Available Units -->
+        {% if units %}
+        <div class="mb-12">
+          <div class="flex items-center justify-between mb-8">
+            <h2 class="text-3xl font-black text-gray-900">Available Playing Units</h2>
+            <div class="flex items-center gap-2 text-sm text-gray-600">
+              <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+              </svg>
+              <span class="font-medium">{{ units.count }} Units Available</span>
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {% for unit in units %}
+            <div class="group relative bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden border border-gray-100 hover:border-cyan-200">
+              <!-- Unit Header with Gradient -->
+              <div class="relative bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 p-6">
+                <div class="absolute inset-0 bg-black/10"></div>
+                <div class="relative z-10">
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-2xl font-black text-white">{{ unit.name }}</h3>
+                    <div class="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
+                      <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <span class="text-white text-sm font-medium">Active</span>
+                    </div>
+                  </div>
+                  {% if unit.description %}
+                  <p class="text-cyan-100 text-sm leading-relaxed">{{ unit.description }}</p>
+                  {% endif %}
+                </div>
+              </div>
+              
+              <!-- Unit Details -->
+              <div class="p-6">
+                <!-- Features Grid -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-cyan-100 rounded-xl flex items-center justify-center">
+                      <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="text-xs text-gray-500 uppercase tracking-wide">Capacity</div>
+                      <div class="font-bold text-gray-900">10-12 Players</div>
+                    </div>
+                  </div>
+                  
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+                      <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="text-xs text-gray-500 uppercase tracking-wide">Starting Price</div>
+                      <div class="font-bold text-gray-900">₹{{ turf.default_price_per_hour }}/hr</div>
+                    </div>
+                  </div>
+                  
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                      <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="text-xs text-gray-500 uppercase tracking-wide">Amenities</div>
+                      <div class="font-bold text-gray-900">Full Facilities</div>
+                    </div>
+                  </div>
+                  
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
+                      <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="text-xs text-gray-500 uppercase tracking-wide">Duration</div>
+                      <div class="font-bold text-gray-900">1-4 Hours</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="flex items-center justify-between mb-6 p-4 bg-gray-50 rounded-2xl">
+                  <div class="text-center">
+                    <div class="text-2xl font-black text-gray-900">4.8</div>
+                    <div class="text-xs text-gray-500">Rating</div>
+                  </div>
+                  <div class="w-px h-8 bg-gray-300"></div>
+                  <div class="text-center">
+                    <div class="text-2xl font-black text-gray-900">150+</div>
+                    <div class="text-xs text-gray-500">Bookings</div>
+                  </div>
+                  <div class="w-px h-8 bg-gray-300"></div>
+                  <div class="text-center">
+                    <div class="text-2xl font-black text-gray-900">24/7</div>
+                    <div class="text-xs text-gray-500">Available</div>
+                  </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex gap-3">
+                  <a href="{% url 'booking:unit_slots' unit.id %}" class="flex-1 group relative inline-flex items-center justify-center px-6 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold rounded-2xl hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-4 focus:ring-cyan-500/30 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-xl">
+                    <span class="relative z-10 flex items-center">
+                      <svg class="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                      </svg>
+                      Book Now
+                    </span>
+                  </a>
+                  
+                  <button class="group inline-flex items-center justify-center px-4 py-4 bg-white border-2 border-gray-200 text-gray-700 font-bold rounded-2xl hover:border-cyan-300 hover:text-cyan-600 focus:outline-none focus:ring-4 focus:ring-cyan-500/20 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg">
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Hover Effect Overlay -->
+              <div class="absolute inset-0 bg-gradient-to-r from-cyan-500/5 to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      
+      <!-- Sidebar -->
+      <div class="lg:col-span-1">
+        <!-- Quick Info Card -->
+        <div class="bg-gradient-to-br from-gray-50 to-blue-50 rounded-2xl p-8 border border-gray-200 mb-8">
+          <h3 class="text-2xl font-black text-gray-900 mb-6">Quick Info</h3>
+          
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-cyan-100 rounded-full flex items-center justify-center">
+                <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm text-gray-600">Location</div>
+                <div class="font-semibold text-gray-900">{{ turf.get_formatted_location }}</div>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path fill-rule="evenodd" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" clip-rule="evenodd"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm text-gray-600">Starting Price</div>
+                <div class="font-semibold text-gray-900">₹{{ turf.default_price_per_hour }}/hr</div>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm text-gray-600">Playing Units</div>
+                <div class="font-semibold text-gray-900">{{ units.count }} Available</div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+        
+        <!-- Related Turfs -->
+        {% if related_turfs %}
+        <div class="bg-gradient-to-br from-gray-50 to-purple-50 rounded-2xl p-8 border border-gray-200">
+          <h3 class="text-2xl font-black text-gray-900 mb-6">Other Turfs Nearby</h3>
+          <div class="space-y-4">
+            {% for related_turf in related_turfs %}
+            <a href="{% url 'booking:turf_info' related_turf.id %}" class="block group">
+              <div class="bg-white rounded-xl p-4 hover:shadow-lg transition-all duration-300">
+                <h4 class="font-bold text-gray-900 group-hover:text-cyan-600 transition-colors duration-200">{{ related_turf.name }}</h4>
+                <p class="text-sm text-gray-600">{{ related_turf.get_formatted_location }}</p>
+                {% if related_turf.categories.all %}
+                <div class="flex gap-2 mt-2">
+                  {% for category in related_turf.categories.all|slice:":2" %}
+                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-cyan-100 text-cyan-800">
+                    {{ category.name }}
+                  </span>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-24 bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600">
+  <div class="container mx-auto px-4 text-center">
+    <h2 class="text-4xl lg:text-5xl font-black text-white mb-8">Ready to Book {{ turf.name }}?</h2>
+    <p class="text-xl lg:text-2xl text-cyan-100 mb-12 max-w-3xl mx-auto leading-relaxed">
+      Don't miss out on this amazing turf! Book your slot now and enjoy your game.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-6 justify-center">
+      {% if turf.turf_units.first %}
+      <a href="{% url 'booking:unit_slots' turf.turf_units.first.id %}" class="group relative inline-flex items-center justify-center px-10 py-5 bg-white text-cyan-600 text-xl font-bold rounded-2xl hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-white/30 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+        <span class="relative z-10 flex items-center">
+          <svg class="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+          </svg>
+          Book Now
+        </span>
+      </a>
+      {% else %}
+      <a href="{% url 'booking:turf_detail' turf.id %}" class="group relative inline-flex items-center justify-center px-10 py-5 bg-white text-cyan-600 text-xl font-bold rounded-2xl hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-white/30 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+        <span class="relative z-10 flex items-center">
+          <svg class="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+          View Units
+        </span>
+      </a>
+      {% endif %}
+      <a href="{% url 'booking:home' %}" class="group inline-flex items-center justify-center px-10 py-5 border-2 border-white text-white text-xl font-bold rounded-2xl hover:bg-white hover:text-cyan-600 focus:outline-none focus:ring-4 focus:ring-white/30 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+        Browse More Turfs
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

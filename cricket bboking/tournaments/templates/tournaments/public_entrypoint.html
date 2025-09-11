@@ -1,0 +1,591 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+{% block title %}Tournaments — Browse{% endblock %}
+
+{% block hero %}
+<section class="hero-section position-relative overflow-hidden">
+  <div class="hero-bg"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center min-vh-50">
+      <div class="col-lg-8 text-center text-lg-start">
+        <h1 class="display-4 fw-bold text-white mb-3">Discover Amazing Tournaments</h1>
+        <p class="lead text-white-50 mb-4">Join the competition, showcase your skills, and win exciting prizes in our carefully curated tournaments.</p>
+        <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+          <a href="#tournaments" class="btn btn-primary btn-lg px-4 py-2 mobile-btn">
+            <i class="bi bi-trophy me-2"></i>Browse Tournaments
+          </a>
+          <a href="#how-it-works" class="btn btn-outline-light btn-lg px-4 py-2 mobile-btn">
+            <i class="bi bi-info-circle me-2"></i>How It Works
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-4 d-none d-lg-block text-center">
+        <div class="hero-illustration">
+          <i class="bi bi-trophy-fill display-1 text-warning opacity-75"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- Search and Filter Section -->
+<section class="search-section py-4 bg-light">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <div class="input-group mobile-input-group">
+          <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input type="text" class="form-control border-start-0 mobile-input" id="searchTournaments" placeholder="Search tournaments...">
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <select class="form-select mobile-select" id="filterBracket">
+          <option value="">All Bracket Types</option>
+          <option value="single">Single Elimination</option>
+          <option value="double">Double Elimination</option>
+          <option value="round_robin">Round Robin</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <select class="form-select mobile-select" id="filterStatus">
+          <option value="">All Status</option>
+          <option value="open">Registration Open</option>
+          <option value="closed">Registration Closed</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2">
+        <button class="btn btn-outline-secondary w-100 mobile-btn" id="clearFilters">
+          <i class="bi bi-x-circle me-1"></i>Clear
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tournaments Grid -->
+<section id="tournaments" class="tournaments-section py-5">
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h2 class="section-title text-center mb-2">Available Tournaments</h2>
+        <p class="text-muted text-center">Found {{ tournaments|length }} tournament{{ tournaments|length|pluralize }}</p>
+      </div>
+    </div>
+    
+    <div class="row g-4" id="tournamentsGrid">
+      {% for t in tournaments %}
+        <div class="col-12 col-sm-6 col-lg-4 tournament-card" 
+             data-title="{{ t.title|lower }}" 
+             data-bracket="{{ t.get_bracket_type_display|lower }}"
+             data-status="{% if t.is_registration_open %}open{% else %}closed{% endif %}">
+          <div class="card tournament-card-inner h-100 border-0 shadow-lg rounded-4 overflow-hidden mobile-card">
+            <!-- Tournament Image -->
+            <div class="tournament-image-wrapper position-relative">
+              {% if t.banner %}
+                <img src="{{ t.banner.url }}" class="tournament-image" alt="{{ t.title }}">
+              {% else %}
+                <div class="tournament-placeholder">
+                  <i class="bi bi-trophy-fill display-4 text-muted"></i>
+                </div>
+              {% endif %}
+              
+              <!-- Status Badge -->
+              <div class="status-badge position-absolute top-0 end-0 m-3">
+                {% if t.is_registration_open %}
+                  <span class="badge bg-success px-3 py-2 rounded-pill">
+                    <i class="bi bi-check-circle me-1"></i>Open
+                  </span>
+                {% else %}
+                  <span class="badge bg-secondary px-3 py-2 rounded-pill">
+                    <i class="bi bi-x-circle me-1"></i>Closed
+                  </span>
+                {% endif %}
+              </div>
+              
+              <!-- Bracket Type Badge -->
+              <div class="bracket-badge position-absolute top-0 start-0 m-3">
+                <span class="badge bg-primary px-3 py-2 rounded-pill">
+                  {{ t.get_bracket_type_display }}
+                </span>
+              </div>
+            </div>
+            
+            <!-- Tournament Content -->
+            <div class="card-body p-4 d-flex flex-column">
+              <h5 class="card-title fw-bold mb-3 text-truncate">{{ t.title }}</h5>
+              
+              <!-- Tournament Details -->
+              <div class="tournament-details mb-3">
+                <div class="detail-item d-flex align-items-center mb-2">
+                  <i class="bi bi-calendar-event text-primary me-2"></i>
+                  <span class="small">{{ t.start_date|date:"M d" }} - {{ t.end_date|date:"M d, Y" }}</span>
+                </div>
+                
+                {% if t.turf %}
+                <div class="detail-item d-flex align-items-center mb-2">
+                  <i class="bi bi-geo-alt text-primary me-2"></i>
+                  <span class="small">{{ t.turf.name }}{% if t.unit %} - {{ t.unit.name }}{% endif %}</span>
+                </div>
+                {% endif %}
+                
+                <div class="detail-item d-flex align-items-center">
+                  <i class="bi bi-people text-primary me-2"></i>
+                  <span class="small">{{ t.spots_left }} spots remaining</span>
+                </div>
+              </div>
+              
+              <!-- Description -->
+              <p class="card-text text-muted small flex-grow-1 mb-4">{{ t.short_description|truncatechars:100 }}</p>
+              
+              <!-- Price and Actions -->
+              <div class="tournament-footer">
+                <div class="price-section mb-3">
+                  <span class="price-tag">
+                    <i class="bi bi-currency-rupee me-1"></i>{{ t.entry_fee|floatformat:0 }}
+                  </span>
+                  <span class="price-label">Entry Fee</span>
+                </div>
+                
+                <div class="action-buttons d-flex gap-2">
+                  <a href="{% url 'tournaments:tournament_detail' t.slug %}" class="btn btn-outline-primary flex-fill">
+                    <i class="bi bi-eye me-1"></i>View Details
+                  </a>
+                  {% if t.is_registration_open %}
+                    <a href="{% url 'tournaments:tournament_register' t.slug %}" class="btn btn-primary flex-fill">
+                      <i class="bi bi-person-plus me-1"></i>Register Now
+                    </a>
+                  {% else %}
+                    <button class="btn btn-secondary flex-fill" disabled>
+                      <i class="bi bi-lock me-1"></i>Registration Closed
+                    </button>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="empty-state text-center py-5">
+            <div class="empty-icon mb-4">
+              <i class="bi bi-trophy display-1 text-muted"></i>
+            </div>
+            <h3 class="text-muted mb-3">No Tournaments Available</h3>
+            <p class="text-muted mb-4">Check back later for exciting new tournaments!</p>
+            <a href="#" class="btn btn-primary" onclick="location.reload()">
+              <i class="bi bi-arrow-clockwise me-2"></i>Refresh Page
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="how-it-works-section py-5 bg-light">
+  <div class="container">
+    <div class="row text-center mb-5">
+      <div class="col-12">
+        <h2 class="section-title mb-3">How It Works</h2>
+        <p class="text-muted">Get started with tournament participation in just a few simple steps</p>
+      </div>
+    </div>
+    
+    <div class="row g-4">
+      <div class="col-md-4 text-center">
+        <div class="step-card p-4">
+          <div class="step-icon mb-3">
+            <div class="step-number">1</div>
+          </div>
+          <h5 class="fw-bold mb-3">Browse Tournaments</h5>
+          <p class="text-muted">Explore available tournaments, check dates, venues, and entry fees to find the perfect match.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-4 text-center">
+        <div class="step-card p-4">
+          <div class="step-icon mb-3">
+            <div class="step-number">2</div>
+          </div>
+          <h5 class="fw-bold mb-3">Register Your Team</h5>
+          <p class="text-muted">Fill out the registration form with your team details and complete the payment process.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-4 text-center">
+        <div class="step-card p-4">
+          <div class="step-icon mb-3">
+            <div class="step-number">3</div>
+          </div>
+          <h5 class="fw-bold mb-3">Play & Compete</h5>
+          <p class="text-muted">Show up on tournament day, give your best performance, and compete for the championship!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Custom CSS -->
+<style>
+.hero-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+}
+
+.hero-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(255,255,255,0.1)" points="0,1000 1000,0 1000,1000"/></svg>');
+  background-size: cover;
+}
+
+.hero-illustration {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+.section-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.tournament-card-inner {
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0,0,0,0.1);
+}
+
+.tournament-card-inner:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15) !important;
+}
+
+.tournament-image-wrapper {
+  height: 200px;
+  overflow: hidden;
+}
+
+.tournament-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.tournament-card-inner:hover .tournament-image {
+  transform: scale(1.05);
+}
+
+.tournament-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-badge .badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.bracket-badge .badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.detail-item {
+  font-size: 0.875rem;
+}
+
+.price-section {
+  text-align: center;
+  padding: 1rem;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 0.5rem;
+}
+
+.price-tag {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #28a745;
+}
+
+.price-label {
+  font-size: 0.75rem;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.action-buttons .btn {
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+}
+
+.step-card {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+  transition: transform 0.3s ease;
+}
+
+.step-card:hover {
+  transform: translateY(-5px);
+}
+
+.step-icon {
+  position: relative;
+  display: inline-block;
+}
+
+.step-number {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.empty-state {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.empty-icon {
+  opacity: 0.5;
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    min-height: 50vh;
+  }
+  
+  .section-title {
+    font-size: 2rem;
+  }
+  
+  .tournament-image-wrapper {
+    height: 150px;
+  }
+}
+
+/* Mobile-First Responsive Design */
+@media (max-width: 768px) {
+  /* Hero Section Mobile Optimization */
+  .hero-section h1 {
+    font-size: 2rem !important;
+    line-height: 1.2;
+  }
+  
+  .hero-section p {
+    font-size: 1rem !important;
+    line-height: 1.5;
+  }
+  
+  .mobile-btn {
+    width: 100%;
+    margin-bottom: 0.75rem;
+    min-height: 48px;
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+  }
+  
+  /* Search Section Mobile Optimization */
+  .search-section {
+    padding: 1.5rem 0;
+  }
+  
+  .mobile-input-group {
+    margin-bottom: 1rem;
+  }
+  
+  .mobile-input, .mobile-select {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+  
+  /* Tournament Cards Mobile Optimization */
+  .mobile-card {
+    margin-bottom: 1rem;
+    transition: transform 0.2s ease;
+  }
+  
+  .mobile-card:hover {
+    transform: translateY(-2px);
+  }
+  
+  .tournament-card-inner {
+    border-radius: 1rem !important;
+  }
+  
+  .tournament-image-wrapper {
+    height: 200px;
+  }
+  
+  .tournament-details {
+    padding: 1rem;
+  }
+  
+  .tournament-details h5 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+  
+  .tournament-details p {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  
+  /* Status Badge Mobile Optimization */
+  .status-badge {
+    font-size: 0.8rem;
+    padding: 0.5rem 0.75rem !important;
+  }
+  
+  /* How It Works Section Mobile Optimization */
+  .step-item {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  
+  .step-number {
+    width: 50px;
+    height: 50px;
+    font-size: 1.25rem;
+    margin: 0 auto 1rem;
+  }
+  
+  .step-content h5 {
+    font-size: 1.1rem;
+  }
+  
+  .step-content p {
+    font-size: 0.9rem;
+  }
+  
+  /* Container Mobile Optimization */
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  /* Touch-Friendly Elements */
+  .btn, .form-control, .form-select {
+    min-height: 44px;
+  }
+  
+  .card {
+    margin-bottom: 1rem;
+  }
+  
+  /* Mobile Navigation */
+  .tournament-card {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Tablet Optimization */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .tournament-card {
+    margin-bottom: 1.5rem;
+  }
+  
+  .hero-section h1 {
+    font-size: 2.5rem;
+  }
+  
+  .mobile-btn {
+    min-height: 52px;
+  }
+}
+
+/* Large Screen Optimization */
+@media (min-width: 1025px) {
+  .tournament-card:hover {
+    transform: translateY(-5px);
+  }
+}
+</style>
+
+<!-- Custom JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('searchTournaments');
+  const bracketFilter = document.getElementById('filterBracket');
+  const statusFilter = document.getElementById('filterStatus');
+  const clearFiltersBtn = document.getElementById('clearFilters');
+  const tournamentCards = document.querySelectorAll('.tournament-card');
+
+  function filterTournaments() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const bracketValue = bracketFilter.value.toLowerCase();
+    const statusValue = statusFilter.value.toLowerCase();
+
+    tournamentCards.forEach(card => {
+      const title = card.dataset.title;
+      const bracket = card.dataset.bracket;
+      const status = card.dataset.status;
+
+      const matchesSearch = title.includes(searchTerm);
+      const matchesBracket = !bracketValue || bracket.includes(bracketValue);
+      const matchesStatus = !statusValue || status === statusValue;
+
+      if (matchesSearch && matchesBracket && matchesStatus) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  searchInput.addEventListener('input', filterTournaments);
+  bracketFilter.addEventListener('change', filterTournaments);
+  statusFilter.addEventListener('change', filterTournaments);
+
+  clearFiltersBtn.addEventListener('click', function() {
+    searchInput.value = '';
+    bracketFilter.value = '';
+    statusFilter.value = '';
+    filterTournaments();
+  });
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

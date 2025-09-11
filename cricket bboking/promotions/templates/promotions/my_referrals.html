@@ -1,0 +1,638 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}My Referrals - BookNJoy{% endblock %}
+
+{% block extra_css %}
+<style>
+    .referral-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 20px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .referral-title {
+        font-size: 36px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+    
+    .referral-subtitle {
+        font-size: 18px;
+        opacity: 0.9;
+        margin-bottom: 0;
+    }
+    
+    .referral-codes-section {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .section-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 25px;
+        text-align: center;
+        position: relative;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 2px;
+    }
+    
+    .referral-code-card {
+        background: #f8f9fa;
+        border: 2px solid #e0e0e0;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .referral-code-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+        transform: translateY(-3px);
+    }
+    
+    .referral-code {
+        font-family: 'Courier New', monospace;
+        font-size: 32px;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 15px;
+        letter-spacing: 2px;
+    }
+    
+    .referral-program {
+        font-size: 18px;
+        color: #666;
+        margin-bottom: 20px;
+    }
+    
+    .referral-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn-referral {
+        padding: 12px 25px;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-primary-referral {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .btn-primary-referral:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-secondary-referral {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .btn-secondary-referral:hover {
+        background: #5a6268;
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-success-referral {
+        background: #28a745;
+        color: white;
+    }
+    
+    .btn-success-referral:hover {
+        background: #218838;
+        color: white;
+        text-decoration: none;
+    }
+    
+    .referral-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .stat-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+    
+    .stat-number {
+        font-size: 36px;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 10px;
+    }
+    
+    .stat-label {
+        font-size: 16px;
+        color: #666;
+        font-weight: 600;
+    }
+    
+    .referral-list {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .referral-item {
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .referral-item:hover {
+        border-color: #667eea;
+        box-shadow: 0 3px 15px rgba(102, 126, 234, 0.1);
+    }
+    
+    .referral-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .referral-user {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .user-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        font-weight: 700;
+    }
+    
+    .user-info h5 {
+        margin: 0;
+        color: #333;
+        font-weight: 600;
+    }
+    
+    .user-info p {
+        margin: 0;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .referral-status {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-completed {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-expired {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .referral-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .detail-item {
+        text-align: center;
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 8px;
+    }
+    
+    .detail-label {
+        font-size: 12px;
+        color: #666;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .detail-value {
+        font-size: 16px;
+        font-weight: 700;
+        color: #333;
+    }
+    
+    .rewards-section {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .reward-item {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .reward-info h5 {
+        margin: 0;
+        color: #333;
+        font-weight: 600;
+    }
+    
+    .reward-info p {
+        margin: 5px 0 0 0;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .reward-amount {
+        font-size: 24px;
+        font-weight: 700;
+        color: #28a745;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+    
+    .share-section {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        margin: 30px 0;
+    }
+    
+    .share-section h3 {
+        font-size: 28px;
+        margin-bottom: 15px;
+    }
+    
+    .share-section p {
+        font-size: 18px;
+        margin-bottom: 25px;
+        opacity: 0.9;
+    }
+    
+    .share-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn-share {
+        padding: 15px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 2px solid white;
+        background: transparent;
+        color: white;
+    }
+    
+    .btn-share:hover {
+        background: white;
+        color: #28a745;
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Referral Header -->
+    <div class="referral-header">
+        <h1 class="referral-title">🎯 My Referral Program</h1>
+        <p class="referral-subtitle">Share your referral codes and earn amazing rewards!</p>
+    </div>
+
+    <!-- Referral Stats -->
+    <div class="referral-stats">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-number">{{ referrals_given.count }}</div>
+            <div class="stat-label">Total Referrals</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-number">{{ referrals_given|dictsort:"status"|dictsort:"completed"|length }}</div>
+            <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-number">₹{{ pending_rewards|length }}</div>
+            <div class="stat-label">Pending Rewards</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🎁</div>
+            <div class="stat-number">₹{{ wallet.balance|floatformat:2 }}</div>
+            <div class="stat-label">Wallet Balance</div>
+        </div>
+    </div>
+
+    <!-- Referral Codes Section -->
+    <div class="referral-codes-section">
+        <h2 class="section-title">🔑 Your Referral Codes</h2>
+        
+        {% if referral_codes %}
+            <div class="row">
+                {% for ref_code in referral_codes %}
+                <div class="col-lg-6 col-md-12">
+                    <div class="referral-code-card">
+                        <div class="referral-code">{{ ref_code.code }}</div>
+                        <div class="referral-program">{{ ref_code.referral_program.name }}</div>
+                        
+                        <div class="referral-actions">
+                            <button class="btn-referral btn-primary-referral" onclick="copyReferralCode('{{ ref_code.code }}')">
+                                <i class="fas fa-copy"></i> Copy Code
+                            </button>
+                            <a href="{% url 'promotions:share_referral' %}" class="btn-referral btn-secondary-referral">
+                                <i class="fas fa-share"></i> Share
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-user-plus"></i>
+                <h4>No referral codes yet</h4>
+                <p>Referral codes will be generated automatically for active referral programs.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Referrals Given Section -->
+    <div class="referral-list">
+        <h2 class="section-title">📤 Referrals You've Given</h2>
+        
+        {% if referrals_given %}
+            {% for referral in referrals_given %}
+            <div class="referral-item">
+                <div class="referral-header-row">
+                    <div class="referral-user">
+                        <div class="user-avatar">
+                            {{ referral.referee.username|first|upper }}
+                        </div>
+                        <div class="user-info">
+                            <h5>{{ referral.referee.username }}</h5>
+                            <p>{{ referral.referee.email }}</p>
+                        </div>
+                    </div>
+                    <span class="referral-status status-{{ referral.status }}">
+                        {{ referral.get_status_display }}
+                    </span>
+                </div>
+                
+                <div class="referral-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Referred On</div>
+                        <div class="detail-value">{{ referral.referred_at|date:"M d, Y" }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Program</div>
+                        <div class="detail-value">{{ referral.referral_program.name }}</div>
+                    </div>
+                    {% if referral.first_booking_amount %}
+                    <div class="detail-item">
+                        <div class="detail-label">First Booking</div>
+                        <div class="detail-value">₹{{ referral.first_booking_amount|floatformat:2 }}</div>
+                    </div>
+                    {% endif %}
+                    {% if referral.referrer_reward_amount %}
+                    <div class="detail-item">
+                        <div class="detail-label">Your Reward</div>
+                        <div class="detail-value">₹{{ referral.referrer_reward_amount|floatformat:2 }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-users"></i>
+                <h4>No referrals yet</h4>
+                <p>Start sharing your referral codes to earn rewards!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Referrals Received Section -->
+    {% if referrals_received %}
+    <div class="referral-list">
+        <h2 class="section-title">📥 Referrals You've Received</h2>
+        
+        {% for referral in referrals_received %}
+        <div class="referral-item">
+            <div class="referral-header-row">
+                <div class="referral-user">
+                    <div class="user-avatar">
+                        {{ referral.referrer.username|first|upper }}
+                    </div>
+                    <div class="user-info">
+                        <h5>{{ referral.referrer.username }}</h5>
+                        <p>{{ referral.referrer.email }}</p>
+                    </div>
+                </div>
+                <span class="referral-status status-{{ referral.status }}">
+                    {{ referral.get_status_display }}
+                </span>
+            </div>
+            
+            <div class="referral-details">
+                <div class="detail-item">
+                    <div class="detail-label">Referred By</div>
+                    <div class="detail-value">{{ referral.referrer.username }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Program</div>
+                    <div class="detail-value">{{ referral.referral_program.name }}</div>
+                </div>
+                {% if referral.referee_reward_amount %}
+                <div class="detail-item">
+                    <div class="detail-label">Your Reward</div>
+                    <div class="detail-value">₹{{ referral.referee_reward_amount|floatformat:2 }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Pending Rewards Section -->
+    {% if pending_rewards %}
+    <div class="rewards-section">
+        <h2 class="section-title">🎁 Pending Rewards</h2>
+        
+        {% for reward in pending_rewards %}
+        <div class="reward-item">
+            <div class="reward-info">
+                <h5>Referral Reward</h5>
+                <p>From referral to {{ reward.referral.referee.username }} on {{ reward.created_at|date:"M d, Y" }}</p>
+            </div>
+            <div class="reward-amount">₹{{ reward.amount|floatformat:2 }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Share Section -->
+    <div class="share-section">
+        <h3>🚀 Ready to Share?</h3>
+        <p>Share your referral codes with friends and family to start earning rewards!</p>
+        <div class="share-buttons">
+            <a href="{% url 'promotions:share_referral' %}" class="btn-share">
+                <i class="fas fa-share"></i> Share Now
+            </a>
+            <a href="{% url 'promotions:wallet_detail' %}" class="btn-share">
+                <i class="fas fa-wallet"></i> View Wallet
+            </a>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="card bg-light mt-5">
+        <div class="card-body">
+            <h4 class="card-title text-center mb-4">💡 How Referral Program Works</h4>
+            <div class="row">
+                <div class="col-md-3 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-plus fa-3x text-primary"></i>
+                    </div>
+                    <h6>1. Get Referral Code</h6>
+                    <p class="small text-muted">Receive your unique referral code automatically</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-share fa-3x text-success"></i>
+                    </div>
+                    <h6>2. Share Code</h6>
+                    <p class="small text-muted">Share your code with friends and family</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-calendar-check fa-3x text-warning"></i>
+                    </div>
+                    <h6>3. They Book</h6>
+                    <p class="small text-muted">Your referral makes their first booking</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-gift fa-3x text-danger"></i>
+                    </div>
+                    <h6>4. Earn Rewards</h6>
+                    <p class="small text-muted">Both you and your referral get rewards!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyReferralCode(code) {
+    navigator.clipboard.writeText(code).then(function() {
+        const button = event.target.closest('button');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        button.classList.remove('btn-primary-referral');
+        button.classList.add('btn-success-referral');
+        
+        setTimeout(function() {
+            button.innerHTML = originalText;
+            button.classList.remove('btn-success-referral');
+            button.classList.add('btn-primary-referral');
+        }, 2000);
+    }).catch(function(err) {
+        console.error('Could not copy text: ', err);
+        alert('Failed to copy referral code. Please copy manually: ' + code);
+    });
+}
+</script>
+{% endblock %}

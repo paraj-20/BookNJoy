@@ -1,0 +1,421 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}Promotional Offers - BookNJoy{% endblock %}
+
+{% block extra_css %}
+<style>
+    .promo-card {
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .promo-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+    
+    .promo-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .promo-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 24px;
+        color: white;
+    }
+    
+    .promo-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+        margin: 0;
+    }
+    
+    .promo-description {
+        color: #666;
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+    
+    .promo-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .detail-item {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .detail-label {
+        font-size: 12px;
+        color: #666;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .detail-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #28a745;
+    }
+    
+    .promo-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-promo {
+        padding: 10px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-primary-promo {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .btn-primary-promo:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-secondary-promo {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .btn-secondary-promo:hover {
+        background: #5a6268;
+        color: white;
+        text-decoration: none;
+    }
+    
+    .section-header {
+        text-align: center;
+        margin: 40px 0 30px;
+        position: relative;
+    }
+    
+    .section-header h2 {
+        font-size: 32px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 10px;
+    }
+    
+    .section-header p {
+        color: #666;
+        font-size: 18px;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .section-header::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 2px;
+    }
+    
+    .referral-highlight {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        margin: 30px 0;
+    }
+    
+    .referral-highlight h3 {
+        font-size: 28px;
+        margin-bottom: 15px;
+    }
+    
+    .referral-highlight p {
+        font-size: 18px;
+        margin-bottom: 20px;
+        opacity: 0.9;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+    
+    .expiry-badge {
+        background: #dc3545;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+        margin-left: 10px;
+    }
+    
+    .valid-badge {
+        background: #28a745;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+        margin-left: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Hero Section -->
+    <div class="text-center mb-5">
+        <h1 class="display-4 font-weight-bold text-primary">🎉 Exclusive Offers & Deals</h1>
+        <p class="lead text-muted">Discover amazing discounts, referral rewards, and special promotions to make your turf booking experience even better!</p>
+    </div>
+
+    <!-- Referral Program Highlight -->
+    {% if referral_programs %}
+    <div class="referral-highlight">
+        <h3>🎯 Refer Your Friends & Earn Rewards!</h3>
+        <p>Share your referral code with friends and family. Both you and your referrals get amazing rewards on their first booking!</p>
+        <div class="stats-grid">
+            {% for program in referral_programs %}
+            <div class="stat-item">
+                <div class="stat-number">{{ program.referrer_reward_value }}{% if program.referrer_reward_type == 'percentage' %}%{% else %}₹{% endif %}</div>
+                <div class="stat-label">You Earn</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ program.referee_reward_value }}{% if program.referee_reward_type == 'percentage' %}%{% else %}₹{% endif %}</div>
+                <div class="stat-label">They Save</div>
+            </div>
+            {% endfor %}
+        </div>
+        <a href="{% url 'promotions:my_referrals' %}" class="btn btn-light btn-lg">Get Your Referral Code</a>
+    </div>
+    {% endif %}
+
+    <!-- Promo Codes Section -->
+    {% if promo_codes %}
+    <div class="section-header">
+        <h2>💳 Promotional Codes</h2>
+        <p>Use these exclusive promo codes to get instant discounts on your bookings</p>
+    </div>
+    
+    <div class="row">
+        {% for promo in promo_codes %}
+        <div class="col-lg-6 col-md-12">
+            <div class="promo-card">
+                <div class="promo-header">
+                    <div class="promo-icon" style="background: {{ promo.category.color|default:'#007bff' }}">
+                        <i class="{{ promo.category.icon|default:'fas fa-tag' }}"></i>
+                    </div>
+                    <div>
+                        <h3 class="promo-title">{{ promo.title }}</h3>
+                        {% if promo.is_valid %}
+                            <span class="valid-badge">Valid</span>
+                        {% else %}
+                            <span class="expiry-badge">Expired</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <p class="promo-description">{{ promo.description }}</p>
+                
+                <div class="promo-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Code</div>
+                        <div class="detail-value">{{ promo.code }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Discount</div>
+                        <div class="detail-value">
+                            {% if promo.discount_type == 'percentage' %}
+                                {{ promo.discount_value }}%
+                            {% elif promo.discount_type == 'fixed' %}
+                                ₹{{ promo.discount_value }}
+                            {% elif promo.discount_type == 'free_slot' %}
+                                Free Slot
+                            {% elif promo.discount_type == 'buy_one_get_one' %}
+                                BOGO
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Uses</div>
+                        <div class="detail-value">{{ promo.total_uses }}{% if promo.max_uses %}/{{ promo.max_uses }}{% endif %}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Valid Until</div>
+                        <div class="detail-value">{{ promo.end_date|date:"M d" }}</div>
+                    </div>
+                </div>
+                
+                <div class="promo-actions">
+                    <button class="btn-promo btn-primary-promo" onclick="copyPromoCode('{{ promo.code }}')">
+                        <i class="fas fa-copy"></i> Copy Code
+                    </button>
+                    <a href="{% url 'promotions:promo_code_details' promo.code %}" class="btn-promo btn-secondary-promo">
+                        <i class="fas fa-info-circle"></i> Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Special Offers Section -->
+    {% if special_offers %}
+    <div class="section-header">
+        <h2>🌟 Special Offers</h2>
+        <p>Limited time offers and seasonal promotions for our valued customers</p>
+    </div>
+    
+    <div class="row">
+        {% for offer in special_offers %}
+        <div class="col-lg-6 col-md-12">
+            <div class="promo-card">
+                <div class="promo-header">
+                    <div class="promo-icon" style="background: #ff6b6b">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div>
+                        <h3 class="promo-title">{{ offer.title }}</h3>
+                        {% if offer.is_valid %}
+                            <span class="valid-badge">Active</span>
+                        {% else %}
+                            <span class="expiry-badge">Expired</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <p class="promo-description">{{ offer.description }}</p>
+                
+                <div class="promo-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Type</div>
+                        <div class="detail-value">{{ offer.get_offer_type_display }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Discount</div>
+                        <div class="detail-value">
+                            {% if offer.discount_type == 'percentage' %}
+                                {{ offer.discount_value }}%
+                            {% else %}
+                                ₹{{ offer.discount_value }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Uses</div>
+                        <div class="detail-value">{{ offer.total_uses }}{% if offer.max_uses %}/{{ offer.max_uses }}{% endif %}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Valid Until</div>
+                        <div class="detail-value">{{ offer.end_date|date:"M d" }}</div>
+                    </div>
+                </div>
+                
+                <div class="promo-actions">
+                    <a href="#" class="btn-promo btn-primary-promo">
+                        <i class="fas fa-bookmark"></i> Book Now
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Call to Action -->
+    <div class="text-center mt-5 mb-5">
+        <div class="card bg-light">
+            <div class="card-body py-5">
+                <h3>💎 Want More Exclusive Deals?</h3>
+                <p class="lead">Sign up for our newsletter and be the first to know about new promotions!</p>
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <input type="email" class="form-control" placeholder="Enter your email address">
+                            <div class="input-group-append">
+                                <button class="btn btn-primary" type="button">Subscribe</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyPromoCode(code) {
+    navigator.clipboard.writeText(code).then(function() {
+        // Show success message
+        const button = event.target.closest('button');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        button.style.background = '#28a745';
+        
+        setTimeout(function() {
+            button.innerHTML = originalText;
+            button.style.background = '';
+        }, 2000);
+    }).catch(function(err) {
+        console.error('Could not copy text: ', err);
+        alert('Failed to copy promo code. Please copy manually: ' + code);
+    });
+}
+</script>
+{% endblock %}

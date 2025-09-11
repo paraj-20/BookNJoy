@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carousel Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .carousel-slide {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .carousel-slide img {
+            transition: transform 0.8s ease-in-out;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+        
+        .carousel-slide:hover img {
+            transform: scale(1.05);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(1.1);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        #carousel-track {
+            will-change: transform;
+        }
+        
+        #carousel-dots button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        #carousel-dots button:hover {
+            transform: scale(1.2);
+        }
+        
+        #carousel-dots button.bg-white.scale-125 {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .carousel-slide h3 {
+                font-size: 1rem;
+                line-height: 1.2;
+            }
+            
+            .carousel-slide p {
+                font-size: 0.75rem;
+            }
+            
+            #carousel-dots button {
+                width: 0.75rem;
+                height: 0.75rem;
+            }
+            
+            .carousel-slide .absolute.bottom-4.left-4 {
+                bottom: 1rem;
+                left: 1rem;
+                right: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="min-h-screen flex items-center justify-center">
+        <div class="w-full max-w-4xl">
+            <h1 class="text-3xl font-bold text-center mb-8">Carousel Test - BookNJoy</h1>
+            
+            <!-- Test Carousel -->
+            <div class="relative bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-hidden rounded-2xl h-96">
+                <div id="hero-carousel" class="absolute inset-0 overflow-hidden">
+                    <div id="carousel-track" class="flex h-full transition-transform duration-2000 ease-in-out">
+                        <!-- Sample slides for testing -->
+                        <div class="carousel-slide flex-shrink-0 w-full h-full relative">
+                            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=400&fit=crop" 
+                                 alt="Cricket Ground" 
+                                 class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                            <div class="absolute bottom-4 left-4 text-white">
+                                <h3 class="text-lg font-bold">Cricket Ground 1</h3>
+                                <p class="text-sm opacity-90">Mumbai</p>
+                            </div>
+                        </div>
+                        
+                        <div class="carousel-slide flex-shrink-0 w-full h-full relative">
+                            <img src="https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=800&h=400&fit=crop" 
+                                 alt="Football Field" 
+                                 class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                            <div class="absolute bottom-4 left-4 text-white">
+                                <h3 class="text-lg font-bold">Football Field A</h3>
+                                <p class="text-sm opacity-90">Delhi</p>
+                            </div>
+                        </div>
+                        
+                        <div class="carousel-slide flex-shrink-0 w-full h-full relative">
+                            <img src="https://images.unsplash.com/photo-1544717297-f8c8c4b14dc0?w=800&h=400&fit=crop" 
+                                 alt="Tennis Court" 
+                                 class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                            <div class="absolute bottom-4 left-4 text-white">
+                                <h3 class="text-lg font-bold">Tennis Court 2</h3>
+                                <p class="text-sm opacity-90">Bangalore</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Carousel Navigation Dots -->
+                <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-2 z-20">
+                    <div id="carousel-dots" class="flex space-x-2">
+                        <!-- Dots will be dynamically generated -->
+                    </div>
+                </div>
+                
+                <!-- Overlay for better text readability -->
+                <div class="absolute inset-0 bg-gradient-to-br from-slate-900/70 via-purple-900/70 to-slate-900/70"></div>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <p class="text-gray-600 mb-4">Test the carousel with:</p>
+                <div class="space-x-4">
+                    <button onclick="prevSlide()" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Previous</button>
+                    <button onclick="nextSlide()" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Next</button>
+                    <button onclick="toggleAutoPlay()" class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600">Toggle Auto</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Carousel functionality (same as in home.html)
+        const carouselTrack = document.getElementById('carousel-track');
+        const carouselDots = document.getElementById('carousel-dots');
+        const heroCarousel = document.getElementById('hero-carousel');
+        
+        const slides = carouselTrack.querySelectorAll('.carousel-slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        let carouselInterval;
+        let isAutoPlaying = true;
+        
+        // Create navigation dots
+        function createDots() {
+            if (!carouselDots) return;
+            
+            carouselDots.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.className = `w-3 h-3 rounded-full transition-all duration-300 ${
+                    i === 0 ? 'bg-white scale-125' : 'bg-white/50 hover:bg-white/75'
+                }`;
+                dot.setAttribute('data-slide', i);
+                dot.addEventListener('click', () => goToSlide(i));
+                carouselDots.appendChild(dot);
+            }
+        }
+        
+        // Go to specific slide
+        function goToSlide(slideIndex) {
+            if (slideIndex < 0 || slideIndex >= totalSlides) return;
+            
+            currentSlide = slideIndex;
+            const translateX = -currentSlide * 100;
+            carouselTrack.style.transform = `translateX(${translateX}%)`;
+            
+            // Update dots
+            if (carouselDots) {
+                const dots = carouselDots.querySelectorAll('button');
+                dots.forEach((dot, index) => {
+                    if (index === currentSlide) {
+                        dot.className = 'w-3 h-3 rounded-full transition-all duration-300 bg-white scale-125';
+                    } else {
+                        dot.className = 'w-3 h-3 rounded-full transition-all duration-300 bg-white/50 hover:bg-white/75';
+                    }
+                });
+            }
+        }
+        
+        // Next slide
+        function nextSlide() {
+            const next = (currentSlide + 1) % totalSlides;
+            goToSlide(next);
+        }
+        
+        // Previous slide
+        function prevSlide() {
+            const prev = (currentSlide - 1 + totalSlides) % totalSlides;
+            goToSlide(prev);
+        }
+        
+        // Start auto-play
+        function startCarousel() {
+            if (isAutoPlaying) {
+                carouselInterval = setInterval(nextSlide, 3000);
+            }
+        }
+        
+        // Stop auto-play
+        function stopCarousel() {
+            if (carouselInterval) {
+                clearInterval(carouselInterval);
+                carouselInterval = null;
+            }
+        }
+        
+        // Toggle auto-play
+        function toggleAutoPlay() {
+            isAutoPlaying = !isAutoPlaying;
+            if (isAutoPlaying) {
+                startCarousel();
+            } else {
+                stopCarousel();
+            }
+        }
+        
+        // Pause on hover
+        function setupHoverPause() {
+            heroCarousel.addEventListener('mouseenter', stopCarousel);
+            heroCarousel.addEventListener('mouseleave', startCarousel);
+        }
+        
+        // Initialize carousel
+        function initCarousel() {
+            createDots();
+            setupHoverPause();
+            startCarousel();
+        }
+        
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', initCarousel);
+    </script>
+</body>
+</html>
