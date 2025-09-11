@@ -23,8 +23,8 @@ try:
         
         # Run data migration if needed
         try:
-            from migrate_sqlite_to_postgres import migrate_sqlite_to_postgres
-            migrate_sqlite_to_postgres()
+            from import_sqlite_data import import_sqlite_data
+            import_sqlite_data()
         except Exception as migration_error:
             print(f"Migration warning: {migration_error}")
             
