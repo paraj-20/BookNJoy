@@ -2,7 +2,7 @@
   "version": 2,
   "builds": [
     {
-      "src": "wsgi.py",
+      "src": "api/index.py",
       "use": "@vercel/python"
     }
   ],
@@ -17,16 +17,10 @@
     },
     {
       "src": "/(.*)",
-      "dest": "wsgi.py"
+      "dest": "/api/index.py"
     }
   ],
   "env": {
     "DJANGO_SETTINGS_MODULE": "turfbooking.settings"
-  },
-  "functions": {
-    "wsgi.py": {
-      "maxDuration": 30
-    }
-  },
-  "buildCommand": "python vercel_deploy.py"
+  }
 }
