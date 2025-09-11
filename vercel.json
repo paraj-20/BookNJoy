@@ -22,5 +22,10 @@
   ],
   "env": {
     "DJANGO_SETTINGS_MODULE": "turfbooking.settings"
+  },
+  "functions": {
+    "wsgi.py": {
+      "maxDuration": 30
+    }
   }
 }
