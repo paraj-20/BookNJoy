@@ -2,7 +2,7 @@
   "version": 2,
   "builds": [
     {
-      "src": "api/index.py",
+      "src": "wsgi.py",
       "use": "@vercel/python"
     }
   ],
@@ -17,11 +17,10 @@
     },
     {
       "src": "/(.*)",
-      "dest": "/api/index.py"
+      "dest": "wsgi.py"
     }
   ],
   "env": {
-    "DJANGO_SETTINGS_MODULE": "turfbooking.settings",
-    "PYTHONPATH": "/var/task"
+    "DJANGO_SETTINGS_MODULE": "turfbooking.settings"
   }
 }
