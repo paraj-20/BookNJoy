@@ -27,5 +27,6 @@
     "wsgi.py": {
       "maxDuration": 30
     }
-  }
+  },
+  "buildCommand": "python vercel_deploy.py"
 }
