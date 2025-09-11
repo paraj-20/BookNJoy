@@ -20,6 +20,14 @@ try:
     try:
         call_command('migrate', verbosity=0)
         call_command('collectstatic', '--noinput', verbosity=0)
+        
+        # Run data migration if needed
+        try:
+            from migrate_sqlite_to_postgres import migrate_sqlite_to_postgres
+            migrate_sqlite_to_postgres()
+        except Exception as migration_error:
+            print(f"Migration warning: {migration_error}")
+            
     except Exception as setup_error:
         print(f"Setup warning: {setup_error}")
     
