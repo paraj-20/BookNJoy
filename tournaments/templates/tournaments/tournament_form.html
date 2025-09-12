@@ -1,0 +1,501 @@
+{% extends 'booking/base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-700 text-sm font-medium rounded-full mb-6">
+        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Tournament Management
+      </div>
+      <h1 class="text-4xl font-bold text-gray-900 mb-4">
+        {% if mode == 'create' %}Create New Tournament{% else %}Edit Tournament{% endif %}
+      </h1>
+      <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+        {% if mode == 'create' %}
+          Set up an exciting tournament for players to compete and showcase their skills
+        {% else %}
+          Update tournament details and keep everything current for participants
+        {% endif %}
+      </p>
+    </div>
+
+    <!-- Back Button -->
+    <div class="mb-8">
+      <a href="{% url 'tournaments:tournament_list' %}" class="inline-flex items-center px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all duration-200">
+        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+        </svg>
+        Back to Tournaments
+      </a>
+    </div>
+
+    <!-- Main Form Card -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+      <!-- Form Header -->
+      <div class="bg-gradient-to-r from-blue-600 to-purple-600 px-8 py-6">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mr-4">
+              <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-white">
+                {% if mode == 'create' %}New Tournament Details{% else %}Tournament Information{% endif %}
+              </h2>
+              <p class="text-blue-100 text-sm">
+                {% if mode == 'create' %}Fill in all required fields to create your tournament{% else %}Update the information below{% endif %}
+              </p>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-white/80 text-sm">Required fields marked with</div>
+            <div class="text-red-400 text-sm font-medium">*</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Content -->
+      <div class="p-8">
+        {% if form.non_field_errors %}
+          <div class="mb-8 p-4 bg-red-50 border border-red-200 rounded-xl">
+            <div class="flex items-center">
+              <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+              </svg>
+              <span class="text-red-800 font-medium">Please fix the following errors:</span>
+            </div>
+            <ul class="mt-2 text-red-700 text-sm">
+              {% for error in form.non_field_errors %}
+                <li class="ml-6">• {{ error }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="space-y-8">
+          {% csrf_token %}
+
+          <!-- Basic Information Section -->
+          <div class="border-b border-gray-200 pb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <svg class="w-5 h-5 mr-2 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H8a1 1 0 01-1-1zm0 4a1 1 0 011-1h6a1 1 0 110 2H8a1 1 0 01-1-1z" clip-rule="evenodd"/>
+              </svg>
+              Basic Information
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Tournament Name -->
+              <div class="md:col-span-2">
+                <label for="{{ form.title.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Tournament Name <span class="text-red-500">*</span>
+                </label>
+                <input type="text" name="{{ form.title.name }}" id="{{ form.title.id_for_label }}" 
+                       value="{{ form.title.value|default:'' }}" required
+                       placeholder="Enter tournament name"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.title.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.title.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Slug -->
+              <div class="md:col-span-2">
+                <label for="{{ form.slug.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  URL Slug <span class="text-red-500">*</span>
+                </label>
+                <input type="text" name="{{ form.slug.name }}" id="{{ form.slug.id_for_label }}" 
+                       value="{{ form.slug.value|default:'' }}" required
+                       placeholder="tournament-slug"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.slug.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.slug.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Short Description -->
+              <div class="md:col-span-2">
+                <label for="{{ form.short_description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Short Description
+                </label>
+                <input type="text" name="{{ form.short_description.name }}" id="{{ form.short_description.id_for_label }}" 
+                       value="{{ form.short_description.value|default:'' }}"
+                       placeholder="Brief tournament description"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.short_description.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.short_description.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Turf -->
+              <div>
+                <label for="{{ form.turf.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Turf <span class="text-red-500">*</span>
+                </label>
+                <select name="{{ form.turf.name }}" id="{{ form.turf.id_for_label }}" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                  <option value="">Select a turf</option>
+                  {% for choice in form.turf.field.choices %}
+                    <option value="{{ choice.0 }}" {% if choice.0 == form.turf.value %}selected{% endif %}>
+                      {{ choice.1 }}
+                    </option>
+                  {% endfor %}
+                </select>
+                {% if form.turf.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.turf.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Unit -->
+              <div>
+                <label for="{{ form.unit.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Turf Unit
+                </label>
+                <select name="{{ form.unit.name }}" id="{{ form.unit.id_for_label }}"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                  <option value="">Select a unit (optional)</option>
+                  {% for choice in form.unit.field.choices %}
+                    <option value="{{ choice.0 }}" {% if choice.0 == form.unit.value %}selected{% endif %}>
+                      {{ choice.1 }}
+                    </option>
+                  {% endfor %}
+                </select>
+                {% if form.unit.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.unit.errors.0 }}</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Schedule Section -->
+          <div class="border-b border-gray-200 pb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <svg class="w-5 h-5 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+              </svg>
+              Schedule
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Start Date -->
+              <div>
+                <label for="{{ form.start_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Start Date <span class="text-red-500">*</span>
+                </label>
+                <input type="date" name="{{ form.start_date.name }}" id="{{ form.start_date.id_for_label }}" 
+                       value="{{ form.start_date.value|date:'Y-m-d'|default:'' }}" required
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.start_date.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.start_date.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- End Date -->
+              <div>
+                <label for="{{ form.end_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  End Date <span class="text-red-500">*</span>
+                </label>
+                <input type="date" name="{{ form.end_date.name }}" id="{{ form.end_date.id_for_label }}" 
+                       value="{{ form.end_date.value|date:'Y-m-d'|default:'' }}" required
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.end_date.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.end_date.errors.0 }}</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Registration & Teams Section -->
+          <div class="border-b border-gray-200 pb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <svg class="w-5 h-5 mr-2 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+              </svg>
+              Registration & Teams
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Max Teams -->
+              <div>
+                <label for="{{ form.max_teams.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Maximum Teams <span class="text-red-500">*</span>
+                </label>
+                <input type="number" name="{{ form.max_teams.name }}" id="{{ form.max_teams.id_for_label }}" 
+                       value="{{ form.max_teams.value|default:10 }}" required min="1"
+                       placeholder="10"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.max_teams.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.max_teams.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Team Size Min -->
+              <div>
+                <label for="{{ form.team_size_min.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Minimum Team Size <span class="text-red-500">*</span>
+                </label>
+                <input type="number" name="{{ form.team_size_min.name }}" id="{{ form.team_size_min.id_for_label }}" 
+                       value="{{ form.team_size_min.value|default:5 }}" required min="1"
+                       placeholder="5"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.team_size_min.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.team_size_min.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Team Size Max -->
+              <div>
+                <label for="{{ form.team_size_max.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Maximum Team Size <span class="text-red-500">*</span>
+                </label>
+                <input type="number" name="{{ form.team_size_max.name }}" id="{{ form.team_size_max.id_for_label }}" 
+                       value="{{ form.team_size_max.value|default:8 }}" required min="1"
+                       placeholder="8"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.team_size_max.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.team_size_max.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Entry Fee -->
+              <div>
+                <label for="{{ form.entry_fee.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Entry Fee (₹) <span class="text-red-500">*</span>
+                </label>
+                <input type="number" name="{{ form.entry_fee.name }}" id="{{ form.entry_fee.id_for_label }}" 
+                       value="{{ form.entry_fee.value|default:0 }}" required step="0.01" min="0"
+                       placeholder="500.00"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.entry_fee.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.entry_fee.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Prize Pool -->
+              <div>
+                <label for="{{ form.prize_pool.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Prize Pool
+                </label>
+                <input type="text" name="{{ form.prize_pool.name }}" id="{{ form.prize_pool.id_for_label }}" 
+                       value="{{ form.prize_pool.value|default:'' }}"
+                       placeholder="₹10,000 + Trophies"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.prize_pool.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.prize_pool.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Bracket Type -->
+              <div>
+                <label for="{{ form.bracket_type.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Tournament Format <span class="text-red-500">*</span>
+                </label>
+                <select name="{{ form.bracket_type.name }}" id="{{ form.bracket_type.id_for_label }}" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                  {% for choice in form.bracket_type.field.choices %}
+                    <option value="{{ choice.0 }}" {% if choice.0 == form.bracket_type.value %}selected{% endif %}>
+                      {{ choice.1 }}
+                    </option>
+                  {% endfor %}
+                </select>
+                {% if form.bracket_type.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.bracket_type.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Status -->
+              <div>
+                <label for="{{ form.status.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Status <span class="text-red-500">*</span>
+                </label>
+                <select name="{{ form.status.name }}" id="{{ form.status.id_for_label }}" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                  {% for choice in form.status.field.choices %}
+                    <option value="{{ choice.0 }}" {% if choice.0 == form.status.value %}selected{% endif %}>
+                      {{ choice.1 }}
+                    </option>
+                  {% endfor %}
+                </select>
+                {% if form.status.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.status.errors.0 }}</p>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Registration Open Checkbox -->
+            <div class="mt-6">
+              <label class="flex items-center">
+                <input type="checkbox" name="{{ form.registration_open.name }}" id="{{ form.registration_open.id_for_label }}" 
+                       {% if form.registration_open.value %}checked{% endif %}
+                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                <span class="ml-3 text-sm font-medium text-gray-700">Open for registration</span>
+              </label>
+              {% if form.registration_open.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.registration_open.errors.0 }}</p>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Contact Information Section -->
+          <div class="border-b border-gray-200 pb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <svg class="w-5 h-5 mr-2 text-indigo-500" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+              </svg>
+              Contact Information
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Contact Phone -->
+              <div>
+                <label for="{{ form.contact_phone.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Contact Phone
+                </label>
+                <input type="tel" name="{{ form.contact_phone.name }}" id="{{ form.contact_phone.id_for_label }}" 
+                       value="{{ form.contact_phone.value|default:'' }}"
+                       placeholder="+91 98765 43210"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.contact_phone.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.contact_phone.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Contact Email -->
+              <div>
+                <label for="{{ form.contact_email.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Contact Email
+                </label>
+                <input type="email" name="{{ form.contact_email.name }}" id="{{ form.contact_email.id_for_label }}" 
+                       value="{{ form.contact_email.value|default:'' }}"
+                       placeholder="contact@tournament.com"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                {% if form.contact_email.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.contact_email.errors.0 }}</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Description & Rules Section -->
+          <div class="border-b border-gray-200 pb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <svg class="w-5 h-5 mr-2 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6zM6 2a2 2 0 00-2 2v2h2V4z" clip-rule="evenodd"/>
+              </svg>
+              Description & Rules
+            </h3>
+
+            <div class="space-y-6">
+              <!-- Description -->
+              <div>
+                <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Tournament Description
+                </label>
+                <textarea name="{{ form.description.name }}" id="{{ form.description.id_for_label }}" rows="4"
+                          placeholder="Detailed tournament description..."
+                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">{{ form.description.value|default:'' }}</textarea>
+                {% if form.description.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.description.errors.0 }}</p>
+                {% endif %}
+              </div>
+
+              <!-- Rules -->
+              <div>
+                <label for="{{ form.rules.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                  Tournament Rules
+                </label>
+                <textarea name="{{ form.rules.name }}" id="{{ form.rules.id_for_label }}" rows="4"
+                          placeholder="Tournament rules and regulations..."
+                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">{{ form.rules.value|default:'' }}</textarea>
+                {% if form.rules.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.rules.errors.0 }}</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner Upload Section -->
+          <div class="border-b border-gray-200 pb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+              <svg class="w-5 h-5 mr-2 text-pink-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
+              </svg>
+              Tournament Banner
+            </h3>
+
+            <div>
+              <label for="{{ form.banner.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Banner Image
+              </label>
+              <input type="file" name="{{ form.banner.name }}" id="{{ form.banner.id_for_label }}" 
+                     accept="image/*"
+                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+              {% if form.banner.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.banner.errors.0 }}</p>
+              {% endif %}
+              <p class="mt-1 text-sm text-gray-500">Upload a banner image for your tournament (optional)</p>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-6">
+            <button type="submit" class="w-full inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-lg font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 transform hover:scale-105 shadow-lg">
+              <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+              </svg>
+              {% if mode == 'create' %}Create Tournament{% else %}Update Tournament{% endif %}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Form styling */
+  .form-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  /* Mobile optimization */
+  @media (max-width: 768px) {
+    .max-w-6xl {
+      max-width: 100%;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+    
+    .p-8 {
+      padding: 1.5rem;
+    }
+    
+    .px-8 {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+    
+    .py-6 {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+    
+    .text-4xl {
+      font-size: 2rem;
+    }
+    
+    .text-xl {
+      font-size: 1.125rem;
+    }
+  }
+</style>
+{% endblock %}

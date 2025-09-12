@@ -1,0 +1,387 @@
+{% extends 'booking/base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <h1 class="text-4xl font-bold text-gray-900 mb-4">Tournament Registration</h1>
+      <p class="text-xl text-gray-600">{{ tournament.title }}</p>
+      <div class="mt-4 flex items-center justify-center space-x-6 text-sm text-gray-500">
+        <span class="flex items-center">
+          <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+          </svg>
+          {{ tournament.start_date|date:"M d, Y" }} - {{ tournament.end_date|date:"M d, Y" }}
+        </span>
+        <span class="flex items-center">
+          <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+          </svg>
+          {{ tournament.team_size_min }}-{{ tournament.team_size_max }} players per team
+        </span>
+        <span class="flex items-center">
+          <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+          </svg>
+          Entry Fee: ₹{{ tournament.entry_fee }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Registration Form -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-8" 
+         data-max-players="{{ tournament.team_size_max }}"
+         data-existing-players="{{ existing_registration.players|escapejs|default:'[]' }}">
+      {% if form.non_field_errors %}
+        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl">
+          <div class="flex items-center">
+            <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+            <span class="text-red-800 text-sm font-medium">{{ form.non_field_errors.0 }}</span>
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="post" class="space-y-8">
+        {% csrf_token %}
+        
+        <!-- Team Information -->
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+            <svg class="w-5 h-5 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+            </svg>
+            Team Information
+          </h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Team Name -->
+            <div>
+              <label for="{{ form.team_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Team Name *
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+                  </svg>
+                </div>
+                {{ form.team_name }}
+                {% if form.team_name.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.team_name.errors.0 }}</p>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Captain Name -->
+            <div>
+              <label for="{{ form.captain_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Captain Name *
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                {{ form.captain_name }}
+                {% if form.captain_name.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.captain_name.errors.0 }}</p>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Captain Phone -->
+            <div>
+              <label for="{{ form.captain_phone.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Captain Phone *
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                  </svg>
+                </div>
+                {{ form.captain_phone }}
+                {% if form.captain_phone.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.captain_phone.errors.0 }}</p>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Email (Optional)
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                  </svg>
+                </div>
+                {{ form.email }}
+                {% if form.email.errors %}
+                  <p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Player Information -->
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+            <svg class="w-5 h-5 mr-2 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+            </svg>
+            Player Information
+          </h3>
+          
+          <div class="space-y-6">
+            <!-- Player 1 (Captain) -->
+            <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+              <h4 class="font-medium text-blue-900 mb-3">Player 1 - Captain *</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="{{ form.player_1_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Name *
+                  </label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                      </svg>
+                    </div>
+                    {{ form.player_1_name }}
+                    {% if form.player_1_name.errors %}
+                      <p class="mt-1 text-sm text-red-600">{{ form.player_1_name.errors.0 }}</p>
+                    {% endif %}
+                  </div>
+                </div>
+                
+                <div>
+                  <label for="{{ form.player_1_phone.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Phone *
+                  </label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                      </svg>
+                    </div>
+                    {{ form.player_1_phone }}
+                    {% if form.player_1_phone.errors %}
+                      <p class="mt-1 text-sm text-red-600">{{ form.player_1_phone.errors.0 }}</p>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Additional Players -->
+            {% for i in "23456789"|make_list %}
+              {% if forloop.counter < tournament.team_size_max %}
+                <div class="player-field bg-gray-50 p-4 rounded-xl border border-gray-200" id="player-{{ forloop.counter|add:1 }}-container" style="display: none;">
+                  <h4 class="font-medium text-gray-900 mb-3">Player {{ forloop.counter|add:1 }}</h4>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label for="id_player_{{ forloop.counter|add:1 }}_name" class="block text-sm font-medium text-gray-700 mb-2">
+                        Name
+                      </label>
+                      <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                          </svg>
+                        </div>
+                        <input type="text" name="player_{{ forloop.counter|add:1 }}_name" id="id_player_{{ forloop.counter|add:1 }}_name" 
+                               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                               placeholder="Enter player name (optional)">
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <label for="id_player_{{ forloop.counter|add:1 }}_phone" class="block text-sm font-medium text-gray-700 mb-2">
+                        Phone
+                      </label>
+                      <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                          </svg>
+                        </div>
+                        <input type="text" name="player_{{ forloop.counter|add:1 }}_phone" id="id_player_{{ forloop.counter|add:1 }}_phone" 
+                               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                               placeholder="Enter player phone (optional)">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+            {% endfor %}
+
+            <!-- Add Player Button -->
+            <div class="text-center">
+              <button type="button" id="addPlayerBtn" class="inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-xl text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-200">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+                </svg>
+                + Add Player
+              </button>
+              <p class="mt-2 text-sm text-gray-600">Click to add team members one by one</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terms & Conditions -->
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+            <svg class="w-5 h-5 mr-2 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" clip-rule="evenodd"/>
+            </svg>
+            Terms & Conditions
+          </h3>
+          
+          <div class="space-y-4">
+            <div class="flex items-start">
+              {{ form.agree_rules }}
+              <label for="{{ form.agree_rules.id_for_label }}" class="ml-3 block text-sm text-gray-700">
+                {{ form.agree_rules.label }}
+              </label>
+              {% if form.agree_rules.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.agree_rules.errors.0 }}</p>
+              {% endif %}
+            </div>
+            
+            <div class="flex items-start">
+              {{ form.agree_fee }}
+              <label for="{{ form.agree_fee.id_for_label }}" class="ml-3 block text-sm text-gray-700">
+                {{ form.agree_fee.label }}
+              </label>
+              {% if form.agree_fee.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.agree_fee.errors.0 }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center">
+          <button type="submit" class="inline-flex items-center px-8 py-4 border border-transparent text-lg font-medium rounded-xl text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105 shadow-lg">
+            <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+            </svg>
+            + Complete Registration
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Important Information -->
+    <div class="mt-8 p-6 bg-yellow-50 border border-yellow-200 rounded-xl">
+      <h3 class="text-lg font-semibold text-yellow-900 mb-4 flex items-center">
+        <svg class="w-5 h-5 mr-2 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+        </svg>
+        Important Information
+      </h3>
+      <ul class="text-sm text-yellow-800 space-y-2">
+        <li class="flex items-start">
+          <svg class="w-4 h-4 text-yellow-600 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+          </svg>
+          Registration is final and cannot be cancelled once confirmed
+        </li>
+        <li class="flex items-start">
+          <svg class="w-4 h-4 text-yellow-600 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+          </svg>
+          All team members must be present at the tournament venue
+        </li>
+        <li class="flex items-start">
+          <svg class="w-4 h-4 text-yellow-600 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+          </svg>
+          Entry fee must be paid before the tournament begins
+        </li>
+        <li class="flex items-start">
+          <svg class="w-4 h-4 text-yellow-600 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+          </svg>
+          Tournament rules and schedule will be shared via email/SMS
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addPlayerBtn = document.getElementById('addPlayerBtn');
+    const playerFields = document.querySelectorAll('.player-field');
+    let currentPlayerCount = 1; // Start with 1 (captain)
+    
+    // Get data from HTML attributes
+    const formContainer = document.querySelector('[data-max-players]');
+    const maxPlayers = parseInt(formContainer.dataset.maxPlayers);
+    const existingPlayersData = formContainer.dataset.existingPlayers;
+    
+    addPlayerBtn.addEventListener('click', function() {
+        if (currentPlayerCount < maxPlayers) {
+            const nextPlayerField = document.getElementById(`player-${currentPlayerCount + 1}-container`);
+            if (nextPlayerField) {
+                nextPlayerField.style.display = 'block';
+                currentPlayerCount++;
+                
+                // Update button text if we've reached max
+                if (currentPlayerCount >= maxPlayers) {
+                    addPlayerBtn.textContent = 'Maximum Players Added';
+                    addPlayerBtn.disabled = true;
+                    addPlayerBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+    });
+    
+    // Show existing player fields if editing
+    if (existingPlayersData && existingPlayersData !== '[]') {
+        try {
+            const playersData = JSON.parse(existingPlayersData);
+            if (playersData && playersData.length > 1) {
+                for (let i = 1; i < playersData.length; i++) {
+                    if (i + 1 <= maxPlayers) {
+                        const playerField = document.getElementById(`player-${i + 1}-container`);
+                        if (playerField) {
+                            playerField.style.display = 'block';
+                            currentPlayerCount = i + 1;
+                            
+                            // Pre-fill the fields
+                            const nameField = playerField.querySelector(`input[name="player_${i + 1}_name"]`);
+                            const phoneField = playerField.querySelector(`input[name="player_${i + 1}_phone"]`);
+                            
+                            if (nameField && phoneField && playersData[i]) {
+                                nameField.value = playersData[i].name || '';
+                                phoneField.value = playersData[i].phone || '';
+                            }
+                        }
+                    }
+                }
+                
+                // Update button state
+                if (currentPlayerCount >= maxPlayers) {
+                    addPlayerBtn.textContent = 'Maximum Players Added';
+                    addPlayerBtn.disabled = true;
+                    addPlayerBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        } catch (e) {
+            console.log('Could not parse existing players data');
+        }
+    }
+});
+</script>
+{% endblock %}

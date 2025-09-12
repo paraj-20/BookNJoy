@@ -1,0 +1,286 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-8 sm:py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Tournament Header -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden mb-6 sm:mb-8">
+      {% if tournament.banner %}
+        <div class="relative h-48 sm:h-64 bg-gradient-to-r from-blue-600 to-purple-600">
+          <img src="{{ tournament.banner.url }}" class="w-full h-full object-cover mix-blend-multiply" alt="{{ tournament.title }}">
+          <div class="absolute inset-0 bg-gradient-to-r from-blue-600/80 to-purple-600/80"></div>
+          <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="text-center text-white">
+              <div class="inline-flex items-center px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-xs sm:text-sm font-medium mb-3 sm:mb-4">
+                <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                {{ tournament.get_bracket_type_display }}
+              </div>
+              <h1 class="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold mb-3 sm:mb-4 leading-tight">{{ tournament.title }}</h1>
+              {% if tournament.short_description %}
+                <p class="text-lg sm:text-xl text-blue-100 max-w-2xl mx-auto hidden sm:block">{{ tournament.short_description }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="h-24 sm:h-32 bg-gradient-to-r from-blue-600 to-purple-600 flex items-center justify-center">
+          <div class="text-center text-white px-4">
+            <div class="inline-flex items-center px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-xs sm:text-sm font-medium mb-3 sm:mb-4">
+              <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              {{ tournament.get_bracket_type_display }}
+            </div>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold leading-tight">{{ tournament.title }}</h1>
+          </div>
+        </div>
+      {% endif %}
+      
+      <div class="p-4 sm:p-6 lg:p-8">
+        <!-- Key Info Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
+          <div class="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-blue-50 rounded-xl">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm text-gray-500">Location</div>
+              <div class="font-semibold text-gray-900 text-sm sm:text-base truncate">{{ tournament.turf.name }}{% if tournament.unit %} — {{ tournament.unit.name }}{% endif %}</div>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-green-50 rounded-xl">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm text-gray-500">Duration</div>
+              <div class="font-semibold text-gray-900 text-sm sm:text-base">{{ tournament.start_date|date:"M d" }} → {{ tournament.end_date|date:"M d, Y" }}</div>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-purple-50 rounded-xl sm:col-span-2 lg:col-span-1">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm text-gray-500">Entry Fee</div>
+              <div class="font-semibold text-gray-900 text-sm sm:text-base">₹{{ tournament.entry_fee|floatformat:0 }}</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tournament Details -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+          <!-- Main Content -->
+          <div class="lg:col-span-2 space-y-6 sm:space-y-8">
+            <!-- About Section -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6">
+              <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4 flex items-center">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 mr-2 sm:mr-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                </svg>
+                About Tournament
+              </h2>
+              <div class="prose prose-gray max-w-none text-sm sm:text-base">
+                {{ tournament.description|linebreaks }}
+              </div>
+            </div>
+            
+            <!-- Rules Section -->
+            {% if tournament.rules %}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6">
+              <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4 flex items-center">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-green-600 mr-2 sm:mr-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6zM6 2a2 2 0 00-2 2v2h2V4z" clip-rule="evenodd"/>
+                </svg>
+                Tournament Rules
+              </h2>
+              <div class="prose prose-gray max-w-none text-sm sm:text-base">
+                {{ tournament.rules|linebreaks }}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- Sidebar -->
+          <div class="space-y-4 sm:space-y-6">
+            <!-- Registration Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6">
+              <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Tournament Status</h3>
+              
+              <div class="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs sm:text-sm text-gray-600">Teams Registered</span>
+                  <span class="text-base sm:text-lg font-bold text-blue-600">{{ regs_count }}/{{ tournament.max_teams }}</span>
+                </div>
+                
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                  <!-- Progress bar with dynamic width -->
+                  {% widthratio regs_count tournament.max_teams 100 as percent_full %}
+                  <div class="bg-blue-600 h-2 rounded-full transition-all duration-300 progress-bar" data-width="{{ percent_full }}"></div>
+                </div>
+                
+                <div class="text-xs text-gray-500 text-center">
+                  {% if regs_count == tournament.max_teams %}
+                    Tournament is full!
+                  {% else %}
+                    Spots available
+                  {% endif %}
+                </div>
+              </div>
+              
+              {% if user_registration %}
+                <!-- User already registered - show Edit button -->
+                <div class="space-y-3">
+                  <div class="p-3 sm:p-4 bg-green-50 border border-green-200 rounded-xl">
+                    <div class="flex items-center gap-2 sm:gap-3">
+                      <div class="w-6 h-6 sm:w-8 sm:h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <p class="text-xs sm:text-sm font-medium text-green-800">Already Registered!</p>
+                        <p class="text-xs text-green-600 truncate">Team: {{ user_registration.team_name }}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <a href="{% url 'tournaments:tournament_register' tournament.slug %}" 
+                     class="w-full inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-3 bg-blue-600 text-white text-sm sm:text-base font-semibold rounded-xl hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-300 shadow-lg hover:shadow-xl">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L13 7.414l2.293-2.293a1 1 0 012.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 011.414-1.414L11.379 5.793z"/>
+                    </svg>
+                    Edit Registration
+                  </a>
+                  
+                  <a href="{% url 'booking:my_bookings' %}" 
+                     class="w-full inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-3 bg-gray-600 text-white text-sm sm:text-base font-semibold rounded-xl hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all duration-300 shadow-lg hover:shadow-xl">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    View My Bookings
+                  </a>
+                </div>
+              {% elif tournament.is_registration_open %}
+                <!-- User not registered - show Register button -->
+                <a href="{% url 'tournaments:tournament_register' tournament.slug %}" 
+                   class="w-full inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-green-600 to-blue-600 text-white text-sm sm:text-base font-semibold rounded-xl hover:from-green-700 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-300 shadow-lg hover:shadow-xl">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+                  </svg>
+                  Register Your Team
+                </a>
+              {% else %}
+                <!-- Registration closed -->
+                <button class="w-full inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-3 bg-gray-300 text-gray-500 text-sm sm:text-base font-semibold rounded-xl cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                  </svg>
+                  Registration Closed
+                </button>
+              {% endif %}
+            </div>
+            
+            <!-- Contact Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6">
+              <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4 flex items-center">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2.003 2.004a1 1 0 00-.528 1.646l.028.028L9.168 11H7.5a1 1 0 00-.9.555l-2.5 5a1 1 0 001.11 1.328l5.316-.707 2.829 2.828a1 1 0 001.414-1.414l-2.828-2.829L19.354 9H17.5a1 1 0 00-.9-.555l-2.5-5a1 1 0 00-1.11-1.328L7.5 2.004H2.003z"/>
+                </svg>
+                Contact Information
+              </h3>
+              
+              <div class="space-y-3">
+                {% if tournament.contact_phone %}
+                <div class="flex items-center gap-2 sm:gap-3 p-3 bg-gray-50 rounded-lg">
+                  <div class="w-6 h-6 sm:w-8 sm:h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs sm:text-sm text-gray-500">Phone</div>
+                    <div class="font-medium text-gray-900 text-sm sm:text-base">{{ tournament.contact_phone }}</div>
+                  </div>
+                </div>
+                {% endif %}
+                
+                {% if tournament.contact_email %}
+                <div class="flex items-center gap-2 sm:gap-3 p-3 bg-gray-50 rounded-lg">
+                  <div class="w-6 h-6 sm:w-8 sm:h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M2.003 2.004a1 1 0 00-.528 1.646l.028.028L9.168 11H7.5a1 1 0 00-.9.555l-2.5 5a1 1 0 001.11 1.328l5.316-.707 2.829 2.828a1 1 0 001.414-1.414l-2.828-2.829L19.354 9H17.5a1 1 0 00-.9-.555l-2.5-5a1 1 0 00-1.11-1.328L7.5 2.004H2.003z"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs sm:text-sm text-gray-500">Email</div>
+                    <div class="font-medium text-gray-900 text-sm sm:text-base truncate">{{ tournament.contact_email }}</div>
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6">
+              <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Quick Actions</h3>
+              
+              <div class="space-y-3">
+                <a href="#" class="flex items-center gap-2 sm:gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-200">
+                  <div class="w-6 h-6 sm:w-8 sm:h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                  </div>
+                  <span class="font-medium text-gray-900 text-sm sm:text-base">View Bracket</span>
+                </a>
+                
+                <a href="#" class="flex items-center gap-2 sm:gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors duration-200">
+                  <div class="w-6 h-6 sm:w-8 sm:h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+                    </svg>
+                  </div>
+                  <span class="font-medium text-gray-900 text-sm sm:text-base">Team List</span>
+                </a>
+                
+                <a href="#" class="flex items-center gap-2 sm:gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-colors duration-200">
+                  <div class="w-6 h-6 sm:w-8 sm:h-8 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                  <span class="font-medium text-gray-900 text-sm sm:text-base">Schedule</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const progressBars = document.querySelectorAll('.progress-bar');
+  progressBars.forEach(function(bar) {
+    const width = bar.getAttribute('data-width');
+    if (width) {
+      bar.style.width = width + '%';
+    }
+  });
+});
+</script>

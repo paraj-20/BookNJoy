@@ -1,0 +1,677 @@
+{% extends 'booking/owner/owner_base.html' %}
+{% load static %}
+
+{% block title %}Booking Management - BookNJoy{% endblock %}
+
+{% block page_title %}Booking Management{% endblock %}
+{% block page_subtitle %}Manage and track all your turf bookings{% endblock %}
+
+{% block extra_css %}
+<style>
+  .gradient-bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  .card-hover {
+    transition: all 0.3s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+  }
+  .status-badge {
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+  }
+  .booking-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+  }
+  .turf-filter-card {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1px solid #bae6fd;
+  }
+  .stats-card {
+    background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
+    border: 1px solid #fde68a;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+  <!-- Enhanced Header -->
+  <div class="bg-white shadow-lg border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <div class="flex items-center space-x-4">
+          <a href="{% url 'booking:owner_home' %}" class="flex items-center text-gray-500 hover:text-gray-700 transition-colors duration-200">
+            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            <span class="font-medium">Back to Dashboard</span>
+          </a>
+        </div>
+        <div class="text-center">
+          <h1 class="text-3xl font-bold text-gray-900">Booking Management</h1>
+          <p class="text-gray-600 mt-1">Monitor and manage all booking activities</p>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="flex items-center space-x-2">
+            <div class="w-3 h-3 bg-green-500 rounded-full status-badge"></div>
+            <span class="text-sm text-gray-600">Live Updates</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Quick Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="stats-card rounded-2xl p-6 card-hover">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">Total Bookings</p>
+            <p class="text-3xl font-bold text-gray-900">{{ total_bookings|default:0 }}</p>
+          </div>
+          <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center shadow-md">
+            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="mt-4">
+          <span class="text-sm text-blue-600 font-medium">Online: {{ online_bookings|default:0 }}</span>
+          <span class="text-sm text-gray-500 ml-2">Offline: {{ offline_count|default:0 }}</span>
+        </div>
+      </div>
+
+      <div class="stats-card rounded-2xl p-6 card-hover">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">Promo Discounts</p>
+            <p class="text-3xl font-bold text-gray-900">₹{{ promo_discount_total|default:0|floatformat:0 }}</p>
+          </div>
+          <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center shadow-md">
+            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="mt-4">
+          <span class="text-sm text-purple-600 font-medium">{{ promo_usage_count|default:0 }} uses</span>
+          <span class="text-sm text-gray-500 ml-2">total savings</span>
+        </div>
+      </div>
+
+      <div class="stats-card rounded-2xl p-6 card-hover">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">Confirmed</p>
+            <p class="text-3xl font-bold text-gray-900">{{ confirmed_bookings|default:0 }}</p>
+          </div>
+          <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center shadow-md">
+            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="mt-4">
+          <span class="text-sm text-emerald-600 font-medium">Paid: {{ confirmed_bookings|default:0 }}</span>
+          <span class="text-sm text-gray-500 ml-2">Pending: {{ pending_bookings|default:0 }}</span>
+        </div>
+      </div>
+
+      <div class="stats-card rounded-2xl p-6 card-hover">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">Total Revenue</p>
+            <p class="text-3xl font-bold text-gray-900">₹{{ total_profit|default:0|floatformat:0 }}</p>
+          </div>
+          <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center shadow-md">
+            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="mt-4">
+          <span class="text-sm text-green-600 font-medium">Online: ₹{{ online_revenue|default:0|floatformat:0 }}</span>
+          <span class="text-sm text-gray-500 ml-2">Offline: ₹{{ offline_revenue|default:0|floatformat:0 }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turf Filter Section -->
+    <div class="turf-filter-card rounded-2xl p-6 mb-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">Filter by Turf</h2>
+          <p class="text-gray-600 mt-1">Select a specific turf to view its bookings</p>
+        </div>
+                 <div class="flex items-center space-x-2">
+           <span class="text-sm text-gray-600">View:</span>
+           <button id="all-bookings-btn" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium">All Bookings</button>
+           <button id="turf-wise-btn" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium">Turf-wise</button>
+           {% if selected_turf %}
+           <a href="{% url 'booking:owner_booking_management' %}" class="px-3 py-2 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 transition-colors duration-200">
+             Clear Filter
+           </a>
+           {% endif %}
+         </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4" id="turf-filters">
+        {% for turf in owner_turfs %}
+        <div class="bg-white rounded-xl p-4 cursor-pointer hover:shadow-lg transition-all duration-200 border-2 {% if selected_turf == turf.id|stringformat:'s' %}border-blue-500 bg-blue-50{% else %}border-transparent{% endif %} hover:border-blue-300 hover:transform hover:scale-105" 
+             data-turf-id="{{ turf.id }}" onclick="filterByTurf('{{ turf.id }}')">
+          <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md">
+              <span class="text-white font-bold text-lg">{{ turf.name|first|upper }}</span>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-semibold text-gray-900 text-sm truncate">{{ turf.name }}</h3>
+              <p class="text-xs text-gray-500 truncate">{{ turf.city|default:turf.location|default:"Location" }}</p>
+            </div>
+          </div>
+          <div class="mt-3 text-center">
+            <div class="bg-blue-100 rounded-lg py-2 px-3">
+              <span class="text-sm font-semibold text-blue-700">{{ turf.bookings_count|default:0 }}</span>
+              <span class="text-xs text-blue-600 ml-1">bookings</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Advanced Filters -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 mb-8">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-xl font-bold text-gray-900">Advanced Filters</h3>
+        <button id="toggle-filters" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <form method="GET" action="{% url 'booking:owner_booking_management' %}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="filter-form">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+          <input type="text" name="search" value="{{ search_query }}" placeholder="Search bookings..." 
+                 class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+          <select name="status" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <option value="">All Status</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>Paid</option>
+            <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Date From</label>
+          <input type="date" name="date_from" value="{{ date_from }}" 
+                 class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Date To</label>
+          <input type="date" name="date_to" value="{{ date_to }}" 
+                 class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+        <div class="md:col-span-2 lg:col-span-4 flex space-x-4">
+          <button type="submit" class="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200 font-medium">
+            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            Apply Filters
+          </button>
+          <a href="{% url 'booking:owner_booking_management' %}" class="px-8 py-3 bg-gray-500 text-white rounded-xl hover:bg-gray-600 transition-all duration-200 font-medium">
+            Clear All
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Bookings Display -->
+    <div class="space-y-6">
+      <!-- All Bookings View -->
+      <div id="all-bookings-view">
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+          <div class="px-8 py-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-100">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-2xl font-bold text-gray-900">All Bookings</h2>
+                <p class="text-gray-600 mt-1">Monitor and manage all booking activities</p>
+              </div>
+              <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                  <span class="text-sm text-gray-600">Sort by:</span>
+                  <select class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                    <option>Date (Newest)</option>
+                    <option>Date (Oldest)</option>
+                    <option>Amount (High to Low)</option>
+                    <option>Amount (Low to High)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="overflow-x-auto hidden md:block">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booking Details</th>
+                  <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                  <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Turf & Unit</th>
+                  <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Slots</th>
+                  <th class="px-4 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Original</th>
+                  <th class="px-4 py-4 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Promo</th>
+                  <th class="px-4 py-4 text-center text-xs font-medium text-blue-600 uppercase tracking-wider">Received Online</th>
+                  <th class="px-4 py-4 text-center text-xs font-medium text-orange-600 uppercase tracking-wider">Collect at Venue</th>
+                  <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                {% for receipt in booking_receipts %}
+                <tr class="hover:bg-gray-50 transition-colors duration-200">
+                  <td class="px-6 py-6">
+                    <div class="flex items-center space-x-4">
+                      <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        {% if receipt.type == 'consolidated' %}
+                          <span class="text-white font-bold text-lg">R#{{ receipt.payment.id }}</span>
+                        {% else %}
+                          <span class="text-white font-bold text-lg">B#{{ receipt.booking.id }}</span>
+                        {% endif %}
+                      </div>
+                      <div>
+                        <div class="text-sm font-medium text-gray-900">{% if receipt.type == 'consolidated' %}Consolidated Receipt{% else %}Booking{% endif %}</div>
+                        <div class="text-sm text-gray-500">{{ receipt.booked_on|date:"M d, Y" }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-6">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                        <span class="text-gray-600 font-medium">{{ receipt.user.username|first|upper }}</span>
+                      </div>
+                      <div>
+                        <div class="text-sm font-medium text-gray-900">{{ receipt.user.username }}</div>
+                        <div class="text-sm text-gray-500">{{ receipt.user.email }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-6">
+                    <div class="bg-blue-50 rounded-lg p-3">
+                      <div class="text-sm font-medium text-gray-900">{{ receipt.turf.name }}</div>
+                      <div class="text-sm text-gray-500">{{ receipt.unit.name|default:"No Unit" }}</div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-6">
+                    <div class="bg-green-50 rounded-lg p-3">
+                      {% if receipt.slot_count and receipt.slot_count|add:0 > 1 %}
+                        <div class="text-sm font-medium text-gray-900">{{ receipt.slot_count }} slots</div>
+                        <div class="text-xs text-gray-600 mt-1">
+                          <ul class="list-disc ml-4">
+                            {% for s in receipt.slots %}
+                              <li>{{ s.date|date:"M d, Y" }} — {{ s.start_time }} - {{ s.end_time }}</li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      {% else %}
+                        {% with s=receipt.slots.0 %}
+                          <div class="text-sm font-medium text-gray-900">{{ s.date|date:"M d, Y" }}</div>
+                          <div class="text-sm text-gray-500">{{ s.start_time }} - {{ s.end_time }}</div>
+                        {% endwith %}
+                      {% endif %}
+                    </div>
+                  </td>
+                  <!-- Original Amount Column -->
+                  <td class="px-4 py-6 text-center">
+                    <div class="bg-gray-50 rounded-lg p-2 border border-gray-200">
+                      <div class="text-xs text-gray-500 mb-1">Original</div>
+                      <div class="text-sm font-bold text-gray-900">₹{{ receipt.original_amount|default:receipt.subtotal|floatformat:0 }}</div>
+                    </div>
+                  </td>
+                  
+                  <!-- Promo Discount Column -->
+                  <td class="px-4 py-6 text-center">
+                    {% if receipt.discount_amount and receipt.discount_amount > 0 %}
+                      <div class="bg-green-50 rounded-lg p-2 border border-green-200">
+                        <div class="text-xs text-green-600 mb-1">{% if receipt.promo_code %}{{ receipt.promo_code }}{% else %}Discount{% endif %}</div>
+                        <div class="text-sm font-bold text-green-600">-₹{{ receipt.discount_amount|floatformat:0 }}</div>
+                      </div>
+                    {% else %}
+                      <div class="bg-gray-50 rounded-lg p-2 border border-gray-200">
+                        <div class="text-xs text-gray-400 mb-1">No Promo</div>
+                        <div class="text-sm font-medium text-gray-400">₹0</div>
+                      </div>
+                    {% endif %}
+                  </td>
+                  
+                  <!-- Received Online Column -->
+                  <td class="px-4 py-6 text-center">
+                    <div class="bg-blue-50 rounded-lg p-2 border-2 border-blue-300 shadow-sm">
+                      <div class="text-xs text-blue-600 mb-1 font-medium">💳 Received</div>
+                      <div class="text-lg font-bold text-blue-700">₹{{ receipt.final_amount|default:receipt.subtotal|floatformat:0 }}</div>
+                    </div>
+                  </td>
+                  
+                  <!-- Collect at Venue Column -->
+                  <td class="px-4 py-6 text-center">
+                    {% if receipt.payment_type == 'advance' and receipt.venue_amount %}
+                      <div class="bg-orange-50 rounded-lg p-2 border-2 border-orange-300 shadow-sm">
+                        <div class="text-xs text-orange-600 mb-1 font-medium">🏟️ Collect</div>
+                        <div class="text-lg font-bold text-orange-700">₹{{ receipt.venue_amount|floatformat:0 }}</div>
+                      </div>
+                    {% else %}
+                      <div class="bg-gray-50 rounded-lg p-2 border border-gray-200">
+                        <div class="text-xs text-gray-400 mb-1">Full Paid</div>
+                        <div class="text-sm font-medium text-gray-400">₹0</div>
+                      </div>
+                    {% endif %}
+                  </td>
+                  <td class="px-6 py-6">
+                    {% if receipt.status == 'paid' %}
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Paid</span>
+                    {% elif receipt.status == 'pending' %}
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Pending</span>
+                    {% else %}
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Cancelled</span>
+                    {% endif %}
+                  </td>
+                  <td class="px-6 py-6">
+                    <div class="flex space-x-2">
+                      <a href="{% url 'booking:owner_booking_details' receipt.booking.id %}" class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm font-medium flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                        Details
+                      </a>
+                      <a href="{% url 'booking:owner_booking_receipt' receipt.booking.id %}" class="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 text-sm font-medium flex items-center" target="_blank">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Receipt
+                      </a>
+                      {% if receipt.status == 'pending' %}
+                        <button class="px-3 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors duration-200 text-sm font-medium">Approve</button>
+                        <button class="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200 text-sm font-medium">Cancel</button>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="7" class="px-8 py-12 text-center text-gray-500">No bookings found</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <!-- Mobile cards -->
+          <div class="md:hidden space-y-4">
+            {% for receipt in booking_receipts %}
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                  <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                    {% if receipt.type == 'consolidated' %}R#{{ receipt.payment.id }}{% else %}B#{{ receipt.booking.id }}{% endif %}
+                  </div>
+                  <div>
+                    <div class="text-sm font-semibold text-gray-900">{% if receipt.type == 'consolidated' %}Consolidated{% else %}Booking{% endif %}</div>
+                    <div class="text-xs text-gray-500">{{ receipt.booked_on|date:"M d, Y" }}</div>
+                  </div>
+                </div>
+                <div>
+                  {% if receipt.status == 'paid' %}
+                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-green-100 text-green-700">Paid</span>
+                  {% elif receipt.status == 'pending' %}
+                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-yellow-100 text-yellow-700">Pending</span>
+                  {% else %}
+                    <span class="px-2 py-0.5 rounded-full text-[10px] bg-red-100 text-red-700">Cancelled</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="mt-3">
+                <div class="text-xs text-gray-600">{{ receipt.turf.name }} · {{ receipt.unit.name|default:"No Unit" }}</div>
+                <div class="mt-1 p-2 bg-gray-50 rounded">
+                  {% if receipt.slot_count and receipt.slot_count|add:0 > 1 %}
+                    <div class="text-xs font-medium text-gray-900">{{ receipt.slot_count }} slots</div>
+                    <ul class="text-[11px] text-gray-600 list-disc ml-4 mt-1">
+                      {% for s in receipt.slots %}
+                        <li>{{ s.date|date:"M d" }} • {{ s.start_time }}-{{ s.end_time }}</li>
+                      {% endfor %}
+                    </ul>
+                  {% else %}
+                    {% with s=receipt.slots.0 %}
+                      <div class="text-xs font-medium text-gray-900">{{ s.date|date:"M d, Y" }}</div>
+                      <div class="text-[11px] text-gray-600">{{ s.start_time }} - {{ s.end_time }}</div>
+                    {% endwith %}
+                  {% endif %}
+                </div>
+              </div>
+              <div class="mt-3">
+                {% if receipt.payment_type == 'advance' %}
+                  <!-- Advance Payment Breakdown -->
+                  <div class="space-y-1">
+                    <div class="flex justify-between items-center text-[10px]">
+                      <span class="text-gray-600">Total:</span>
+                      <span class="font-semibold text-gray-800">₹{{ receipt.original_amount|default:receipt.subtotal }}</span>
+                    </div>
+                    <div class="flex justify-between items-center text-[10px]">
+                      <span class="text-blue-600">Paid Online:</span>
+                      <span class="font-semibold text-blue-600">₹{{ receipt.final_amount|default:receipt.subtotal }}</span>
+                    </div>
+                    <div class="flex justify-between items-center text-[10px]">
+                      <span class="text-orange-600">At Venue:</span>
+                      <span class="font-semibold text-orange-600">₹{{ receipt.venue_amount|default:0 }}</span>
+                    </div>
+                    {% if receipt.promo_code %}
+                      <div class="flex justify-between items-center text-[10px] pt-1 border-t border-gray-200">
+                        <span class="text-green-600">{{ receipt.promo_code }}:</span>
+                        <span class="font-semibold text-green-600">-₹{{ receipt.discount_amount|default:0 }}</span>
+                      </div>
+                    {% endif %}
+                  </div>
+                {% else %}
+                  <!-- Full Payment -->
+                  <div class="flex items-center justify-between">
+                <div class="text-[11px] text-gray-600">
+                  <div>Original: <span class="font-semibold text-gray-800">₹{{ receipt.original_amount|default:receipt.subtotal }}</span></div>
+                      {% if receipt.discount_amount and receipt.discount_amount > 0 %}
+                        <div>Discount: <span class="font-semibold text-green-600">₹{{ receipt.discount_amount }}</span></div>
+                      {% endif %}
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-gray-500">Final</div>
+                  <div class="text-lg font-bold text-gray-900">₹{{ receipt.final_amount|default:receipt.subtotal }}</div>
+                </div>
+                  </div>
+                {% endif %}
+              </div>
+              <div class="mt-3 flex space-x-2">
+                <button class="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg text-xs">Details</button>
+                {% if receipt.status == 'pending' %}
+                <button class="px-3 py-2 bg-green-600 text-white rounded-lg text-xs">Approve</button>
+                <button class="px-3 py-2 bg-red-600 text-white rounded-lg text-xs">Cancel</button>
+                {% endif %}
+              </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-gray-500 py-8">No bookings found</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Global function for turf filtering
+function filterByTurf(turfId) {
+  const currentUrl = new URL(window.location);
+  currentUrl.searchParams.set('turf', turfId);
+  window.location.href = currentUrl.toString();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Turf filter functionality
+  const turfCards = document.querySelectorAll('[data-turf-id]');
+  const allBookingsBtn = document.getElementById('all-bookings-btn');
+  const turfWiseBtn = document.getElementById('turf-wise-btn');
+  const turfFilters = document.getElementById('turf-filters');
+  const allBookingsView = document.getElementById('all-bookings-view');
+
+  // Set initial state based on current selection
+  if (document.querySelector('[data-turf-id].border-blue-500')) {
+    turfWiseBtn.className = 'px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium';
+    allBookingsBtn.className = 'px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium';
+    turfFilters.style.display = 'grid';
+  } else {
+    allBookingsBtn.className = 'px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium';
+    turfWiseBtn.className = 'px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium';
+    turfFilters.style.display = 'none';
+  }
+
+  // Toggle view buttons
+  allBookingsBtn.addEventListener('click', function() {
+    allBookingsBtn.className = 'px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium';
+    turfWiseBtn.className = 'px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium';
+    turfFilters.style.display = 'none';
+  });
+
+  turfWiseBtn.addEventListener('click', function() {
+    turfWiseBtn.className = 'px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium';
+    allBookingsBtn.className = 'px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium';
+    turfFilters.style.display = 'grid';
+  });
+
+  // Turf card click handlers
+  turfCards.forEach(card => {
+    card.addEventListener('click', function() {
+      const turfId = this.getAttribute('data-turf-id');
+      // Remove active state from all cards
+      turfCards.forEach(c => c.classList.remove('border-blue-500', 'bg-blue-50'));
+      // Add active state to clicked card
+      this.classList.add('border-blue-500', 'bg-blue-50');
+      
+      // Filter bookings by turf by updating URL
+      filterByTurf(turfId);
+    });
+  });
+
+  // Toggle filters
+  const toggleFilters = document.getElementById('toggle-filters');
+  const filterForm = document.getElementById('filter-form');
+  
+  toggleFilters.addEventListener('click', function() {
+    const isHidden = filterForm.style.display === 'none';
+    filterForm.style.display = isHidden ? 'grid' : 'none';
+    this.innerHTML = isHidden ? 
+      '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>' :
+      '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>';
+  });
+
+  // Initialize payment expiration timers
+  initializePaymentTimers();
+});
+
+// Function to initialize payment expiration timers
+function initializePaymentTimers() {
+  const payNowButtons = document.querySelectorAll('.pay-now-btn');
+  const countdownTimers = document.querySelectorAll('.countdown-timer');
+  
+  payNowButtons.forEach(button => {
+    const bookingId = button.getAttribute('data-booking-id');
+    const expiresAt = button.getAttribute('data-expires-at');
+    
+    if (expiresAt) {
+      startPaymentTimer(bookingId, expiresAt, button);
+    }
+  });
+  
+  countdownTimers.forEach(timer => {
+    const bookingId = timer.getAttribute('data-booking-id');
+    const expiresAt = timer.getAttribute('data-expires-at');
+    
+    if (expiresAt) {
+      startCountdownDisplay(bookingId, expiresAt, timer);
+    }
+  });
+}
+
+// Function to start payment timer
+function startPaymentTimer(bookingId, expiresAt, button) {
+  const expiryTime = new Date(expiresAt).getTime();
+  
+  const timer = setInterval(() => {
+    const now = new Date().getTime();
+    const timeLeft = expiryTime - now;
+    
+    if (timeLeft <= 0) {
+      // Payment has expired
+      clearInterval(timer);
+      
+      // Hide the Pay Now button
+      button.style.display = 'none';
+      
+      // Find and update the countdown timer
+      const countdownTimer = document.querySelector(`[data-booking-id="${bookingId}"].countdown-timer`);
+      if (countdownTimer) {
+        countdownTimer.innerHTML = '<span class="text-red-600 font-bold">EXPIRED</span>';
+        countdownTimer.className = 'text-xs text-red-600 font-bold';
+      }
+      
+      // Show expired message
+      const expiredMessage = document.createElement('span');
+      expiredMessage.className = 'px-3 py-2 bg-red-100 text-red-600 rounded-lg text-sm font-medium border border-red-200';
+      expiredMessage.innerHTML = '<i class="bi bi-clock mr-1"></i>Expired';
+      
+      // Insert expired message after the button
+      button.parentNode.insertBefore(expiredMessage, button.nextSibling);
+      
+      // Optionally refresh the page after a delay to update booking status
+      setTimeout(() => {
+        location.reload();
+      }, 3000);
+    }
+  }, 1000);
+}
+
+// Function to start countdown display
+function startCountdownDisplay(bookingId, expiresAt, timerElement) {
+  const expiryTime = new Date(expiresAt).getTime();
+  
+  const updateTimer = () => {
+    const now = new Date().getTime();
+    const timeLeft = expiryTime - now;
+    
+    if (timeLeft <= 0) {
+      timerElement.querySelector('.time-remaining').textContent = 'EXPIRED';
+      timerElement.className = 'text-xs text-red-600 font-bold';
+      return;
+    }
+    
+    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+    
+    timerElement.querySelector('.time-remaining').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  };
+  
+  // Update immediately
+  updateTimer();
+  
+  // Update every second
+  setInterval(updateTimer, 1000);
+}
+</script>
+{% endblock %}

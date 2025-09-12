@@ -1,0 +1,674 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+{% block title %}Tournaments at {{ turf.name }}{% endblock %}
+
+{% block hero %}
+<!-- Hero Section with Gradient Background -->
+<section class="relative min-h-[70vh] bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 overflow-hidden">
+  <!-- Animated Background Elements -->
+  <div class="absolute inset-0">
+    <div class="absolute top-0 left-0 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
+    <div class="absolute top-0 right-0 w-72 h-72 bg-purple-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
+    <div class="absolute bottom-0 left-0 w-72 h-72 bg-pink-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
+  </div>
+  
+  <div class="relative container mx-auto px-4 py-20">
+    <div class="text-center max-w-4xl mx-auto">
+      <!-- Turf Badge -->
+      <div class="inline-flex items-center px-6 py-3 bg-white/10 backdrop-blur-md rounded-full border border-white/20 mb-8">
+        <svg class="w-5 h-5 text-white mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+        </svg>
+        <span class="text-white font-semibold">{{ turf.name }}</span>
+      </div>
+      
+      <!-- Main Heading -->
+      <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+        Tournaments at
+        <span class="bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
+          {{ turf.name }}
+        </span>
+      </h1>
+      
+      <!-- Subtitle -->
+      <p class="text-xl md:text-2xl text-blue-100 mb-10 leading-relaxed max-w-3xl mx-auto">
+        Discover exciting tournaments hosted at this premier venue. Join the competition and showcase your skills!
+      </p>
+      
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+        <a href="#tournaments" class="group relative px-8 py-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-black font-bold rounded-full text-lg shadow-2xl hover:shadow-yellow-400/25 transition-all duration-300 transform hover:scale-105 hover:-translate-y-1">
+          <span class="flex items-center">
+            <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            View Tournaments
+          </span>
+          <div class="absolute inset-0 bg-gradient-to-r from-yellow-300 to-orange-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10"></div>
+        </a>
+        
+        <a href="#turf-info" class="px-8 py-4 border-2 border-white/30 text-white font-semibold rounded-full text-lg backdrop-blur-md hover:bg-white/10 hover:border-white/50 transition-all duration-300 transform hover:scale-105">
+          <span class="flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+            </svg>
+            Venue Info
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- Turf Information Section -->
+<section id="turf-info" class="py-20 bg-gradient-to-b from-gray-50 to-white">
+  <div class="container mx-auto px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 border border-gray-100">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div>
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+              {{ turf.name }}
+            </h2>
+            {% if turf.description %}
+              <p class="text-lg text-gray-600 mb-8 leading-relaxed">{{ turf.description }}</p>
+            {% endif %}
+            
+            <div class="space-y-4">
+              <div class="flex items-center text-gray-700">
+                <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mr-4">
+                  <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <span class="font-medium">{{ turf.address|default:"Address not available" }}</span>
+              </div>
+              
+              {% if turf.phone %}
+              <div class="flex items-center text-gray-700">
+                <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mr-4">
+                  <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                  </svg>
+                </div>
+                <span class="font-medium">{{ turf.phone }}</span>
+              </div>
+              {% endif %}
+              
+              {% if turf.email %}
+              <div class="flex items-center text-gray-700">
+                <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mr-4">
+                  <svg class="w-6 h-6 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                  </svg>
+                </div>
+                <span class="font-medium">{{ turf.email }}</span>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          
+          <div class="text-center">
+            <div class="grid grid-cols-2 gap-6">
+              <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-6 text-white">
+                <div class="text-4xl font-bold mb-2">{{ tournaments|length }}</div>
+                <div class="text-blue-100 text-sm font-medium uppercase tracking-wider">Tournaments</div>
+              </div>
+              <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 text-white">
+                <div class="text-4xl font-bold mb-2">{{ tournaments|length|add:"0" }}</div>
+                <div class="text-green-100 text-sm font-medium uppercase tracking-wider">Active Events</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Search and Filter Section -->
+<section class="py-16 bg-gradient-to-r from-gray-900 to-gray-800">
+  <div class="container mx-auto px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="bg-white/10 backdrop-blur-md rounded-3xl p-8 border border-white/20">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div class="md:col-span-2">
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+              <input type="text" class="w-full pl-12 pr-4 py-4 bg-white/20 border border-white/30 rounded-2xl text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all duration-300" id="searchTournaments" placeholder="Search tournaments at {{ turf.name }}...">
+            </div>
+          </div>
+          
+          <div>
+            <select class="w-full px-4 py-4 bg-white/20 border border-white/30 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all duration-300" id="filterBracket">
+              <option value="" class="bg-gray-800 text-white">All Bracket Types</option>
+              <option value="single" class="bg-gray-800 text-white">Single Elimination</option>
+              <option value="double" class="bg-gray-800 text-white">Double Elimination</option>
+              <option value="round_robin" class="bg-gray-800 text-white">Round Robin</option>
+            </select>
+          </div>
+          
+          <div>
+            <select class="w-full px-4 py-4 bg-white/20 border border-white/30 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all duration-300" id="filterStatus">
+              <option value="" class="bg-gray-800 text-white">All Status</option>
+              <option value="open" class="bg-gray-800 text-white">Registration Open</option>
+              <option value="closed" class="bg-gray-800 text-white">Registration Closed</option>
+            </select>
+          </div>
+          
+          <div>
+            <button class="w-full px-6 py-4 bg-gradient-to-r from-red-500 to-pink-500 text-white font-semibold rounded-2xl hover:from-red-600 hover:to-pink-600 transition-all duration-300 transform hover:scale-105" id="clearFilters">
+              <span class="flex items-center justify-center">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                </svg>
+                Clear
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tournaments Grid -->
+<section id="tournaments" class="py-20 bg-gradient-to-b from-white to-gray-50">
+  <div class="container mx-auto px-4">
+    <div class="max-w-6xl mx-auto">
+      <!-- Section Header -->
+      <div class="text-center mb-16">
+        <h2 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+          Available Tournaments
+        </h2>
+        <p class="text-xl text-gray-600">
+          Found {{ tournaments|length }} tournament{{ tournaments|length|pluralize }} at {{ turf.name }}
+        </p>
+      </div>
+      
+      <!-- Tournaments Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="tournamentsGrid">
+        {% for t in tournaments %}
+          <div class="tournament-card group" 
+               data-title="{{ t.title|lower }}" 
+               data-bracket="{{ t.get_bracket_type_display|lower }}"
+               data-status="{% if t.is_registration_open %}open{% else %}closed{% endif %}">
+            
+            <div class="bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-4 border border-gray-100 overflow-hidden">
+              <!-- Tournament Image -->
+              <div class="relative h-64 overflow-hidden">
+                {% if t.banner %}
+                  <img src="{{ t.banner.url }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="{{ t.title }}">
+                {% else %}
+                  <div class="w-full h-full bg-gradient-to-br from-blue-400 to-purple-600 flex items-center justify-center">
+                    <svg class="w-24 h-24 text-white opacity-80" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                  </div>
+                {% endif %}
+                
+                <!-- Status Badge -->
+                <div class="absolute top-4 right-4">
+                  {% if t.is_registration_open %}
+                    <span class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-bold rounded-full shadow-lg">
+                      <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                      </svg>
+                      Open
+                    </span>
+                  {% else %}
+                    <span class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-gray-500 to-gray-600 text-white text-sm font-bold rounded-full shadow-lg">
+                      <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                      </svg>
+                      Closed
+                    </span>
+                  {% endif %}
+                </div>
+                
+                <!-- Bracket Type Badge -->
+                <div class="absolute top-4 left-4">
+                  <span class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-sm font-bold rounded-full shadow-lg">
+                    {{ t.get_bracket_type_display }}
+                  </span>
+                </div>
+              </div>
+              
+              <!-- Tournament Content -->
+              <div class="p-6">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4 line-clamp-2">{{ t.title }}</h3>
+                
+                <!-- Tournament Details -->
+                <div class="space-y-3 mb-6">
+                  <div class="flex items-center text-gray-600">
+                    <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                      </svg>
+                    </div>
+                    <span class="font-medium">{{ t.start_date|date:"M d" }} - {{ t.end_date|date:"M d, Y" }}</span>
+                  </div>
+                  
+                  {% if t.unit %}
+                  <div class="flex items-center text-gray-600">
+                    <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                      </svg>
+                    </div>
+                    <span class="font-medium">{{ t.unit.name }}</span>
+                  </div>
+                  {% endif %}
+                  
+                  <div class="flex items-center text-gray-600">
+                    <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg class="w-4 h-4 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+                      </svg>
+                    </div>
+                    <span class="font-medium">{{ t.spots_left }} spots remaining</span>
+                  </div>
+                </div>
+                
+                <!-- Description -->
+                <p class="text-gray-600 mb-6 line-clamp-3">{{ t.short_description|truncatechars:100 }}</p>
+                
+                <!-- Price Section -->
+                <div class="bg-gradient-to-r from-gray-50 to-gray-100 rounded-2xl p-4 mb-6 text-center">
+                  <div class="text-3xl font-bold text-green-600 mb-1">
+                    ₹{{ t.entry_fee|floatformat:0 }}
+                  </div>
+                  <div class="text-sm text-gray-500 font-medium uppercase tracking-wider">Entry Fee</div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="space-y-3">
+                  <a href="{% url 'tournaments:tournament_detail' t.slug %}" class="block w-full px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold rounded-2xl text-center hover:from-blue-600 hover:to-indigo-700 transition-all duration-300 transform hover:scale-105">
+                    <span class="flex items-center justify-center">
+                      <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                        <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                      </svg>
+                      View Details
+                    </span>
+                  </a>
+                  
+                  {% if t.is_registration_open %}
+                    <a href="{% url 'tournaments:tournament_register' t.slug %}" class="block w-full px-6 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-black font-bold rounded-2xl text-center hover:from-yellow-500 hover:to-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                      <span class="flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z"/>
+                        </svg>
+                        Register Now
+                      </span>
+                    </a>
+                  {% else %}
+                    <button class="w-full px-6 py-3 bg-gray-300 text-gray-500 font-semibold rounded-2xl cursor-not-allowed" disabled>
+                      <span class="flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                        </svg>
+                        Registration Closed
+                      </span>
+                    </button>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-span-full">
+            <div class="text-center py-20">
+              <div class="w-32 h-32 bg-gradient-to-br from-gray-200 to-gray-300 rounded-full flex items-center justify-center mx-auto mb-8">
+                <svg class="w-16 h-16 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <h3 class="text-3xl font-bold text-gray-600 mb-4">No Tournaments Available</h3>
+              <p class="text-xl text-gray-500 mb-8">There are currently no tournaments scheduled at {{ turf.name }}.</p>
+              <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{% url 'tournaments:browse' %}" class="px-8 py-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold rounded-2xl hover:from-blue-600 hover:to-indigo-700 transition-all duration-300 transform hover:scale-105">
+                  <span class="flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+                    </svg>
+                    Browse All Tournaments
+                  </span>
+                </a>
+                <button onclick="location.reload()" class="px-8 py-4 border-2 border-gray-300 text-gray-600 font-semibold rounded-2xl hover:border-gray-400 hover:text-gray-700 transition-all duration-300">
+                  <span class="flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+                    </svg>
+                    Refresh Page
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Venue Features Section -->
+<section class="py-20 bg-gradient-to-br from-gray-900 via-blue-900 to-indigo-900">
+  <div class="container mx-auto px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-5xl md:text-6xl font-bold text-white mb-6">
+          Why Choose {{ turf.name }}?
+        </h2>
+        <p class="text-xl text-blue-100">Experience world-class facilities and professional tournament organization</p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="text-center group">
+          <div class="w-24 h-24 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
+            <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-4">Professional Organization</h3>
+          <p class="text-blue-100 leading-relaxed">Well-structured tournaments with clear rules, fair play, and professional management.</p>
+        </div>
+        
+        <div class="text-center group">
+          <div class="w-24 h-24 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
+            <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-4">Quality Facilities</h3>
+          <p class="text-blue-100 leading-relaxed">State-of-the-art equipment and well-maintained playing surfaces for the best experience.</p>
+        </div>
+        
+        <div class="text-center group">
+          <div class="w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
+            <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+            </svg>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-4">Community Building</h3>
+          <p class="text-blue-100 leading-relaxed">Join a community of passionate players and make lasting connections through sports.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Custom CSS for Animations and Utilities -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+* {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Blob Animation */
+@keyframes blob {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+
+.animate-blob {
+  animation: blob 7s infinite;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
+/* Line Clamp Utilities */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Smooth Transitions */
+* {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Focus States */
+.focus\:ring-2:focus {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+}
+
+/* Hover Effects */
+.hover\:scale-105:hover {
+  transform: scale(1.05);
+}
+
+.hover\:-translate-y-1:hover {
+  transform: translateY(-0.25rem);
+}
+
+.hover\:-translate-y-4:hover {
+  transform: translateY(-1rem);
+}
+
+/* Backdrop Filter Support */
+@supports (backdrop-filter: blur(1px)) {
+  .backdrop-blur-md {
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .text-5xl {
+    font-size: 2.5rem;
+    line-height: 1.2;
+  }
+  
+  .text-6xl {
+    font-size: 3rem;
+    line-height: 1.2;
+  }
+  
+  .text-7xl {
+    font-size: 3.5rem;
+    line-height: 1.2;
+  }
+  
+  .min-h-\[70vh\] {
+    min-height: 60vh;
+  }
+  
+  .py-20 {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+  
+  .py-16 {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+}
+
+/* Loading States */
+.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .bg-gradient-to-br {
+    background: #000000;
+  }
+  
+  .text-white {
+    color: #000000;
+  }
+  
+  .text-gray-900 {
+    color: #ffffff;
+  }
+}
+</style>
+
+<!-- Custom JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('searchTournaments');
+  const bracketFilter = document.getElementById('filterBracket');
+  const statusFilter = document.getElementById('filterStatus');
+  const clearFiltersBtn = document.getElementById('clearFilters');
+  const tournamentCards = document.querySelectorAll('.tournament-card');
+
+  // Add loading state to search
+  let searchTimeout;
+  
+  function filterTournaments() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const bracketValue = bracketFilter.value.toLowerCase();
+    const statusValue = statusFilter.value.toLowerCase();
+
+    tournamentCards.forEach(card => {
+      const title = card.dataset.title;
+      const bracket = card.dataset.bracket;
+      const status = card.dataset.status;
+
+      const matchesSearch = title.includes(searchTerm);
+      const matchesBracket = !bracketValue || bracket.includes(bracketValue);
+      const matchesStatus = !statusValue || status === statusValue;
+
+      if (matchesSearch && matchesBracket && matchesStatus) {
+        card.style.display = 'block';
+        card.style.animation = 'fadeIn 0.5s ease-in-out';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  // Debounced search
+  searchInput.addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(filterTournaments, 300);
+  });
+
+  bracketFilter.addEventListener('change', filterTournaments);
+  statusFilter.addEventListener('change', filterTournaments);
+
+  clearFiltersBtn.addEventListener('click', function() {
+    searchInput.value = '';
+    bracketFilter.value = '';
+    statusFilter.value = '';
+    filterTournaments();
+    
+    // Add success feedback
+    this.innerHTML = '<svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Cleared!';
+    this.classList.add('bg-green-500', 'hover:bg-green-600');
+    
+    setTimeout(() => {
+      this.innerHTML = '<svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>Clear';
+      this.classList.remove('bg-green-500', 'hover:bg-green-600');
+    }, 2000);
+  });
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+
+  // Intersection Observer for animations
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, observerOptions);
+
+  // Observe tournament cards
+  tournamentCards.forEach(card => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    card.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+    observer.observe(card);
+  });
+
+  // Add fadeIn animation
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  `;
+  document.head.appendChild(style);
+});
+</script>
+{% endblock %}
