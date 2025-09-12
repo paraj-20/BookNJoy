@@ -28,8 +28,6 @@ share/python-wheels/
 MANIFEST
 
 # PyInstaller
-#  Usually these files are written by a python script from a template
-#  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
 
@@ -55,17 +53,21 @@ coverage.xml
 *.mo
 *.pot
 
-# Django stuff:
+# Django specific
 *.log
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+media/
+staticfiles/
+static_root/
+static_media/
 
-# Flask stuff:
+# Flask stuff
 instance/
 .webassets-cache
 
-# Scrapy stuff:
+# Scrapy stuff
 .scrapy
 
 # Sphinx documentation
@@ -85,20 +87,16 @@ ipython_config.py
 .python-version
 
 # pipenv
-#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
-#   However, in case of collaboration, if having platform-specific dependencies or dependencies
-#   having no cross-platform support, pipenv may install dependencies that don't work, or not
-#   install all needed dependencies.
-#Pipfile.lock
+Pipfile.lock
 
-# PEP 582; used by e.g. github.com/David-OConnor/pyflow
+# PEP 582
 __pypackages__/
 
-# Celery stuff
+# Celery
 celerybeat-schedule
 celerybeat.pid
 
-# SageMath parsed files
+# SageMath
 *.sage.py
 
 # Environments
@@ -110,6 +108,10 @@ ENV/
 env.bak/
 venv.bak/
 venv*/
+.env.local
+.env.development
+.env.test
+.env.production
 
 # Spyder project settings
 .spyderproject
@@ -137,7 +139,120 @@ dmypy.json
 .idea/
 *.swp
 *.swo
+*.sublime-project
+*.sublime-workspace
 
-# OS
+# OS specific files
 .DS_Store
 Thumbs.db
+Desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+# macOS
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# Project specific files
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+logs/
+log/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+
+# Test files (uncomment if you don't want to track test files)
+# test_*.py
+# *_test.py
+# tests/
+
+# Migration files (uncomment if you don't want to track migrations)
+# */migrations/*.py
+# !*/migrations/__init__.py
+
+# Secret keys and sensitive data
+secret_key.txt
+secrets.json
+config.json
+settings_local.py
+
+# API keys and credentials
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+service-account.json
+
+# Node.js (if using any frontend build tools)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Temporary script files
+temp_*.py
+debug_*.py
+*_temp.py
+*_debug.py
+
+# Data export files
+*.json
+*.csv
+*.xlsx
+*.xls
+export_*.py
+import_*.py
+migrate_*.py
+
+# Cache files
+*.cache
+.cache/
+cache/
+
+# Temporary directories
+tmp/
+temp/
+temporary/
+
+# Backup files
+*_backup.*
+*.backup
+
+# Specific to your project
+# Uncomment these if you don't want to track them:
+# media/
+# staticfiles/
+# static_root/
+# */migrations/*.py
+# !*/migrations/__init__.py

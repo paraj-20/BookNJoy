@@ -1011,7 +1011,14 @@ def admin_change_role(request, user_id):
     
     try:
         user = User.objects.get(id=user_id)
-        new_role = request.POST.get('new_role')
+        
+        # Handle both JSON and form data
+        if request.content_type == 'application/json':
+            import json
+            data = json.loads(request.body)
+            new_role = data.get('new_role')
+        else:
+            new_role = request.POST.get('new_role')
         
         if new_role not in ['user', 'owner', 'admin']:
             return JsonResponse({'success': False, 'error': 'Invalid role'})
