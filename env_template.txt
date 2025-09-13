@@ -1,30 +1,22 @@
 # Django Settings
 SECRET_KEY=your-secret-key-here
 DEBUG=False
-ALLOWED_HOSTS=localhost,127.0.0.1,*.vercel.app
+ALLOWED_HOSTS=localhost,127.0.0.1,.vercel.app
 
-# Database Configuration (for production)
-DATABASE_URL=postgresql://username:password@host:port/database_name
-# OR individual database settings
-DB_NAME=book_website
-DB_USER=postgres
-DB_PASSWORD=your-db-password
-DB_HOST=localhost
-DB_PORT=5432
+# Database (for production, consider using PostgreSQL)
+DATABASE_URL=sqlite:///db.sqlite3
 
 # Email Configuration
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
 EMAIL_HOST_USER=your-email@gmail.com
 EMAIL_HOST_PASSWORD=your-app-password
-DEFAULT_FROM_EMAIL=your-email@gmail.com
 
 # Stripe Configuration
-STRIPE_SECRET_KEY=sk_test_your_secret_key_here
-STRIPE_PUBLISHABLE_KEY=pk_test_your_publishable_key_here
-STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret_here
+STRIPE_PUBLISHABLE_KEY=pk_test_your_stripe_publishable_key
+STRIPE_SECRET_KEY=sk_test_your_stripe_secret_key
+STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
 
-# Payment Settings
-PAYMENT_TEST_MODE=True
-PAYMENT_HOLD_MINUTES=7
-
-# Google Maps API (optional)
-GOOGLE_MAPS_API_KEY=your-google-maps-api-key
+# Other Settings
+TIME_ZONE=Asia/Kolkata

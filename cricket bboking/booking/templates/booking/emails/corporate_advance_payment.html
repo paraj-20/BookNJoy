@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corporate Advance Payment Receipt - BookNJoy</title>
+    <style>
+        /* Corporate Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .corporate-container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #e9ecef;
+        }
+        
+        /* Corporate Header */
+        .corporate-header {
+            background: linear-gradient(135deg, #e67e22 0%, #f39c12 50%, #e67e22 100%);
+            color: #ffffff;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .corporate-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #e67e22, #f39c12, #f1c40f, #e74c3c);
+        }
+        
+        .corporate-logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .corporate-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-container {
+            width: 60px;
+            height: 60px;
+            background: #ffffff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo-container img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+        
+        .company-branding h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+        
+        .company-branding p {
+            font-size: 14px;
+            color: #fdf2e9;
+            margin: 5px 0 0 0;
+            font-weight: 500;
+        }
+        
+        .receipt-badge {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 12px 24px;
+            border-radius: 25px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+        }
+        
+        .receipt-badge h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .receipt-badge p {
+            font-size: 12px;
+            color: #fdf2e9;
+            margin: 0;
+            font-weight: 500;
+        }
+        
+        .corporate-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .meta-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .meta-label {
+            font-size: 11px;
+            color: #fdf2e9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .meta-value {
+            font-size: 16px;
+            color: #ffffff;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+        
+        /* Corporate Content */
+        .corporate-content {
+            padding: 40px;
+        }
+        
+        .customer-section {
+            background: linear-gradient(135deg, #fef9e7 0%, #fcf3cf 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid #f7dc6f;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .customer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 25px;
+        }
+        
+        .customer-item {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #f7dc6f;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .customer-label {
+            font-size: 12px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .customer-value {
+            font-size: 16px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        /* Service Details Table */
+        .service-section {
+            margin-bottom: 30px;
+        }
+        
+        .corporate-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e9ecef;
+        }
+        
+        .corporate-table thead {
+            background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%);
+            color: #ffffff;
+        }
+        
+        .corporate-table th {
+            padding: 20px 15px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+        }
+        
+        .corporate-table td {
+            padding: 20px 15px;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+        
+        .corporate-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .corporate-table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .service-name {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .service-date {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .service-time {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .service-duration {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .service-price {
+            font-weight: 700;
+            color: #2c3e50;
+            text-align: right;
+            font-size: 16px;
+        }
+        
+        .total-row {
+            background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%) !important;
+            color: #ffffff !important;
+        }
+        
+        .total-row td {
+            border: none !important;
+            font-size: 18px !important;
+            font-weight: 800 !important;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Payment Summary */
+        .payment-section {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 2px solid #f39c12;
+        }
+        
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 25px;
+        }
+        
+        .payment-breakdown {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #f39c12;
+        }
+        
+        .payment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f3f4;
+        }
+        
+        .payment-item:last-child {
+            border-bottom: none;
+            font-weight: 800;
+            font-size: 18px;
+            color: #2c3e50;
+            background: #f8f9fa;
+            margin: 15px -25px -25px -25px;
+            padding: 20px 25px;
+            border-radius: 0 0 10px 10px;
+            border-top: 2px solid #f39c12;
+        }
+        
+        .payment-label {
+            color: #6c757d;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .payment-value {
+            color: #2c3e50;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .payment-status {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #f39c12;
+            text-align: center;
+        }
+        
+        .status-badge {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: #ffffff;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        .status-details {
+            color: #6c757d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        /* Balance Due Section */
+        .balance-section {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 2px solid #dc3545;
+        }
+        
+        .balance-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #721c24;
+            margin: 0 0 15px 0;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .balance-amount {
+            font-size: 24px;
+            font-weight: 800;
+            color: #721c24;
+            text-align: center;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .balance-instructions {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dc3545;
+        }
+        
+        .balance-instructions h4 {
+            color: #721c24;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+        }
+        
+        .balance-instructions p {
+            color: #721c24;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0;
+        }
+        
+        /* Corporate Footer */
+        .corporate-footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: #ffffff;
+            padding: 40px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        
+        .company-info h3 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 0 15px 0;
+        }
+        
+        .company-info p {
+            color: #bdc3c7;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0 0 10px 0;
+        }
+        
+        .company-info .website {
+            color: #3498db;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .terms-section h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .terms-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .terms-list li {
+            color: #bdc3c7;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .terms-list li::before {
+            content: "✓";
+            color: #2ecc71;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid #34495e;
+            color: #95a5a6;
+            font-size: 12px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .corporate-container {
+                margin: 0;
+                border-radius: 0;
+            }
+            
+            .corporate-header, .corporate-content, .corporate-footer {
+                padding: 25px;
+            }
+            
+            .corporate-meta {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .customer-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .payment-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+            
+            .corporate-table {
+                font-size: 12px;
+            }
+            
+            .corporate-table th,
+            .corporate-table td {
+                padding: 12px 8px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .corporate-header, .corporate-content, .corporate-footer {
+                padding: 20px;
+            }
+            
+            .corporate-logo-section {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .corporate-table {
+                font-size: 11px;
+            }
+            
+            .corporate-table th,
+            .corporate-table td {
+                padding: 10px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="corporate-container">
+        <!-- Corporate Header -->
+        <div class="corporate-header">
+            <div class="corporate-logo-section">
+                <div class="corporate-logo">
+                    <div class="logo-container">
+                        <img src="https://via.placeholder.com/40x40/ffffff/e67e22?text=BNJ" alt="BookNJoy Logo" />
+                    </div>
+                    <div class="company-branding">
+                        <h1>BookNJoy</h1>
+                        <p>Premium Turf Booking Platform</p>
+                    </div>
+                </div>
+                <div class="receipt-badge">
+                    <h2>ADVANCE PAYMENT RECEIPT</h2>
+                    <p>Partial Payment Confirmed</p>
+                </div>
+            </div>
+            
+            <div class="corporate-meta">
+                <div class="meta-item">
+                    <div class="meta-label">Receipt Number</div>
+                    <div class="meta-value">{{ payment.reference|default:"BNJ-"|add:payment.id|stringformat:"06d" }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Payment Date</div>
+                    <div class="meta-value">{{ payment.created_at|date:"M j, Y" }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Payment Time</div>
+                    <div class="meta-value">{{ payment.created_at|time:"g:i A" }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Corporate Content -->
+        <div class="corporate-content">
+            <!-- Customer Information -->
+            <div class="customer-section">
+                <h2 class="section-title">👤 Customer Information</h2>
+                <div class="customer-grid">
+                    <div class="customer-item">
+                        <div class="customer-label">Full Name</div>
+                        <div class="customer-value">{{ user.first_name|default:user.username }}</div>
+                    </div>
+                    <div class="customer-item">
+                        <div class="customer-label">Email Address</div>
+                        <div class="customer-value">{{ user.email }}</div>
+                    </div>
+                    <div class="customer-item">
+                        <div class="customer-label">Booking Type</div>
+                        <div class="customer-value">Advance Payment</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Service Details -->
+            <div class="service-section">
+                <h2 class="section-title">🏟️ Service Details</h2>
+                <table class="corporate-table">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Duration</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="service-name">{{ turf.name }}</td>
+                            <td class="service-date">{{ slot.date|date:"M j, Y" }}</td>
+                            <td class="service-time">{{ slot.start_time|time:"g:i A" }} - {{ slot.end_time|time:"g:i A" }}</td>
+                            <td class="service-duration">{{ slot.duration }}h</td>
+                            <td class="service-price">₹{{ booking.price }}</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td colspan="4">TOTAL AMOUNT</td>
+                            <td class="service-price">₹{{ booking.price }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Payment Summary -->
+            <div class="payment-section">
+                <h2 class="section-title">💰 Payment Summary</h2>
+                <div class="payment-grid">
+                    <div class="payment-breakdown">
+                        <div class="payment-item">
+                            <span class="payment-label">Service Amount</span>
+                            <span class="payment-value">₹{{ payment.original_amount|default:payment.amount }}</span>
+                        </div>
+                        <div class="payment-item">
+                            <span class="payment-label">Advance Payment ({{ payment.advance_percentage|default:"30" }}%)</span>
+                            <span class="payment-value">₹{{ payment.advance_amount|floatformat:0 }}</span>
+                        </div>
+                        {% if payment.promo_code %}
+                        <div class="payment-item">
+                            <span class="payment-label">Promo Discount ({{ payment.promo_code }})</span>
+                            <span class="payment-value" style="color: #28a745;">-₹{{ payment.promo_discount_amount|floatformat:0 }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="payment-item">
+                            <span class="payment-label">Payment Method</span>
+                            <span class="payment-value">Online Payment</span>
+                        </div>
+                        <div class="payment-item">
+                            <span class="payment-label">Amount Paid Online</span>
+                            <span class="payment-value">₹{{ payment.amount|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-status">
+                        <div class="status-badge">ADVANCE PAID</div>
+                        <div class="status-details">
+                            <strong>Transaction Reference:</strong><br>
+                            {{ payment.reference }}<br><br>
+                            <strong>Payment Status:</strong><br>
+                            Advance Payment Processed<br><br>
+                            <strong>Confirmation:</strong><br>
+                            Your booking is confirmed
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Balance Due Section -->
+            <div class="balance-section">
+                <h3 class="balance-title">⚠️ Balance Due at Venue</h3>
+                <div class="balance-amount">₹{{ payment.venue_amount|default:0|floatformat:0 }}</div>
+                <div class="balance-instructions">
+                    <h4>Payment Instructions</h4>
+                    <p>Please pay the remaining balance of ₹{{ payment.venue_amount|default:0|floatformat:0 }} in cash at the venue before your booking starts. This amount must be paid to complete your booking.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Corporate Footer -->
+        <div class="corporate-footer">
+            <div class="footer-content">
+                <div class="company-info">
+                    <h3>BookNJoy</h3>
+                    <p>Premium Turf Booking Platform</p>
+                    <p>Website: <a href="https://www.booknjoy.co.in" class="website">www.booknjoy.co.in</a></p>
+                    <p>Email: support@booknjoy.co.in</p>
+                    <p>Phone: +91-9876543210</p>
+                </div>
+                
+                <div class="terms-section">
+                    <h4>Terms & Conditions</h4>
+                    <ul class="terms-list">
+                        <li>Please arrive 15 minutes before your scheduled time</li>
+                        <li>Bring your own sports equipment (balls, rackets, etc.)</li>
+                        <li>Wear appropriate sports shoes for safety</li>
+                        <li>Follow venue rules and regulations at all times</li>
+                        <li>Keep the venue clean and tidy during your session</li>
+                        <li>Bring water and stay hydrated during play</li>
+                        <li>Show this receipt at the venue for verification</li>
+                        <li>Contact the turf owner for any queries or issues</li>
+                        <li>Balance payment must be made before booking starts</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>© 2024 BookNJoy. All rights reserved.</p>
+                <p>This is an automated corporate receipt. Please keep this for your records.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

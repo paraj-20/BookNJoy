@@ -83,7 +83,7 @@ class EmailService:
     
     @staticmethod
     def send_booking_confirmation(booking):
-        """Send booking confirmation email to both user and turf owner"""
+        """Send unified booking confirmation email to both user and turf owner"""
         try:
             # Check if confirmation emails have already been sent for this booking
             # Note: Booking model doesn't have meta field, so we'll skip this check
@@ -119,12 +119,12 @@ class EmailService:
                 'email_type': 'owner_notification'
             }
             
-            # Send email to user
-            user_subject = f"🎯 Booking Confirmed - {booking.slot.turf.name}"
-            user_html_message = render_to_string('booking/emails/booking_confirmation.html', user_context)
-            user_plain_message = render_to_string('booking/emails/booking_confirmation.txt', user_context)
+            # Send unified email to user
+            user_subject = f"🎯 Booking Confirmed - {booking.slot.turf.name} | BookNJoy"
+            user_html_message = render_to_string('booking/emails/unified_booking_confirmation.html', user_context)
+            user_plain_message = render_to_string('booking/emails/unified_booking_confirmation.txt', user_context)
             
-            print(f"DEBUG: Sending booking confirmation email to user {booking.user.email}")
+            print(f"DEBUG: Sending unified booking confirmation email to user {booking.user.email}")
             
             user_result = send_mail(
                 subject=user_subject,
@@ -135,14 +135,14 @@ class EmailService:
                 fail_silently=False,
             )
             
-            # Send email to turf owner if they have an email
+            # Send unified email to turf owner if they have an email
             owner_result = True
             if turf_owner_email:
-                owner_subject = f"🏟️ New Booking - {booking.slot.turf.name}"
-                owner_html_message = render_to_string('booking/emails/owner_booking_notification.html', owner_context)
-                owner_plain_message = render_to_string('booking/emails/owner_booking_notification.txt', owner_context)
+                owner_subject = f"🏟️ New Booking - {booking.slot.turf.name} | BookNJoy"
+                owner_html_message = render_to_string('booking/emails/unified_booking_confirmation.html', owner_context)
+                owner_plain_message = render_to_string('booking/emails/unified_booking_confirmation.txt', owner_context)
                 
-                print(f"DEBUG: Sending booking notification email to turf owner {turf_owner_email}")
+                print(f"DEBUG: Sending unified booking notification email to turf owner {turf_owner_email}")
                 
                 owner_result = send_mail(
                     subject=owner_subject,
@@ -157,17 +157,17 @@ class EmailService:
                 # Note: Booking model doesn't have meta field, so we can't mark emails as sent
                 # In a production system, you might want to add a meta field or use a separate tracking table
                 
-                logger.info(f"Booking confirmation emails sent successfully - User: {booking.user.email}, Owner: {turf_owner_email or 'No email'}")
-                print(f"DEBUG: All booking confirmation emails sent successfully")
+                logger.info(f"Unified booking confirmation emails sent successfully - User: {booking.user.email}, Owner: {turf_owner_email or 'No email'}")
+                print(f"DEBUG: All unified booking confirmation emails sent successfully")
                 return True
             else:
-                logger.error(f"Some booking confirmation emails failed to send - User: {user_result}, Owner: {owner_result}")
-                print(f"DEBUG: Some booking confirmation emails failed to send")
+                logger.error(f"Some unified booking confirmation emails failed to send - User: {user_result}, Owner: {owner_result}")
+                print(f"DEBUG: Some unified booking confirmation emails failed to send")
                 return False
             
         except Exception as e:
-            logger.error(f"Failed to send booking confirmation emails: {str(e)}")
-            print(f"DEBUG: Error sending booking confirmation emails: {str(e)}")
+            logger.error(f"Failed to send unified booking confirmation emails: {str(e)}")
+            print(f"DEBUG: Error sending unified booking confirmation emails: {str(e)}")
             import traceback
             traceback.print_exc()
             return False
@@ -258,7 +258,7 @@ class EmailService:
     
     @staticmethod
     def send_multiple_slots_confirmation(payment):
-        """Send confirmation email for multiple slots in a single email"""
+        """Send unified confirmation email for multiple slots in a single email"""
         try:
             if not payment.user.email:
                 logger.warning(f"No email found for user {payment.user.username}")
@@ -283,32 +283,40 @@ class EmailService:
             if hasattr(turf, 'owner') and hasattr(turf.owner, 'email'):
                 turf_owner_email = turf.owner.email
             
+            # For multiple slots, we'll use the first booking as the main booking
+            # and include all slots in the context
+            main_booking = bookings.first()
+            
             # Prepare email context for user
             user_context = {
                 'user': payment.user,
+                'booking': main_booking,
+                'turf': turf,
+                'slot': main_booking.slot,
                 'payment': payment,
                 'bookings': bookings,
-                'turf': turf,
                 'total_amount': payment.amount,
-                'email_type': 'multiple_slots_confirmation'
+                'email_type': 'user_confirmation'
             }
             
             # Prepare email context for owner
             owner_context = {
                 'user': payment.user,
+                'booking': main_booking,
+                'turf': turf,
+                'slot': main_booking.slot,
                 'payment': payment,
                 'bookings': bookings,
-                'turf': turf,
                 'total_amount': payment.amount,
-                'email_type': 'multiple_slots_owner_notification'
+                'email_type': 'owner_notification'
             }
             
-            # Send email to user
-            user_subject = f"🎯 Multiple Slots Confirmed - {turf.name}"
-            user_html_message = render_to_string('booking/emails/multiple_slots_confirmation.html', user_context)
-            user_plain_message = render_to_string('booking/emails/multiple_slots_confirmation.txt', user_context)
+            # Send unified email to user
+            user_subject = f"🎯 Multiple Slots Confirmed - {turf.name} | BookNJoy"
+            user_html_message = render_to_string('booking/emails/unified_booking_confirmation.html', user_context)
+            user_plain_message = render_to_string('booking/emails/unified_booking_confirmation.txt', user_context)
             
-            print(f"DEBUG: Sending multiple slots confirmation email to user {payment.user.email}")
+            print(f"DEBUG: Sending unified multiple slots confirmation email to user {payment.user.email}")
             
             user_result = send_mail(
                 subject=user_subject,
@@ -319,14 +327,14 @@ class EmailService:
                 fail_silently=False,
             )
             
-            # Send email to turf owner if they have an email
+            # Send unified email to turf owner if they have an email
             owner_result = True
             if turf_owner_email:
-                owner_subject = f"🏟️ Multiple Slots Booked - {turf.name}"
-                owner_html_message = render_to_string('booking/emails/multiple_slots_owner_notification.html', owner_context)
-                owner_plain_message = render_to_string('booking/emails/multiple_slots_owner_notification.txt', owner_context)
+                owner_subject = f"🏟️ Multiple Slots Booked - {turf.name} | BookNJoy"
+                owner_html_message = render_to_string('booking/emails/unified_booking_confirmation.html', owner_context)
+                owner_plain_message = render_to_string('booking/emails/unified_booking_confirmation.txt', owner_context)
                 
-                print(f"DEBUG: Sending multiple slots notification email to turf owner {turf_owner_email}")
+                print(f"DEBUG: Sending unified multiple slots notification email to turf owner {turf_owner_email}")
                 
                 owner_result = send_mail(
                     subject=owner_subject,
@@ -344,17 +352,17 @@ class EmailService:
                 payment.meta['confirmation_emails_sent'] = True
                 payment.save(update_fields=['meta'])
                 
-                logger.info(f"Multiple slots confirmation emails sent successfully - User: {payment.user.email}, Owner: {turf_owner_email or 'No email'}")
-                print(f"DEBUG: All multiple slots confirmation emails sent successfully")
+                logger.info(f"Unified multiple slots confirmation emails sent successfully - User: {payment.user.email}, Owner: {turf_owner_email or 'No email'}")
+                print(f"DEBUG: All unified multiple slots confirmation emails sent successfully")
                 return True
             else:
-                logger.error(f"Some multiple slots confirmation emails failed to send - User: {user_result}, Owner: {owner_result}")
-                print(f"DEBUG: Some multiple slots confirmation emails failed to send")
+                logger.error(f"Some unified multiple slots confirmation emails failed to send - User: {user_result}, Owner: {owner_result}")
+                print(f"DEBUG: Some unified multiple slots confirmation emails failed to send")
                 return False
             
         except Exception as e:
-            logger.error(f"Failed to send multiple slots confirmation emails: {str(e)}")
-            print(f"DEBUG: Error sending multiple slots confirmation emails: {str(e)}")
+            logger.error(f"Failed to send unified multiple slots confirmation emails: {str(e)}")
+            print(f"DEBUG: Error sending unified multiple slots confirmation emails: {str(e)}")
             import traceback
             traceback.print_exc()
             return False

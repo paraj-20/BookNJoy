@@ -2,7 +2,7 @@
   "version": 2,
   "builds": [
     {
-      "src": "wsgi.py",
+      "src": "cricket bboking/wsgi.py",
       "use": "@vercel/python"
     }
   ],
@@ -17,10 +17,15 @@
     },
     {
       "src": "/(.*)",
-      "dest": "wsgi.py"
+      "dest": "cricket bboking/wsgi.py"
     }
   ],
   "env": {
     "DJANGO_SETTINGS_MODULE": "turfbooking.settings"
+  },
+  "functions": {
+    "cricket bboking/wsgi.py": {
+      "maxDuration": 30
+    }
   }
 }

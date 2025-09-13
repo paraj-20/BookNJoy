@@ -1,0 +1,89 @@
+BOOKNJOY - CORPORATE MULTIPLE SLOTS RECEIPT
+===========================================
+www.booknjoy.co.in
+
+RECEIPT NUMBER: {{ payment.reference|default:"BNJ-"|add:payment.id|stringformat:"06d" }}
+DATE: {{ payment.created_at|date:"F j, Y" }}
+TIME: {{ payment.created_at|time:"g:i A" }}
+
+💰 MULTIPLE SLOTS CONFIRMED!
+
+Hello {{ user.first_name|default:user.username }}!
+
+All your selected slots have been successfully confirmed. We're excited to have you!
+
+CUSTOMER INFORMATION:
+====================
+
+Name: {{ user.first_name|default:user.username }}
+Email: {{ user.email }}
+Booking Type: Multiple Slots
+
+SERVICE DETAILS:
+================
+
+SERVICE                    DATE         TIME              DURATION    AMOUNT
+------------------------------------------------------------------------
+{% for booking in bookings %}
+{{ turf.name|truncatechars:20 }}    {{ booking.slot.date|date:"M j, Y" }}    {{ booking.slot.start_time|time:"g:i A" }}-{{ booking.slot.end_time|time:"g:i A" }}    {{ booking.slot.duration }}h      ₹{{ booking.price }}
+{% endfor %}
+------------------------------------------------------------------------
+TOTAL AMOUNT                                                      ₹{{ total_amount }}
+
+PAYMENT SUMMARY:
+================
+
+Total Service Amount: ₹{{ payment.original_amount|default:total_amount }}
+{% if payment.payment_type == 'advance' %}Advance Payment ({{ payment.advance_percentage|default:"30" }}%): ₹{{ payment.advance_amount|floatformat:0 }}{% endif %}
+{% if payment.promo_code %}Promo Discount ({{ payment.promo_code }}): -₹{{ payment.promo_discount_amount|floatformat:0 }}{% endif %}
+Payment Method: {% if payment.payment_type == 'offline' %}Cash at Venue{% else %}Online Payment{% endif %}
+{% if payment.payment_type == 'advance' %}Amount Paid Online: ₹{{ payment.amount|floatformat:0 }}{% elif payment.payment_type == 'offline' %}Amount Due at Venue: ₹{{ payment.amount|floatformat:0 }}{% else %}Amount Paid: ₹{{ payment.amount|floatformat:0 }}{% endif %}
+
+✅ PAYMENT CONFIRMED:
+{% if payment.payment_type == 'offline' %}Your offline booking is confirmed{% else %}Your payment has been successfully processed{% endif %}. All slots are confirmed.
+
+Transaction Reference: {{ payment.reference }}
+Payment Status: {% if payment.payment_type == 'offline' %}Pending at Venue{% else %}Successfully Processed{% endif %}
+
+📅 MULTIPLE SLOTS BOOKED:
+========================
+
+Total Slots: {{ bookings|length }} Slots
+
+BOOKING INSTRUCTIONS:
+You have successfully booked {{ bookings|length }} time slots. Please arrive 15 minutes before your first scheduled time. All slots are confirmed and ready for your use.
+
+IMPORTANT INFORMATION:
+=====================
+
+⚠️ Please arrive 15 minutes before your first scheduled time
+⚠️ Bring your own sports equipment (balls, rackets, etc.)
+⚠️ Wear appropriate sports shoes for safety
+⚠️ Follow venue rules and regulations at all times
+⚠️ Keep the venue clean and tidy during your session
+⚠️ Bring water and stay hydrated during play
+⚠️ Show this receipt at the venue for verification
+⚠️ Contact the turf owner for any queries or issues
+⚠️ All {{ bookings|length }} slots are confirmed and ready
+
+TERMS & CONDITIONS:
+===================
+
+• Please arrive 15 minutes before your first scheduled time
+• Bring your own sports equipment (balls, rackets, etc.)
+• Wear appropriate sports shoes for safety
+• Follow venue rules and regulations at all times
+• Keep the venue clean and tidy during your session
+• Bring water and stay hydrated during play
+• Show this receipt at the venue for verification
+• Contact the turf owner for any queries or issues
+• All {{ bookings|length }} slots are confirmed and ready
+
+---
+BookNJoy - Premium Turf Booking Platform
+Website: www.booknjoy.co.in
+Email: support@booknjoy.co.in
+Phone: +91-9876543210
+
+© 2024 BookNJoy. All rights reserved.
+This is an automated corporate receipt. Please keep this for your records.

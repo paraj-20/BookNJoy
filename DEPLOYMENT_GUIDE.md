@@ -1,156 +1,173 @@
-# Cricket Booking Website - Deployment Guide
+# TurfBooking Deployment Guide
 
-This guide will help you deploy the Django-based cricket booking website on Vercel with a PostgreSQL database.
+## 🚀 Production Deployment Options
 
-## Prerequisites
+### For Windows Development
+Since Gunicorn doesn't work on Windows, use the Django development server:
 
-1. GitHub account
-2. Vercel account
-3. Render account (for database)
-4. Stripe account (for payments)
+```bash
+# Option 1: Standard Django server
+python manage.py runserver
 
-## Step 1: Database Setup (Render)
+# Option 2: Custom development script
+python run_dev.py
 
-1. Go to [Render.com](https://render.com) and sign up/login
-2. Create a new PostgreSQL database:
-   - Click "New" → "PostgreSQL"
-   - Name: `book-website-db`
-   - Database: `book_website`
-   - User: `book_website_user`
-   - Password: Generate a strong password
-   - Region: Choose closest to your users
-3. Note down the connection details:
-   - Host
-   - Port
-   - Database name
-   - Username
-   - Password
+# Option 3: With specific host and port
+python manage.py runserver 0.0.0.0:8000
+```
 
-## Step 2: Environment Variables
+### For Linux Production Servers
+Use Gunicorn for production deployment:
 
-Create a `.env` file in your project root with the following variables:
+```bash
+# Make the script executable
+chmod +x run_production.sh
+
+# Run the production script
+./run_production.sh
+
+# Or run Gunicorn directly
+gunicorn --config gunicorn.conf.py turfbooking.wsgi:application
+```
+
+## 🌐 Deployment Platforms
+
+### 1. Heroku Deployment
+```bash
+# Install Heroku CLI
+# Create Procfile
+echo "web: gunicorn turfbooking.wsgi:application" > Procfile
+
+# Deploy
+git add .
+git commit -m "Deploy to Heroku"
+git push heroku main
+```
+
+### 2. DigitalOcean App Platform
+- Upload your code to GitHub
+- Connect to DigitalOcean App Platform
+- Use the provided `gunicorn.conf.py` configuration
+- Set environment variables in the platform
+
+### 3. AWS EC2/Elastic Beanstalk
+- Launch an Ubuntu EC2 instance
+- Install Python, pip, and dependencies
+- Use the production script: `./run_production.sh`
+
+### 4. Vercel (for Django)
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel --prod
+```
+
+## ⚙️ Environment Configuration
+
+### Required Environment Variables
+Create a `.env` file with:
 
 ```env
 # Django Settings
-SECRET_KEY=your-super-secret-key-here
+SECRET_KEY=your-secret-key-here
 DEBUG=False
-ALLOWED_HOSTS=localhost,127.0.0.1,*.vercel.app
+ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
 
-# Database Configuration
-DATABASE_URL=postgresql://username:password@host:port/database_name
+# Database
+DATABASE_URL=postgresql://user:password@host:port/database
 
-# Email Configuration
+# Email Settings
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
 EMAIL_HOST_USER=your-email@gmail.com
 EMAIL_HOST_PASSWORD=your-app-password
-DEFAULT_FROM_EMAIL=your-email@gmail.com
 
-# Stripe Configuration
-STRIPE_SECRET_KEY=sk_test_your_secret_key_here
-STRIPE_PUBLISHABLE_KEY=pk_test_your_publishable_key_here
-STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret_here
+# Payment Gateways
+STRIPE_PUBLISHABLE_KEY=pk_live_...
+STRIPE_SECRET_KEY=sk_live_...
+RAZORPAY_KEY_ID=rzp_live_...
+RAZORPAY_KEY_SECRET=your-razorpay-secret
 
-# Payment Settings
-PAYMENT_TEST_MODE=True
-PAYMENT_HOLD_MINUTES=7
-
-# Google Maps API (optional)
-GOOGLE_MAPS_API_KEY=your-google-maps-api-key
+# Static Files
+STATIC_URL=/static/
+STATIC_ROOT=/path/to/static/files
+MEDIA_URL=/media/
+MEDIA_ROOT=/path/to/media/files
 ```
 
-## Step 3: Vercel Deployment
+## 🔧 Production Checklist
 
-1. Push your code to GitHub repository: `https://github.com/Sujal525/book_website`
+### Before Deployment
+- [ ] Set `DEBUG = False` in settings
+- [ ] Configure `ALLOWED_HOSTS`
+- [ ] Set up production database
+- [ ] Configure static file serving
+- [ ] Set up SSL certificate
+- [ ] Configure email settings
+- [ ] Test payment integrations
+- [ ] Set up monitoring and logging
 
-2. Go to [Vercel.com](https://vercel.com) and sign up/login
+### Security Considerations
+- [ ] Use environment variables for secrets
+- [ ] Enable HTTPS
+- [ ] Configure CORS properly
+- [ ] Set up rate limiting
+- [ ] Regular security updates
+- [ ] Database backups
 
-3. Import your GitHub repository:
-   - Click "New Project"
-   - Import from GitHub: `Sujal525/book_website`
-   - Framework Preset: Other
-   - Root Directory: `/` (root)
+## 📊 Monitoring & Maintenance
 
-4. Configure environment variables in Vercel:
-   - Go to Project Settings → Environment Variables
-   - Add all the variables from your `.env` file
+### Logging
+```python
+# In settings.py
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'file': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': 'django.log',
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['file'],
+            'level': 'INFO',
+            'propagate': True,
+        },
+    },
+}
+```
 
-5. Deploy:
-   - Click "Deploy"
-   - Wait for deployment to complete
+### Health Checks
+```python
+# Create health check endpoint
+def health_check(request):
+    return JsonResponse({'status': 'healthy'})
+```
 
-## Step 4: Database Migration
+## 🚨 Troubleshooting
 
-After deployment, you need to run database migrations:
+### Common Issues
+1. **Static files not loading**: Run `python manage.py collectstatic`
+2. **Database connection errors**: Check database credentials
+3. **Permission errors**: Check file permissions on server
+4. **Memory issues**: Adjust Gunicorn worker count
 
-1. Go to your Vercel project dashboard
-2. Go to Functions tab
-3. Find your `wsgi.py` function
-4. In the terminal, run:
-   ```bash
-   python manage.py migrate
-   python manage.py collectstatic --noinput
-   ```
+### Performance Optimization
+- Use CDN for static files
+- Enable database query caching
+- Use Redis for session storage
+- Optimize database queries
+- Enable Gzip compression
 
-## Step 5: Create Superuser
-
-Create an admin user for the Django admin panel:
-
-1. In the Vercel function terminal:
-   ```bash
-   python manage.py createsuperuser
-   ```
-
-## Step 6: Test the Deployment
-
-1. Visit your Vercel URL
-2. Test the main functionality:
-   - User registration/login
-   - Turf booking
-   - Payment integration
-   - Admin panel access
-
-## Troubleshooting
-
-### Common Issues:
-
-1. **Static files not loading**: Ensure `collectstatic` is run and WhiteNoise is configured
-2. **Database connection errors**: Check DATABASE_URL format and credentials
-3. **CSRF errors**: Verify CSRF_TRUSTED_ORIGINS includes your Vercel domain
-4. **Email not sending**: Check email credentials and SMTP settings
-
-### Debug Mode:
-
-To enable debug mode temporarily:
-1. Go to Vercel Environment Variables
-2. Set `DEBUG=True`
-3. Redeploy
-
-## Production Checklist
-
-- [ ] Database migrations completed
-- [ ] Static files collected
-- [ ] Environment variables set
-- [ ] SSL certificate active
-- [ ] Email functionality tested
-- [ ] Payment integration tested
-- [ ] Admin user created
-- [ ] Error monitoring set up
-
-## Support
-
-For issues or questions:
-1. Check the Django logs in Vercel dashboard
-2. Review the deployment logs
-3. Test locally with production settings
-
-## Additional Features
-
-The website includes:
-- User authentication and authorization
-- Turf booking system
-- Payment integration with Stripe
-- Email notifications
-- Admin dashboard
-- Tournament management
-- Location services
-- Promotional codes
-- Mobile-responsive design
+## 📞 Support
+For deployment issues, check:
+- Django documentation
+- Gunicorn documentation
+- Platform-specific guides
+- Server logs for error details

@@ -1,1 +1,1 @@
-web: gunicorn turfbooking.wsgi --log-file -
+web: gunicorn --config gunicorn.conf.py turfbooking.wsgi:application
