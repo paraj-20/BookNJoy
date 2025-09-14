@@ -103,6 +103,24 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static'
 ]
 
+# For Vercel deployment
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
 # Security settings
 ALLOWED_HOSTS = ["*", ".vercel.app", ".render.com"]
 CSRF_TRUSTED_ORIGINS = ["https://your-domain.vercel.app"]
+
+# Error handling for serverless
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'INFO',
+    },
+}
