@@ -2,48 +2,14 @@
   "version": 2,
   "builds": [
     {
-      "src": "wsgi.py",
-      "use": "@vercel/python",
-      "config": {
-        "maxLambdaSize": "50mb"
-      }
+      "src": "api/index.py",
+      "use": "@vercel/python"
     }
   ],
   "routes": [
     {
-      "src": "/static/(.*)",
-      "dest": "/static/$1"
-    },
-    {
-      "src": "/media/(.*)",
-      "dest": "/media/$1"
-    },
-    {
       "src": "/(.*)",
-      "dest": "wsgi.py"
+      "dest": "api/index.py"
     }
-  ],
-  "env": {
-    "DJANGO_SETTINGS_MODULE": "turfbooking.settings",
-    "SECRET_KEY": "django-insecure-your-super-secret-key-change-this-in-production",
-    "DEBUG": "False",
-    "ALLOWED_HOSTS": "localhost,127.0.0.1,.vercel.app,.render.com",
-    "DB_ENGINE": "django.db.backends.postgresql",
-    "DB_NAME": "book_website",
-    "DB_USER": "book_website_user",
-    "DB_PASSWORD": "lvmo7kmPRAiGyWliuVncoQ01DquNJs2l",
-    "DB_HOST": "dpg-d31geier433s73f562pg-a.oregon-postgres.render.com",
-    "DB_PORT": "5432",
-    "EMAIL_HOST": "smtp.gmail.com",
-    "EMAIL_PORT": "587",
-    "EMAIL_USE_TLS": "True",
-    "EMAIL_HOST_USER": "booknjoyconnect07@gmail.com",
-    "EMAIL_HOST_PASSWORD": "yhct xuur yjdu dgbf",
-    "DEFAULT_FROM_EMAIL": "booknjoyconnect07@gmail.com",
-    "STRIPE_PUBLISHABLE_KEY": "pk_test_your_stripe_publishable_key",
-    "STRIPE_SECRET_KEY": "sk_test_your_stripe_secret_key",
-    "STRIPE_WEBHOOK_SECRET": "whsec_your_webhook_secret",
-    "PAYMENT_TEST_MODE": "True",
-    "CSRF_TRUSTED_ORIGINS": "https://mosquitoes-booking-fup2cwjhh-sujals-projects-16143a66.vercel.app"
-  }
+  ]
 }
