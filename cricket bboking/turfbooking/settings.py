@@ -108,7 +108,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Security settings
 ALLOWED_HOSTS = ["*", ".vercel.app", ".render.com"]
-CSRF_TRUSTED_ORIGINS = ["https://your-domain.vercel.app"]
+CSRF_TRUSTED_ORIGINS = ["https://mosquitoes-booking-p0wo8kywd-sujals-projects-16143a66.vercel.app"]
 
 # Error handling for serverless
 LOGGING = {

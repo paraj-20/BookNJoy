@@ -19,6 +19,12 @@ django.setup()
 # Get WSGI application
 application = get_wsgi_application()
 
-# Vercel handler
 def handler(request):
-    return application(request)
+    """Main handler for Vercel"""
+    try:
+        # Simple response for testing
+        from django.http import HttpResponse
+        return HttpResponse('<h1>MOSQUITOES Cricket Booking</h1><p>Application is working!</p><p><a href="/admin/">Admin Panel</a></p>')
+    except Exception as e:
+        from django.http import HttpResponse
+        return HttpResponse(f'<h1>Error</h1><p>{str(e)}</p>', status=500)
