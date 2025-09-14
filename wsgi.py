@@ -9,14 +9,16 @@ sys.path.insert(0, str(project_dir))
 # Set Django settings module
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'turfbooking.settings')
 
-# Import Django WSGI application
+# Import Django
+import django
 from django.core.wsgi import get_wsgi_application
 
-# Ensure Django is properly configured
-try:
-    import django
-    django.setup()
-except Exception:
-    pass
+# Configure Django
+django.setup()
 
+# Get WSGI application
 application = get_wsgi_application()
+
+# Vercel handler
+def handler(request):
+    return application(request)
