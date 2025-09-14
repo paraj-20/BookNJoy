@@ -8,28 +8,8 @@
   ],
   "routes": [
     {
-      "src": "/static/(.*)",
-      "dest": "/static/$1"
-    },
-    {
-      "src": "/media/(.*)",
-      "dest": "/media/$1"
-    },
-    {
       "src": "/(.*)",
       "dest": "api/index.py"
     }
-  ],
-  "env": {
-    "DJANGO_SETTINGS_MODULE": "turfbooking.settings",
-    "SECRET_KEY": "django-insecure-your-super-secret-key-change-this-in-production",
-    "DEBUG": "False",
-    "ALLOWED_HOSTS": "localhost,127.0.0.1,.vercel.app,.render.com",
-    "DB_ENGINE": "django.db.backends.postgresql",
-    "DB_NAME": "book_website",
-    "DB_USER": "book_website_user",
-    "DB_PASSWORD": "lvmo7kmPRAiGyWliuVncoQ01DquNJs2l",
-    "DB_HOST": "dpg-d31geier433s73f562pg-a.oregon-postgres.render.com",
-    "DB_PORT": "5432"
-  }
+  ]
 }
