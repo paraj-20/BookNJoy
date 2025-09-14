@@ -256,3 +256,4 @@ temporary/
 # static_root/
 # */migrations/*.py
 # !*/migrations/__init__.py
+.vercel
