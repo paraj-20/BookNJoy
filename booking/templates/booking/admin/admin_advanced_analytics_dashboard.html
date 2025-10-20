@@ -1,0 +1,1190 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Advanced Analytics Dashboard - Admin - BookNJoy{% endblock %}
+
+{% block page_title %}Advanced Analytics Dashboard{% endblock %}
+{% block page_subtitle %}Comprehensive system-wide business insights and analytics{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        /* Enhanced Modern Color System */
+        --primary-color: #6366f1;
+        --primary-dark: #4f46e5;
+        --primary-light: #a5b4fc;
+        --secondary-color: #8b5cf6;
+        --accent-color: #06b6d4;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+        --danger-color: #ef4444;
+        --info-color: #3b82f6;
+        
+        /* Enhanced Neutral Colors */
+        --dark-color: #0f172a;
+        --light-color: #f8fafc;
+        --border-color: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+        --text-muted: #94a3b8;
+        
+        /* Enhanced Layout */
+        --border-radius: 16px;
+        --border-radius-lg: 20px;
+        --border-radius-xl: 24px;
+        
+        /* Enhanced Shadows */
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        
+        /* Enhanced Animations */
+        --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        
+        /* Enhanced Gradients */
+        --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+        --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+        --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+        --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+        --gradient-info: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
+    }
+
+    /* Enhanced Modern Analytics Dashboard Styles - Light Theme - Compact */
+    .analytics-container {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding: 1rem;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    /* Enhanced Dashboard Header - Light Theme - Compact */
+    .dashboard-header {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid #e2e8f0;
+    }
+    
+    .dashboard-title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+    }
+    
+    .dashboard-subtitle {
+        font-size: 0.875rem;
+        color: #6b7280;
+        font-weight: 500;
+        margin-bottom: 0;
+    }
+    
+    .user-status-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--border-radius);
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-shadow: var(--shadow-sm);
+        transition: all var(--transition-normal);
+    }
+    
+    .user-status-card:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-color);
+    }
+    
+    .status-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--success-color);
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+    
+    .user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 0.875rem;
+        box-shadow: var(--shadow-sm);
+        transition: all var(--transition-normal);
+    }
+    
+    .user-avatar:hover {
+        transform: scale(1.05);
+        box-shadow: var(--shadow-md);
+    }
+    
+    /* Enhanced Controls Section - Light Theme - Compact */
+    .controls-section {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid #e2e8f0;
+    }
+    
+    .control-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .control-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 100px;
+    }
+    
+    .control-icon {
+        width: 16px;
+        height: 16px;
+        color: var(--primary-color);
+    }
+    
+    /* Enhanced Metric Cards - Light Theme - Compact */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .metric-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid #e2e8f0;
+        transition: all var(--transition-normal);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--card-gradient);
+        border-radius: var(--border-radius) var(--border-radius) 0 0;
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-color);
+    }
+    
+    .metric-card.revenue::before { --card-gradient: var(--gradient-success); }
+    .metric-card.bookings::before { --card-gradient: var(--gradient-info); }
+    .metric-card.utilization::before { --card-gradient: var(--gradient-primary); }
+    .metric-card.profit::before { --card-gradient: var(--gradient-warning); }
+    
+    .metric-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+    
+    .metric-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--border-radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .metric-icon.revenue { background: var(--gradient-success); }
+    .metric-icon.bookings { background: var(--gradient-info); }
+    .metric-icon.utilization { background: var(--gradient-primary); }
+    .metric-icon.profit { background: var(--gradient-warning); }
+    
+    .metric-trend {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.625rem;
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-radius: 9999px;
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success-color);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .metric-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin-bottom: 0.25rem;
+        line-height: 1;
+        color: #1f2937;
+        letter-spacing: -0.01em;
+    }
+    
+    .metric-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.25rem;
+    }
+    
+    .metric-detail {
+        font-size: 0.625rem;
+        color: #6b7280;
+        font-weight: 500;
+        line-height: 1.3;
+    }
+    
+    /* Enhanced Chart Containers - Light Theme - Compact */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .chart-container {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid #e2e8f0;
+        transition: all var(--transition-normal);
+    }
+    
+    .chart-container:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-color);
+    }
+    
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .chart-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+    
+    .chart-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .chart-action-btn {
+        padding: 0.375rem 0.75rem;
+        border-radius: var(--border-radius);
+        font-size: 0.625rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all var(--transition-normal);
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #374151;
+    }
+    
+    .chart-action-btn:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-sm);
+        border-color: var(--primary-color);
+    }
+    
+    .chart-action-btn.active {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: var(--shadow-sm);
+        border-color: var(--primary-color);
+    }
+    
+    /* Enhanced Data Sections - Light Theme - Compact */
+    .data-section {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid #e2e8f0;
+        margin-bottom: 1rem;
+    }
+    
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .section-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: var(--border-radius);
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 12px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    /* Enhanced List Items - Light Theme - Compact */
+    .list-item {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 0.5rem;
+        background: white;
+        border: 1px solid #e2e8f0;
+        transition: all var(--transition-normal);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .list-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--gradient-primary);
+        transform: scaleY(0);
+        transition: transform var(--transition-normal);
+    }
+    
+    .list-item:hover {
+        transform: translateX(4px);
+        box-shadow: var(--shadow-sm);
+        background: #f8fafc;
+        border-color: var(--primary-color);
+    }
+    
+    .list-item:hover::before {
+        transform: scaleY(1);
+    }
+    
+    .list-item-rank {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 0.75rem;
+        margin-right: 0.75rem;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .list-item-content {
+        flex: 1;
+    }
+    
+    .list-item-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+    }
+    
+    .list-item-subtitle {
+        font-size: 0.625rem;
+        color: #6b7280;
+        margin-bottom: 0.25rem;
+    }
+    
+    .list-item-value {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--success-color);
+    }
+    
+    .list-item-meta {
+        font-size: 0.625rem;
+        color: #9ca3af;
+        font-weight: 500;
+    }
+    
+    /* Enhanced Buttons - Light Theme - Compact */
+    .btn {
+        padding: 0.5rem 1rem;
+        border-radius: var(--border-radius);
+        font-size: 0.75rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all var(--transition-normal);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+    
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .btn-success {
+        background: var(--gradient-success);
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .btn-success:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .btn-outline {
+        background: white;
+        color: #374151;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .btn-outline:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-1px);
+        border-color: var(--primary-color);
+        box-shadow: var(--shadow-sm);
+    }
+    
+    /* Enhanced Select Elements - Light Theme - Compact */
+    .modern-select {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--border-radius);
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #374151;
+        transition: all var(--transition-normal);
+        cursor: pointer;
+        min-width: 150px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .modern-select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1), var(--shadow-sm);
+        transform: translateY(-1px);
+    }
+    
+    .modern-select:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .modern-select option {
+        background: white;
+        color: #374151;
+        padding: 0.5rem;
+    }
+    
+    /* Enhanced Responsive Design - Compact */
+    @media (max-width: 1024px) {
+        .analytics-container {
+            padding: 0.75rem;
+        }
+        
+        .dashboard-title {
+            font-size: 1.5rem;
+        }
+        
+        .metrics-grid {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.75rem;
+        }
+        
+        .charts-grid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .analytics-container {
+            padding: 0.5rem;
+        }
+        
+        .dashboard-header {
+            padding: 1rem;
+        }
+        
+        .dashboard-title {
+            font-size: 1.25rem;
+        }
+        
+        .dashboard-subtitle {
+            font-size: 0.75rem;
+        }
+        
+        .user-status-card {
+            padding: 0.5rem 0.75rem;
+            flex-direction: column;
+            text-align: center;
+            gap: 0.5rem;
+        }
+        
+        .controls-section {
+            padding: 0.75rem;
+        }
+        
+        .control-group {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        
+        .control-label {
+            min-width: auto;
+        }
+        
+        .modern-select {
+            min-width: 100%;
+        }
+        
+        .metrics-grid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        
+        .metric-card {
+            padding: 0.75rem;
+        }
+        
+        .metric-value {
+            font-size: 1.25rem;
+        }
+        
+        .charts-grid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        
+        .chart-container {
+            padding: 0.75rem;
+        }
+        
+        .data-section {
+            padding: 0.75rem;
+        }
+        
+        .section-title {
+            font-size: 0.875rem;
+        }
+        
+        .list-item {
+            padding: 0.5rem;
+        }
+        
+        .list-item-rank {
+            width: 20px;
+            height: 20px;
+            font-size: 0.625rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .analytics-container {
+            padding: 0.25rem;
+        }
+        
+        .dashboard-header {
+            padding: 0.75rem;
+        }
+        
+        .dashboard-title {
+            font-size: 1rem;
+        }
+        
+        .controls-section {
+            padding: 0.5rem;
+        }
+        
+        .metric-card {
+            padding: 0.5rem;
+        }
+        
+        .metric-value {
+            font-size: 1rem;
+        }
+        
+        .chart-container {
+            padding: 0.5rem;
+        }
+        
+        .data-section {
+            padding: 0.5rem;
+        }
+        
+        .btn {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.625rem;
+        }
+    }
+    
+    /* Animation Classes */
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .animate-slide-in-left {
+        animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .animate-slide-in-right {
+        animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="analytics-container">
+    <!-- Enhanced Dashboard Header -->
+    <div class="dashboard-header animate-fade-in-up">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div>
+                <h1 class="dashboard-title">Advanced Analytics Dashboard</h1>
+                <p class="dashboard-subtitle">Comprehensive system-wide business insights and analytics</p>
+            </div>
+            <div class="user-status-card animate-slide-in-right">
+                <div class="status-indicator"></div>
+                <span style="font-size: 0.875rem; font-weight: 700; color: var(--success-color);">Online</span>
+                <div class="user-avatar">{{ user.username|first|upper }}</div>
+                <div>
+                    <div style="font-size: 0.875rem; font-weight: 700; color: #1f2937;">{{ user.username }}</div>
+                    <div style="font-size: 0.75rem; color: #6b7280; font-weight: 600;">SUPER ADMIN</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Enhanced Controls Section -->
+    <div class="controls-section animate-fade-in-up">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <!-- Turf Selection -->
+                <div class="control-group">
+                    <label class="control-label">
+                        <i class="bi bi-building control-icon"></i>
+                        Turf:
+                    </label>
+                    <select id="turf-selector" class="modern-select" onchange="changeTurf()">
+                        <option value="">🏟️ All Turfs</option>
+                        {% for turf in all_turfs %}
+                            <option value="{{ turf.id }}" {% if selected_turf and turf.id == selected_turf.id %}selected{% endif %}>
+                                🏟️ {{ turf.name }} - {{ turf.owner.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Date Range Selection -->
+                <div class="control-group">
+                    <label class="control-label">
+                        <i class="bi bi-calendar-range control-icon"></i>
+                        Period:
+                    </label>
+                    <select id="date-range-selector" class="modern-select" onchange="changePeriod()">
+                        <option value="7" {% if date_range == '7' %}selected{% endif %}>📅 7 days</option>
+                        <option value="30" {% if date_range == '30' %}selected{% endif %}>📊 30 days</option>
+                        <option value="90" {% if date_range == '90' %}selected{% endif %}>📈 90 days</option>
+                        <option value="365" {% if date_range == '365' %}selected{% endif %}>🗓️ 1 year</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+                <button onclick="generateReport()" class="btn btn-primary">
+                    <i class="bi bi-file-earmark-text"></i>Report
+                </button>
+                <button onclick="exportData()" class="btn btn-success">
+                    <i class="bi bi-download"></i>Export
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Summary Metrics Cards -->
+    <div class="metrics-grid">
+        <!-- Total Revenue -->
+        <div class="metric-card revenue animate-fade-in-up" style="animation-delay: 0.1s;">
+            <div class="metric-header">
+                <div class="metric-icon revenue">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+                <div class="metric-trend">
+                    <i class="bi bi-arrow-up"></i>
+                    +12.5%
+                </div>
+            </div>
+            <div class="metric-value">₹{{ system_metrics.total_revenue|floatformat:0 }}</div>
+            <div class="metric-label">Total Revenue</div>
+            <div class="metric-detail">Online: ₹{{ system_metrics.platform_revenue|floatformat:0 }} | Venue: ₹{{ system_metrics.owner_revenue|floatformat:0 }}</div>
+        </div>
+        
+        <!-- Total Bookings -->
+        <div class="metric-card bookings animate-fade-in-up" style="animation-delay: 0.2s;">
+            <div class="metric-header">
+                <div class="metric-icon bookings">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div class="metric-trend">
+                    <i class="bi bi-arrow-up"></i>
+                    +8.3%
+                </div>
+            </div>
+            <div class="metric-value">{{ system_metrics.total_bookings }}</div>
+            <div class="metric-label">Total Bookings</div>
+            <div class="metric-detail">{{ system_metrics.unique_customers }} unique customers</div>
+        </div>
+        
+        <!-- Average Booking Value -->
+        <div class="metric-card utilization animate-fade-in-up" style="animation-delay: 0.3s;">
+            <div class="metric-header">
+                <div class="metric-icon utilization">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+                <div class="metric-trend">
+                    <i class="bi bi-arrow-up"></i>
+                    +5.2%
+                </div>
+            </div>
+            <div class="metric-value">₹{{ system_metrics.average_booking_value|floatformat:0 }}</div>
+            <div class="metric-label">Avg. Booking Value</div>
+            <div class="metric-detail">Per booking</div>
+        </div>
+        
+        <!-- Owner Revenue -->
+        <div class="metric-card profit animate-fade-in-up" style="animation-delay: 0.4s;">
+            <div class="metric-header">
+                <div class="metric-icon profit">
+                    <i class="bi bi-trophy"></i>
+                </div>
+                <div class="metric-trend">
+                    <i class="bi bi-arrow-up"></i>
+                    +15.7%
+                </div>
+            </div>
+            <div class="metric-value">₹{{ system_metrics.owner_revenue|floatformat:0 }}</div>
+            <div class="metric-label">Owner Revenue</div>
+            <div class="metric-detail">Paid at Venue</div>
+        </div>
+    </div>
+
+    <!-- Enhanced Charts Section -->
+    <div class="charts-grid">
+        <!-- Revenue Trend Chart -->
+        <div class="chart-container animate-fade-in-up" style="animation-delay: 0.5s;">
+            <div class="chart-header">
+                <h3 class="chart-title">Revenue Trend</h3>
+                <div class="chart-actions">
+                    <button class="chart-action-btn active" onclick="updateChart('revenue')">Revenue</button>
+                    <button class="chart-action-btn" onclick="updateChart('bookings')">Bookings</button>
+                </div>
+            </div>
+            <div style="height: 200px;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Turf Performance Chart -->
+        <div class="chart-container animate-fade-in-up" style="animation-delay: 0.6s;">
+            <div class="chart-header">
+                <h3 class="chart-title">Turf Performance</h3>
+                <button class="btn btn-outline" onclick="viewTurfDetails()">
+                    <i class="bi bi-eye"></i>View Details
+                </button>
+            </div>
+            <div style="height: 200px;">
+                <canvas id="unitChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Data Sections -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-4">
+        <!-- Top Performing Turfs -->
+        <div class="data-section animate-fade-in-up" style="animation-delay: 0.7s;">
+            <h3 class="section-title">
+                <div class="section-icon">
+                    <i class="bi bi-trophy"></i>
+                </div>
+                Top Performing Turfs
+            </h3>
+            <div class="space-y-3">
+                {% for turf in top_turfs %}
+                <div class="list-item">
+                    <div class="list-item-rank">{{ forloop.counter }}</div>
+                    <div class="list-item-content">
+                        <div class="list-item-title">{{ turf.turf.name }}</div>
+                        <div class="list-item-subtitle">{{ turf.turf.owner.username }}</div>
+                        <div class="list-item-value">₹{{ turf.revenue|floatformat:0 }}</div>
+                        <div class="list-item-meta">{{ turf.bookings }} bookings</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Owner Performance -->
+        <div class="data-section animate-fade-in-up" style="animation-delay: 0.8s;">
+            <h3 class="section-title">
+                <div class="section-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                Owner Performance
+            </h3>
+            <div class="space-y-3">
+                {% for owner in owner_performance %}
+                <div class="list-item">
+                    <div class="list-item-rank">{{ forloop.counter }}</div>
+                    <div class="list-item-content">
+                        <div class="list-item-title">{{ owner.get_full_name|default:owner.username }}</div>
+                        <div class="list-item-subtitle">{{ owner.turf_count }} turf{{ owner.turf_count|pluralize }}</div>
+                        <div class="list-item-value">₹{{ owner.total_revenue|floatformat:0 }}</div>
+                        <div class="list-item-meta">{{ owner.total_bookings }} bookings</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Breakdown Section -->
+    <div class="data-section animate-fade-in-up" style="animation-delay: 0.9s;">
+        <h3 class="section-title">
+            <div class="section-icon">
+                <i class="bi bi-pie-chart"></i>
+            </div>
+            Revenue Breakdown & Profit Distribution
+        </h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Revenue Breakdown -->
+            <div>
+                <h4 style="font-size: 0.875rem; font-weight: 700; color: #374151; margin-bottom: 0.75rem;">Revenue Breakdown</h4>
+                <div class="space-y-4">
+                    <div class="list-item">
+                        <div class="list-item-content">
+                            <div class="list-item-title">Total Booking Amount</div>
+                            <div class="list-item-value">₹{{ system_metrics.total_revenue|floatformat:0 }}</div>
+                        </div>
+                    </div>
+                    <div class="list-item">
+                        <div class="list-item-content">
+                            <div class="list-item-title">Paid to BookNJoy Online</div>
+                            <div class="list-item-value">₹{{ system_metrics.platform_revenue|floatformat:0 }}</div>
+                        </div>
+                    </div>
+                    <div class="list-item">
+                        <div class="list-item-content">
+                            <div class="list-item-title">Owner's Revenue (Paid at Venue)</div>
+                            <div class="list-item-value">₹{{ system_metrics.owner_revenue|floatformat:0 }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profit Distribution Chart -->
+            <div>
+                <h4 style="font-size: 0.875rem; font-weight: 700; color: #374151; margin-bottom: 0.75rem;">Profit Distribution</h4>
+                <div style="height: 180px;">
+                    <canvas id="profitMarginChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let revenueChart, unitChart, profitMarginChart;
+
+// Chart tab functionality
+function updateChart(type) {
+    // Remove active class from all chart tabs
+    document.querySelectorAll('.chart-action-btn').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Add active class to clicked tab
+    event.target.classList.add('active');
+    
+    // Update chart based on type
+    if (type === 'revenue') {
+        console.log('Switching to revenue view');
+    } else if (type === 'bookings') {
+        console.log('Switching to bookings view');
+    }
+}
+
+// Change turf function
+function changeTurf() {
+    const turfId = document.getElementById('turf-selector').value;
+    const period = document.getElementById('date-range-selector').value;
+    const url = new URL(window.location);
+    
+    if (turfId) {
+        url.searchParams.set('turf_id', turfId);
+    } else {
+        url.searchParams.delete('turf_id');
+    }
+    
+    url.searchParams.set('date_range', period);
+    window.location.href = url.toString();
+}
+
+// Change period function
+function changePeriod() {
+    const turfId = document.getElementById('turf-selector').value;
+    const period = document.getElementById('date-range-selector').value;
+    const url = new URL(window.location);
+    
+    if (turfId) {
+        url.searchParams.set('turf_id', turfId);
+    } else {
+        url.searchParams.delete('turf_id');
+    }
+    
+    url.searchParams.set('date_range', period);
+    window.location.href = url.toString();
+}
+
+// Generate report function
+function generateReport() {
+    alert('Report generation feature coming soon!');
+}
+
+// Export data function
+function exportData() {
+    alert('Data export feature coming soon!');
+}
+
+// View turf details function
+function viewTurfDetails() {
+    alert('Turf details view coming soon!');
+}
+
+// Initialize charts
+document.addEventListener('DOMContentLoaded', function() {
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    revenueChart = new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: {{ system_data.dates|safe }},
+            datasets: [{
+                label: 'Revenue',
+                data: {{ system_data.revenue|safe }},
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                tension: 0.4,
+                fill: true,
+                borderWidth: 3,
+                pointBackgroundColor: '#6366f1',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 6,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                }
+            }
+        }
+    });
+
+    // Unit Chart
+    const unitCtx = document.getElementById('unitChart').getContext('2d');
+    unitChart = new Chart(unitCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ turf_performance.labels|safe }},
+            datasets: [{
+                data: {{ turf_performance.data|safe }},
+                backgroundColor: [
+                    'rgba(99, 102, 241, 0.8)',
+                    'rgba(139, 92, 246, 0.8)',
+                    'rgba(59, 130, 246, 0.8)',
+                    'rgba(6, 182, 212, 0.8)',
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(245, 158, 11, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(99, 102, 241, 1)',
+                    'rgba(139, 92, 246, 1)',
+                    'rgba(59, 130, 246, 1)',
+                    'rgba(6, 182, 212, 1)',
+                    'rgba(16, 185, 129, 1)',
+                    'rgba(245, 158, 11, 1)'
+                ],
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+
+    // Profit Margin Chart
+    const profitCtx = document.getElementById('profitMarginChart').getContext('2d');
+    profitMarginChart = new Chart(profitCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Paid to BookNJoy Online', 'Owner\'s Revenue (Paid at Venue)'],
+            datasets: [{
+                data: [{{ system_metrics.platform_revenue|floatformat:0 }}, {{ system_metrics.owner_revenue|floatformat:0 }}],
+                backgroundColor: [
+                    'rgba(99, 102, 241, 0.8)',
+                    'rgba(16, 185, 129, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(99, 102, 241, 1)',
+                    'rgba(16, 185, 129, 1)'
+                ],
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

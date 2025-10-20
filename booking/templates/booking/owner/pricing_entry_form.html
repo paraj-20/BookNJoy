@@ -1,0 +1,664 @@
+{% extends 'booking/owner/owner_base.html' %}
+{% load static %}
+
+{% block title %}Add Pricing Entry - TurfBook Pro{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+  <!-- Enhanced Header -->
+  <div class="bg-white/80 backdrop-blur-sm shadow-sm border-b border-gray-200/50 sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center">
+          <a href="{% url 'booking:owner_pricing_management' %}" class="group flex items-center text-gray-600 hover:text-gray-900 transition-colors duration-200">
+            <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 group-hover:bg-gray-200 transition-colors duration-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+              </svg>
+            </div>
+            <span class="ml-3 font-medium">Back to Pricing Management</span>
+          </a>
+        </div>
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+          </div>
+          <h1 class="text-2xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">Add Pricing Entry</h1>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Content -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Enhanced Pricing Form -->
+    <div class="bg-white/70 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+      <div class="px-8 py-8 border-b border-gray-200/50 bg-gradient-to-r from-blue-50/80 via-indigo-50/80 to-purple-50/80">
+        <div class="flex items-center space-x-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-2xl font-bold text-gray-900">Set Pricing for Unit</h2>
+            <p class="mt-1 text-gray-600">Configure pricing for different time categories and day types</p>
+          </div>
+        </div>
+      </div>
+      
+      <form method="post" class="p-8" id="pricingForm">
+        {% csrf_token %}
+        
+        <!-- Enhanced Form Fields Section -->
+        <div class="space-y-8">
+          <!-- Selection Fields -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Turf Selection -->
+            <div class="group">
+              <label for="{{ form.turf.id_for_label }}" class="flex items-center text-sm font-semibold text-gray-700 mb-3">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-105 transition-transform duration-200">
+                  <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                  </svg>
+                </div>
+                Select Turf *
+              </label>
+              <div class="relative">
+                {{ form.turf }}
+                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                  <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </div>
+              </div>
+              {% if form.turf.errors %}
+                <div class="mt-2 flex items-center text-sm text-red-600">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  {{ form.turf.errors.0 }}
+                </div>
+              {% endif %}
+              <p class="mt-2 text-xs text-gray-500">Choose the turf facility for pricing</p>
+            </div>
+            
+            <!-- Unit Selection -->
+            <div class="group">
+              <label for="{{ form.unit.id_for_label }}" class="flex items-center text-sm font-semibold text-gray-700 mb-3">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-105 transition-transform duration-200">
+                  <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                  </svg>
+                </div>
+                Select Unit *
+              </label>
+              <div class="relative">
+                {{ form.unit }}
+                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                  <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </div>
+              </div>
+              {% if form.unit.errors %}
+                <div class="mt-2 flex items-center text-sm text-red-600">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  {{ form.unit.errors.0 }}
+                </div>
+              {% endif %}
+              <p class="mt-2 text-xs text-gray-500">Select the specific unit/court</p>
+            </div>
+          </div>
+          
+          <!-- Day Type Selection -->
+          <div class="group">
+            <label for="{{ form.day_type.id_for_label }}" class="flex items-center text-sm font-semibold text-gray-700 mb-3">
+              <div class="w-8 h-8 bg-gradient-to-br from-purple-100 to-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-105 transition-transform duration-200">
+                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              Select Day Type *
+            </label>
+            <div class="relative max-w-md">
+              {{ form.day_type }}
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </div>
+            {% if form.day_type.errors %}
+              <div class="mt-2 flex items-center text-sm text-red-600">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                {{ form.day_type.errors.0 }}
+              </div>
+            {% endif %}
+            <p class="mt-2 text-xs text-gray-500">Choose weekday or weekend pricing</p>
+          </div>
+          
+          <!-- Enhanced Time Category Pricing -->
+          <div class="space-y-6">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
+              <h3 class="text-xl font-bold text-gray-900">Time Category Pricing</h3>
+              <div class="flex-1 h-px bg-gradient-to-r from-gray-200 to-transparent"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- Morning Pricing -->
+              <div class="group bg-gradient-to-br from-green-50/80 to-emerald-50/80 backdrop-blur-sm p-8 rounded-2xl border border-green-200/50 hover:shadow-lg hover:scale-[1.02] transition-all duration-300">
+                <div class="flex items-center mb-6">
+                  <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                  </div>
+                  <div class="ml-4">
+                    <h4 class="text-lg font-bold text-gray-900">Morning</h4>
+                    <p class="text-sm text-gray-600 font-medium">6:00 AM - 12:00 PM</p>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <label for="{{ form.morning_price.id_for_label }}" class="block text-sm font-semibold text-gray-700">
+                    Price per Hour (₹)
+                  </label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <span class="text-gray-500 text-sm font-medium">₹</span>
+                    </div>
+                    {{ form.morning_price }}
+                  </div>
+                  {% if form.morning_price.errors %}
+                    <div class="flex items-center text-sm text-red-600">
+                      <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                      {{ form.morning_price.errors.0 }}
+                    </div>
+                  {% endif %}
+                  <p class="text-xs text-gray-500">Lower rates for early morning sessions</p>
+                </div>
+              </div>
+              
+              <!-- Afternoon Pricing -->
+              <div class="group bg-gradient-to-br from-yellow-50/80 to-orange-50/80 backdrop-blur-sm p-8 rounded-2xl border border-yellow-200/50 hover:shadow-lg hover:scale-[1.02] transition-all duration-300">
+                <div class="flex items-center mb-6">
+                  <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                  </div>
+                  <div class="ml-4">
+                    <h4 class="text-lg font-bold text-gray-900">Afternoon</h4>
+                    <p class="text-sm text-gray-600 font-medium">12:00 PM - 6:00 PM</p>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <label for="{{ form.afternoon_price.id_for_label }}" class="block text-sm font-semibold text-gray-700">
+                    Price per Hour (₹)
+                  </label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <span class="text-gray-500 text-sm font-medium">₹</span>
+                    </div>
+                    {{ form.afternoon_price }}
+                  </div>
+                  {% if form.afternoon_price.errors %}
+                    <div class="flex items-center text-sm text-red-600">
+                      <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                      {{ form.afternoon_price.errors.0 }}
+                    </div>
+                  {% endif %}
+                  <p class="text-xs text-gray-500">Peak rates for afternoon sessions</p>
+                </div>
+              </div>
+              
+              <!-- Night Pricing -->
+              <div class="group bg-gradient-to-br from-purple-50/80 to-indigo-50/80 backdrop-blur-sm p-8 rounded-2xl border border-purple-200/50 hover:shadow-lg hover:scale-[1.02] transition-all duration-300">
+                <div class="flex items-center mb-6">
+                  <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                  </div>
+                  <div class="ml-4">
+                    <h4 class="text-lg font-bold text-gray-900">Night</h4>
+                    <p class="text-sm text-gray-600 font-medium">6:00 PM - 6:00 AM</p>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <label for="{{ form.night_price.id_for_label }}" class="block text-sm font-semibold text-gray-700">
+                    Price per Hour (₹)
+                  </label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <span class="text-gray-500 text-sm font-medium">₹</span>
+                    </div>
+                    {{ form.night_price }}
+                  </div>
+                  {% if form.night_price.errors %}
+                    <div class="flex items-center text-sm text-red-600">
+                      <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                      {{ form.night_price.errors.0 }}
+                    </div>
+                  {% endif %}
+                  <p class="text-xs text-gray-500">Variable rates for evening sessions</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Enhanced Form Actions -->
+        <div class="flex items-center justify-between pt-8 border-t border-gray-200/50">
+          <div class="flex items-center space-x-2 text-sm text-gray-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span>All fields marked with * are required</span>
+          </div>
+          <div class="flex items-center space-x-4">
+            <a href="{% url 'booking:owner_pricing_management' %}" class="group px-6 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 font-medium">
+              <span class="flex items-center">
+                <svg class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+                Cancel
+              </span>
+            </a>
+            <button type="submit" id="save-pricing-btn" class="group px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 hover:shadow-lg hover:scale-105 transition-all duration-200 font-semibold">
+              <span id="btn-text" class="flex items-center">
+                <svg class="w-4 h-4 mr-2 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                Save Pricing
+              </span>
+              <svg id="btn-spinner" class="w-4 h-4 ml-2 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+    
+    <!-- Progress Bar (Hidden by default) -->
+    <div id="progress-container" class="mt-8 hidden">
+      <div class="bg-white/70 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-8">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900">Saving Pricing</h3>
+          </div>
+          <span id="progress-percentage" class="text-lg font-bold text-blue-600">0%</span>
+        </div>
+        
+        <div class="w-full bg-gray-200 rounded-full h-4 mb-6 overflow-hidden">
+          <div id="progress-bar" class="bg-gradient-to-r from-blue-500 to-purple-600 h-4 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+        </div>
+        
+        <div class="flex items-center justify-between">
+          <span id="progress-status" class="text-sm font-medium text-gray-600">Initializing...</span>
+          <div class="flex items-center space-x-2">
+            <div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+            <span class="text-xs text-gray-500 font-medium">Processing</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Enhanced Help Section -->
+    <div class="mt-8 bg-gradient-to-br from-blue-50/80 to-indigo-50/80 backdrop-blur-sm border border-blue-200/50 rounded-2xl p-8">
+      <div class="flex items-start space-x-4">
+        <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 class="text-lg font-bold text-blue-900 mb-3">💡 Pricing Information</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-blue-800">
+            <div class="space-y-3">
+              <div class="flex items-start space-x-2">
+                <div class="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
+                <p><strong>Time Categories:</strong> This will create pricing entries for all three time categories (Morning, Afternoon, Night)</p>
+              </div>
+              <div class="flex items-start space-x-2">
+                <div class="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
+                <p><strong>Day Types:</strong> You can set different prices for Weekdays and Weekends</p>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div class="flex items-start space-x-2">
+                <div class="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
+                <p><strong>Updates:</strong> If pricing already exists for this unit and day type, it will be updated</p>
+              </div>
+              <div class="flex items-start space-x-2">
+                <div class="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
+                <p><strong>Auto-Application:</strong> These prices will be used automatically when creating bulk slots</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_css %}
+<style>
+/* Enhanced Form Field Styling */
+select, input[type="number"] {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: white;
+  transition: all 0.3s ease;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+select:focus, input[type="number"]:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1), 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+select:hover, input[type="number"]:hover {
+  border-color: #9ca3af;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* Enhanced Select Dropdown Styling */
+select {
+  appearance: none;
+  background-image: none;
+  cursor: pointer;
+}
+
+select option {
+  padding: 0.5rem;
+  font-weight: 500;
+}
+
+/* Price Input Styling */
+input[type="number"] {
+  padding-left: 2.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+/* Form Field Group Hover Effects */
+.group:hover select,
+.group:hover input[type="number"] {
+  border-color: #6b7280;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* Loading State for Unit Select */
+select:disabled {
+  background-color: #f9fafb;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+/* Error State Styling */
+.group:has(input:invalid) select,
+.group:has(input:invalid) input[type="number"] {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+/* Success State Styling */
+.group:has(input:valid) select,
+.group:has(input:valid) input[type="number"] {
+  border-color: #10b981;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  select, input[type="number"] {
+    padding: 0.75rem 0.875rem;
+    font-size: 0.875rem;
+  }
+  
+  input[type="number"] {
+    padding-left: 2rem;
+  }
+}
+
+/* Animation for form elements */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.group {
+  animation: slideInUp 0.6s ease-out;
+}
+
+.group:nth-child(1) { animation-delay: 0.1s; }
+.group:nth-child(2) { animation-delay: 0.2s; }
+.group:nth-child(3) { animation-delay: 0.3s; }
+
+/* Enhanced Button Hover Effects */
+button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.4);
+}
+
+/* Custom Scrollbar for Select */
+select::-webkit-scrollbar {
+  width: 8px;
+}
+
+select::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+select::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+select::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+</style>
+{% endblock %}
+
+<script>
+// AJAX functionality to load units when turf is selected
+document.getElementById('id_turf').addEventListener('change', function() {
+    const turfId = this.value;
+    const unitSelect = document.getElementById('id_unit');
+    
+    if (!turfId) {
+        unitSelect.innerHTML = '<option value="">Select a unit...</option>';
+        return;
+    }
+    
+    // Show loading state
+    unitSelect.innerHTML = '<option value="">Loading units...</option>';
+    unitSelect.disabled = true;
+    
+    // Fetch units for selected turf
+    fetch(`/owner/pricing/get-units/?turf_id=${turfId}`)
+        .then(response => response.json())
+        .then(data => {
+            unitSelect.innerHTML = '<option value="">Select a unit...</option>';
+            data.units.forEach(unit => {
+                const option = document.createElement('option');
+                option.value = unit.id;
+                option.textContent = unit.name;
+                unitSelect.appendChild(option);
+            });
+            unitSelect.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error loading units:', error);
+            unitSelect.innerHTML = '<option value="">Error loading units</option>';
+            unitSelect.disabled = false;
+        });
+});
+
+// Progress bar functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('pricingForm');
+    const saveBtn = document.getElementById('save-pricing-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const progressContainer = document.getElementById('progress-container');
+    const progressBar = document.getElementById('progress-bar');
+    const progressPercentage = document.getElementById('progress-percentage');
+    const progressStatus = document.getElementById('progress-status');
+    
+    if (form && saveBtn) {
+        form.addEventListener('submit', function(e) {
+            // Basic form validation first
+            const turf = document.getElementById('id_turf').value;
+            const unit = document.getElementById('id_unit').value;
+            const dayType = document.getElementById('id_day_type').value;
+            const morningPrice = document.getElementById('id_morning_price').value;
+            const afternoonPrice = document.getElementById('id_afternoon_price').value;
+            const nightPrice = document.getElementById('id_night_price').value;
+            
+            if (!turf || !unit || !dayType || !morningPrice || !afternoonPrice || !nightPrice) {
+                e.preventDefault();
+                alert('Please fill in all required fields.');
+                return false;
+            }
+            
+            if (morningPrice < 0 || afternoonPrice < 0 || nightPrice < 0) {
+                e.preventDefault();
+                alert('Prices cannot be negative.');
+                return false;
+            }
+            
+            // If validation passes, prevent immediate submission and show progress bar
+            e.preventDefault();
+            
+            // Show progress bar
+            progressContainer.classList.remove('hidden');
+            
+            // Disable the entire form during animation
+            const formElements = form.querySelectorAll('input, select, textarea, button');
+            formElements.forEach(element => {
+                element.disabled = true;
+            });
+            
+            // Update button state
+            btnText.textContent = 'Saving...';
+            btnSpinner.classList.remove('hidden');
+            saveBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            
+            // Start 3-second progress animation
+            startProgressAnimation();
+            
+            // Scroll to progress bar
+            progressContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    }
+    
+    function startProgressAnimation() {
+        let progress = 0;
+        const totalDuration = 3000; // 3 seconds total
+        const updateInterval = 50; // Update every 50ms for smooth animation
+        const increment = 100 / (totalDuration / updateInterval); // Calculate increment per update
+        
+        const progressSteps = [
+            'Validating pricing data...',
+            'Checking turf and unit...',
+            'Preparing pricing entries...',
+            'Setting morning pricing...',
+            'Setting afternoon pricing...',
+            'Setting night pricing...',
+            'Saving pricing matrix...',
+            'Completing process...'
+        ];
+        
+        const interval = setInterval(() => {
+            progress += increment;
+            
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(interval);
+                
+                // Final status
+                progressStatus.textContent = 'Pricing saved successfully! Redirecting...';
+                progressBar.style.width = '100%';
+                progressPercentage.textContent = '100%';
+                
+                // Submit the form after 3 seconds
+                setTimeout(() => {
+                    // Re-enable the form elements temporarily for submission
+                    const formElements = form.querySelectorAll('input, select, textarea, button');
+                    formElements.forEach(element => {
+                        element.disabled = false;
+                    });
+                    
+                    // Submit the original form
+                    form.submit();
+                }, 100); // Small delay to show 100% completion
+                
+                return;
+            }
+            
+            // Update progress bar
+            progressBar.style.width = progress + '%';
+            progressPercentage.textContent = Math.round(progress) + '%';
+            
+            // Update status text based on progress
+            const stepIndex = Math.floor((progress / 100) * progressSteps.length);
+            if (stepIndex < progressSteps.length) {
+                progressStatus.textContent = progressSteps[stepIndex];
+            }
+            
+        }, updateInterval);
+    }
+});
+</script>
+{% endblock %}

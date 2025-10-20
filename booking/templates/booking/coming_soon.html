@@ -1,0 +1,92 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}Coming Soon - Turf Booking{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 bg-gradient-to-br from-orange-400 via-red-500 to-pink-600 flex items-center justify-center px-4">
+  <div class="text-center max-w-full">
+    <!-- Animated Coming Soon Text -->
+    <div class="mb-8 md:mb-12">
+      <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold text-white mb-4 animate-pulse">
+        <span class="inline-block animate-bounce">C</span>
+        <span class="inline-block animate-bounce" style="animation-delay: 0.1s">o</span>
+        <span class="inline-block animate-bounce" style="animation-delay: 0.2s">m</span>
+        <span class="inline-block animate-bounce" style="animation-delay: 0.3s">i</span>
+        <span class="inline-block animate-bounce" style="animation-delay: 0.4s">n</span>
+        <span class="inline-block animate-bounce" style="animation-delay: 0.5s">g</span>
+        <br>
+        <span class="inline-block animate-bounce" style="animation-delay: 0.6s">S</span>
+        <span class="inline-block animate-bounce" style="animation-delay: 0.7s">o</span>
+        <span class="inline-block animate-bounce" style="animation-delay: 0.8s">o</span>
+        <span class="inline-block animate-bounce" style="animation-delay: 0.9s">n</span>
+      </h1>
+      
+      <!-- Subtitle with glow effect -->
+      <p class="text-lg sm:text-xl md:text-2xl text-white/90 font-light animate-pulse">
+        Something amazing is on the way!
+      </p>
+    </div>
+
+    <!-- Back Button -->
+    <div class="mt-6 md:mt-8">
+      <a href="{% url 'booking:home' %}" class="group relative inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-4 bg-white/20 backdrop-blur-md border-2 border-white/30 text-white text-base sm:text-lg font-bold rounded-2xl hover:bg-white/30 hover:border-white/50 focus:outline-none focus:ring-4 focus:ring-white/30 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+        <span class="relative z-10 flex items-center">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 group-hover:-translate-x-1 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+          </svg>
+          Back to Browse
+        </span>
+        <div class="absolute inset-0 bg-white/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+      </a>
+    </div>
+
+    <!-- Decorative Elements - positioned within safe bounds -->
+    <div class="absolute top-4 left-4 w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-white/10 rounded-full animate-ping"></div>
+    <div class="absolute top-8 right-4 w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 bg-white/10 rounded-full animate-ping" style="animation-delay: 1s"></div>
+    <div class="absolute bottom-16 left-4 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-white/10 rounded-full animate-ping" style="animation-delay: 2s"></div>
+    <div class="absolute bottom-4 right-4 w-14 h-14 sm:w-18 sm:h-18 md:w-24 md:h-24 bg-white/10 rounded-full animate-ping" style="animation-delay: 0.5s"></div>
+  </div>
+</div>
+
+<style>
+  @keyframes glow {
+    0%, 100% {
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+    50% {
+      text-shadow: 0 0 30px rgba(255, 255, 255, 0.8), 0 0 40px rgba(255, 255, 255, 0.3);
+    }
+  }
+  
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite;
+  }
+  
+  /* Fix scroll bar issues completely */
+  html {
+    height: 100%;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    height: 100%;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* Ensure no scroll bars anywhere */
+  * {
+    box-sizing: border-box;
+  }
+  
+  /* Override any parent container styles that might cause overflow */
+  .container, .main-content, .content-wrapper {
+    overflow: hidden !important;
+    height: 100% !important;
+  }
+</style>
+{% endblock %}

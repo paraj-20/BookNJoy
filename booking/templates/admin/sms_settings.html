@@ -1,0 +1,175 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block title %}SMS Settings - BookNJoy Admin{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; SMS Settings
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="module">
+    <h1>SMS Service Configuration</h1>
+    
+    <div class="form-row">
+        <div class="field-box">
+            <h3>Service Status</h3>
+            <p>
+                {% if service_status %}
+                    <span style="color: green; font-weight: bold;">✅ SMS Service Active</span>
+                {% else %}
+                    <span style="color: red; font-weight: bold;">❌ SMS Service Inactive</span>
+                {% endif %}
+            </p>
+            <p>
+                {% if client_status %}
+                    <span style="color: green;">✅ Twilio Client Connected</span>
+                {% else %}
+                    <span style="color: red;">❌ Twilio Client Not Connected</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="field-box">
+            <h3>Configuration</h3>
+            <table>
+                <tr>
+                    <td><strong>Account SID:</strong></td>
+                    <td>
+                        {% if account_sid %}
+                            <span style="color: green;">✅ Configured</span>
+                        {% else %}
+                            <span style="color: red;">❌ Not Set</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Auth Token:</strong></td>
+                    <td>
+                        {% if auth_token %}
+                            <span style="color: green;">✅ Configured</span>
+                        {% else %}
+                            <span style="color: red;">❌ Not Set</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Phone Number:</strong></td>
+                    <td>
+                        {% if phone_number %}
+                            <span style="color: green;">✅ {{ phone_number }}</span>
+                        {% else %}
+                            <span style="color: red;">❌ Not Set</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>SMS Enabled:</strong></td>
+                    <td>
+                        {% if sms_enabled %}
+                            <span style="color: green;">✅ Enabled</span>
+                        {% else %}
+                            <span style="color: red;">❌ Disabled</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    
+    {% if not service_status %}
+    <div class="form-row">
+        <div class="field-box">
+            <h3>Setup Instructions</h3>
+            <p>To enable SMS service, set the following environment variables:</p>
+            <ul>
+                <li><code>TWILIO_ACCOUNT_SID</code> - Your Twilio Account SID</li>
+                <li><code>TWILIO_AUTH_TOKEN</code> - Your Twilio Auth Token</li>
+                <li><code>TWILIO_PHONE_NUMBER</code> - Your Twilio phone number (e.g., +1234567890)</li>
+                <li><code>TWILIO_SMS_ENABLED=True</code> - Enable SMS service</li>
+            </ul>
+            <p><strong>Note:</strong> After setting environment variables, restart your Django application.</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="form-row">
+        <div class="field-box">
+            <h3>Test SMS</h3>
+            <form method="post">
+                {% csrf_token %}
+                <table>
+                    <tr>
+                        <td><label for="test_phone">Phone Number:</label></td>
+                        <td>
+                            <input type="text" name="test_phone" id="test_phone" 
+                                   placeholder="+919876543210" required>
+                            <p class="help">Include country code (e.g., +91 for India)</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="test_message">Message:</label></td>
+                        <td>
+                            <textarea name="test_message" id="test_message" rows="3" cols="50">Test SMS from BookNJoy Admin - SMS service is working!</textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td>
+                            <input type="submit" name="test_sms" value="Send Test SMS" 
+                                   class="default" {% if not service_status %}disabled{% endif %}>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="field-box">
+            <h3>SMS Features</h3>
+            <ul>
+                <li>✅ Booking confirmation SMS</li>
+                <li>✅ Payment success SMS</li>
+                <li>✅ Booking reminder SMS</li>
+                <li>✅ Booking cancellation SMS</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+.field-box {
+    background: #f8f8f8;
+    border: 1px solid #ddd;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+.field-box h3 {
+    margin-top: 0;
+    color: #333;
+}
+
+table {
+    width: 100%;
+}
+
+table td {
+    padding: 8px;
+    vertical-align: top;
+}
+
+.help {
+    font-size: 11px;
+    color: #666;
+    margin: 5px 0;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,117 @@
+BOOKNJOY - MULTIPLE SLOTS CONFIRMATION
+======================================
+www.booknjoy.co.in
+
+RECEIPT NUMBER: #{{ payment.reference|default:payment.id|stringformat:"06d" }}
+DATE: {{ payment.created_at|date:"F j, Y" }}
+TIME: {{ payment.created_at|time:"g:i A" }}
+
+✅ MULTIPLE SLOTS CONFIRMED!
+
+Hello {{ user.first_name|default:user.username }}!
+
+All your selected slots have been successfully confirmed. We're excited to have you!
+
+🏟️ VENUE DETAILS:
+==================
+
+Turf Name: {{ turf.name }}
+Address: {{ turf.address|default:"Address not provided" }}
+{% if turf.phone %}Phone: {{ turf.phone }}{% endif %}
+{% if turf.owner %}Owner: {{ turf.owner.first_name|default:turf.owner.username }}{% endif %}
+
+📍 LOCATION:
+{% if turf.latitude and turf.longitude %}
+Google Maps: https://www.google.com/maps?q={{ turf.latitude }},{{ turf.longitude }}
+{% else %}
+Location coordinates not available
+{% endif %}
+
+CUSTOMER INFORMATION:
+====================
+
+Name: {{ user.first_name|default:user.username }}
+Email: {{ user.email }}
+Payment Reference: #{{ payment.reference|default:payment.id|stringformat:"06d" }}
+Booking Date: {{ payment.created_at|date:"M j, Y" }}
+
+SERVICE DETAILS:
+================
+
+SERVICE                    DATE         TIME              DURATION    AMOUNT
+------------------------------------------------------------------------
+{% for booking in bookings %}
+{{ turf.name|truncatechars:20 }}    {{ booking.slot.date|date:"M j, Y" }}    {{ booking.slot.start_time|time:"g:i A" }}-{{ booking.slot.end_time|time:"g:i A" }}    {{ booking.slot.duration }}h      ₹{{ booking.price }}
+{% endfor %}
+------------------------------------------------------------------------
+TOTAL AMOUNT                                                      ₹{{ total_amount }}
+
+PAYMENT SUMMARY:
+================
+
+Total Booking Amount: ₹{{ payment.original_amount|default:total_amount }}
+
+{% if payment.payment_type == 'advance' %}
+📊 ADVANCE PAYMENT DETAILS:
+---------------------------
+Advance Payment ({{ payment.advance_percentage|default:"30" }}%): ₹{{ payment.advance_amount|floatformat:0 }}
+{% if payment.promo_code %}Promo Discount ({{ payment.promo_code }}): -₹{{ payment.promo_discount_amount|floatformat:0 }}{% endif %}
+
+💳 PAID ONLINE: ₹{{ payment.amount|floatformat:0 }}
+🏟️ PENDING AT VENUE: ₹{{ payment.venue_amount|default:0|floatformat:0 }}
+
+📝 PAYMENT INSTRUCTIONS:
+Customer needs to pay ₹{{ payment.venue_amount|default:0|floatformat:0 }} at the venue
+
+{% else %}
+{% if payment.promo_code %}Promo Discount ({{ payment.promo_code }}): -₹{{ payment.promo_discount_amount|floatformat:0 }}{% endif %}
+💳 FULL PAYMENT: ₹{{ payment.amount|floatformat:0 }}
+{% endif %}
+
+✅ Payment Status: CONFIRMED
+
+VENUE ENTRY:
+============
+
+📱 SHOW THIS AT THE VENUE:
+A QR code will be generated and sent separately for venue entry.
+Please keep this confirmation email handy.
+
+IMPORTANT INFORMATION:
+=====================
+
+⏰ Please arrive 10 minutes before your scheduled time
+🏃‍♂️ Bring your own sports equipment (balls, rackets, etc.)
+👟 Wear appropriate sports shoes
+📋 Follow venue rules and regulations
+🧹 Keep the venue clean and tidy
+💧 Bring water and stay hydrated
+📱 Keep this confirmation email handy
+📞 Contact the venue for any changes or cancellations
+
+TERMS & CONDITIONS:
+===================
+
+• Please arrive 10 minutes before your scheduled time
+• Bring your own sports equipment
+• Follow venue rules and regulations
+• Keep the venue clean and tidy
+• Contact the venue for any changes or cancellations
+• This booking is non-transferable
+
+CONTACT INFORMATION:
+===================
+
+For any queries or support:
+📧 Email: booknjoyhelp9@gmail.com
+🌐 Website: www.booknjoy.co.in
+📱 Phone: Contact venue directly
+
+🎯 READY TO PLAY!
+==================
+
+All your slots are confirmed and you're all set for a great game! 
+
+Thank you for choosing BookNJoy!
+
+Generated on {{ payment.created_at|date:"F j, Y \a\t g:i A" }}

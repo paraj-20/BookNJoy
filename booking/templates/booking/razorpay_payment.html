@@ -1,0 +1,595 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}Pay with Razorpay · {{ BRAND_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .payment-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    
+    .payment-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        border: none;
+        animation: slideUp 0.6s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .payment-header {
+        background: linear-gradient(135deg, #3395ff 0%, #1e40af 100%);
+        color: white;
+        padding: 2.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .payment-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="white" opacity="0.1"/><circle cx="20" cy="20" r="1" fill="white" opacity="0.1"/><circle cx="80" cy="30" r="1.5" fill="white" opacity="0.1"/></svg>');
+        animation: float 20s linear infinite;
+    }
+    
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    
+    .payment-header h1 {
+        margin: 0;
+        font-size: 2.2rem;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .payment-header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.95;
+        font-size: 1.2rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .payment-body {
+        padding: 2.5rem;
+    }
+    
+    .booking-details {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .booking-details h3 {
+        color: #1e293b;
+        margin-bottom: 1.5rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+        transition: all 0.2s ease;
+    }
+    
+    .detail-row:hover {
+        background: rgba(255, 255, 255, 0.5);
+        margin: 0 -1rem;
+        padding: 1rem;
+        border-radius: 10px;
+    }
+    
+    .detail-row:last-child {
+        border-bottom: none;
+        font-weight: 700;
+        font-size: 1.3rem;
+        color: #1e40af;
+        background: rgba(30, 64, 175, 0.1);
+        margin: 1rem -1rem -1rem -1rem;
+        padding: 1.5rem;
+        border-radius: 0 0 15px 15px;
+    }
+    
+    .detail-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #475569;
+        font-weight: 500;
+    }
+    
+    .detail-value {
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    .razorpay-section {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .razorpay-section h4 {
+        color: #1e293b;
+        margin-bottom: 1.5rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .razorpay-logo {
+        width: 200px;
+        height: auto;
+        margin: 1rem 0;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+    }
+    
+    .btn-razorpay {
+        background: linear-gradient(135deg, #3395ff 0%, #1e40af 100%);
+        color: white;
+        border: none;
+        padding: 1.2rem 3rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.2rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 25px rgba(51, 149, 255, 0.3);
+        cursor: pointer;
+        min-width: 250px;
+        justify-content: center;
+    }
+    
+    .btn-razorpay:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 35px rgba(51, 149, 255, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-razorpay:active {
+        transform: translateY(0);
+    }
+    
+    .btn-cancel {
+        background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(107, 114, 128, 0.3);
+    }
+    
+    .btn-cancel:hover {
+        background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+        transform: translateY(-1px);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .payment-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+    
+    .security-badges {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .security-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top: 3px solid white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .payment-status {
+        padding: 1rem;
+        border-radius: 12px;
+        margin: 1rem 0;
+        text-align: center;
+        font-weight: 600;
+        display: none;
+    }
+    
+    .payment-status.success {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #065f46;
+        border: 1px solid #6ee7b7;
+    }
+    
+    .payment-status.error {
+        background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+        color: #991b1b;
+        border: 1px solid #f87171;
+    }
+    
+    @media (max-width: 768px) {
+        .payment-container {
+            margin: 1rem auto;
+            padding: 0 0.5rem;
+        }
+        
+        .payment-header {
+            padding: 2rem 1.5rem;
+        }
+        
+        .payment-body {
+            padding: 1.5rem;
+        }
+        
+        .payment-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .btn-razorpay, .btn-cancel {
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .detail-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-card">
+        <div class="payment-header">
+            <h1><i class="bi bi-credit-card me-2"></i>Pay with Razorpay</h1>
+            <p>Secure payment powered by Razorpay</p>
+        </div>
+        
+        <div class="payment-body">
+            <!-- Booking Details -->
+            <div class="booking-details">
+                <h3><i class="bi bi-receipt me-2"></i>Booking Summary</h3>
+                
+                {% if selected_slots %}
+                    <!-- Multiple slots -->
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="bi bi-list-ul me-2"></i>Selected Slots</span>
+                        <span class="detail-value">{{ selected_slots|length }} slot(s)</span>
+                    </div>
+                    
+                    <!-- Individual slot details -->
+                    <div class="mt-3">
+                        <h6 class="mb-3"><i class="bi bi-list-ul me-2"></i>Slot Details:</h6>
+                        {% for slot in selected_slots %}
+                        <div class="detail-row">
+                            <span class="detail-label">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Slot {{ forloop.counter }}
+                            </span>
+                            <span class="detail-value">
+                                {{ slot.date|date:"M j" }} 
+                                {{ slot.start_time|time:"H:i" }}-{{ slot.end_time|time:"H:i" }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <!-- Single booking -->
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="bi bi-building me-2"></i>Turf</span>
+                        <span class="detail-value">{{ booking.slot.turf.name }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="bi bi-calendar me-2"></i>Date</span>
+                        <span class="detail-value">{{ booking.slot.date|date:"F j, Y" }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="bi bi-clock me-2"></i>Time</span>
+                        <span class="detail-value">{{ booking.slot.start_time|time:"H:i" }} - {{ booking.slot.end_time|time:"H:i" }}</span>
+                    </div>
+                {% endif %}
+                
+                <div class="detail-row">
+                    <span class="detail-label"><i class="bi bi-currency-rupee me-2"></i>Amount</span>
+                    <span class="detail-value">Rs.{{ payment.amount }}</span>
+                </div>
+            </div>
+            
+            <!-- Payment Status -->
+            <div id="paymentStatus" class="payment-status"></div>
+            
+            <!-- Razorpay Payment Section -->
+            <div class="razorpay-section">
+                <h4><i class="bi bi-shield-check me-2"></i>Secure Payment with Razorpay</h4>
+                
+                <img src="https://cdn.razorpay.com/logos/razorpay_logo.svg" alt="Razorpay" class="razorpay-logo">
+                
+                <p class="mb-4">Click the button below to complete your payment securely with Razorpay</p>
+                
+                <!-- International Card Notice -->
+                <div class="alert alert-info mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Note:</strong> International cards are not supported in test mode. Please use:
+                    <ul class="mb-0 mt-2">
+                        <li>Indian Cards: 4111 1111 1111 1111</li>
+                        <li>Netbanking: Any Indian bank</li>
+                        <li>UPI: test@razorpay</li>
+                        <li>Wallets: Paytm, Mobikwik, etc.</li>
+                    </ul>
+                </div>
+                
+                <div class="payment-actions">
+                    <button id="razorpay-button" class="btn-razorpay">
+                        <i class="bi bi-credit-card me-2"></i>
+                        Pay Rs.{{ payment.amount }}
+                    </button>
+                    
+                    <!-- Demo Payment Button -->
+                    <button id="demo-payment-button" class="btn-demo mt-3" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%;">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Demo Payment (Rs.{{ payment.amount }})
+                    </button>
+                </div>
+                
+                <div class="payment-actions mt-3">
+                    <a href="{% url 'booking:my_bookings' %}" class="btn-cancel">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Back to Bookings
+                    </a>
+                    
+                    <!-- Demo Payment Fallback -->
+                    <div class="mt-3">
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Having trouble with payment?</strong> Use Demo Payment for instant booking!
+                        </div>
+                        <form method="post" action="{% url 'booking:payment_sim_success' booking.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Complete Demo Payment (Rs.{{ payment.amount }})
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Badges -->
+            <div class="security-badges">
+                <div class="security-badge">
+                    <i class="bi bi-shield-check"></i>
+                    <span>SSL Secured</span>
+                </div>
+                <div class="security-badge">
+                    <i class="bi bi-lock"></i>
+                    <span>256-bit Encryption</span>
+                </div>
+                <div class="security-badge">
+                    <i class="bi bi-credit-card"></i>
+                    <span>PCI Compliant</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Razorpay Scripts -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    // Razorpay configuration
+    const razorpayKeyId = '{{ razorpay_key_id }}';
+    const orderId = '{{ order_id }}';
+    const amount = {{ amount }};
+    const currency = 'INR';
+    const bookingId = {{ booking.id }};
+    
+    // Success and failure URLs
+    const successUrl = "{% url 'booking:razorpay_payment_success' %}";
+    const failureUrl = "{% url 'booking:razorpay_payment_failure' %}";
+    
+    // Razorpay options
+    const options = {
+        "key": razorpayKeyId,
+        "amount": amount,
+        "currency": currency,
+        "name": "{{ BRAND_NAME }}",
+        "description": "{% if selected_slots %}Turf Booking - {{ selected_slots|length }} slot(s){% else %}Turf Booking - {{ booking.slot.turf.name }}{% endif %}",
+        "order_id": orderId,
+        "handler": function (response) {
+            // Redirect to success page with payment details
+            const successUrlWithParams = `${successUrl}?razorpay_payment_id=${response.razorpay_payment_id}&razorpay_order_id=${response.razorpay_order_id}&razorpay_signature=${response.razorpay_signature}`;
+            window.location.href = successUrlWithParams;
+        },
+        "prefill": {
+            "name": "{{ user.first_name }} {{ user.last_name }}",
+            "email": "{{ user.email }}",
+            "contact": "{{ user.profile.phone_number|default:'' }}"
+        },
+        "notes": {
+            {% if selected_slots %}
+            "slot_count": "{{ selected_slots|length }}",
+            "payment_type": "multiple_slots"
+            {% else %}
+            "booking_id": bookingId,
+            "turf_name": "{{ booking.slot.turf.name }}",
+            "slot_date": "{{ booking.slot.date|date:'Y-m-d' }}",
+            "slot_time": "{{ booking.slot.start_time|time:'H:i' }}-{{ booking.slot.end_time|time:'H:i' }}"
+            {% endif %}
+        },
+        "theme": {
+            "color": "#3395ff"
+        },
+        "modal": {
+            "ondismiss": function() {
+                // User closed the modal without payment
+                if (confirm('Payment was cancelled.\n\nNote: International cards are not supported in test mode.\n\nWould you like to try Demo Payment instead?')) {
+                    // Redirect to demo payment
+                    window.location.href = "{% url 'booking:payment_sim_success' booking.id %}";
+                } else {
+                    showPaymentStatus('error', 'Payment was cancelled. Please try again.');
+                }
+            }
+        }
+    };
+    
+    // Create Razorpay instance
+    const rzp = new Razorpay(options);
+    
+    // Handle button click
+    document.getElementById('razorpay-button').onclick = function(e) {
+        e.preventDefault();
+        
+        // Show loading state
+        const button = document.getElementById('razorpay-button');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<span class="loading-spinner"></span> Processing...';
+        button.disabled = true;
+        
+        // Open Razorpay checkout
+        rzp.open();
+        
+        // Reset button after a short delay
+        setTimeout(() => {
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }, 2000);
+    };
+    
+    // Handle payment errors
+    rzp.on('payment.failed', function (response) {
+        console.error('Payment failed:', response.error);
+        const errorMsg = response.error.description || 'Payment failed';
+        
+        // Check if it's an international card error
+        if (errorMsg.toLowerCase().includes('international') || errorMsg.toLowerCase().includes('not supported')) {
+            if (confirm(`International cards are not supported in test mode.\n\nWould you like to try Demo Payment instead?`)) {
+                window.location.href = "{% url 'booking:payment_sim_success' booking.id %}";
+            } else {
+                showPaymentStatus('error', 'Please use Indian cards, Netbanking, UPI, or Wallets for test payments.');
+            }
+        } else {
+            showPaymentStatus('error', `Payment failed: ${errorMsg}`);
+            
+            // Redirect to failure page after delay
+            setTimeout(() => {
+                window.location.href = failureUrl;
+            }, 3000);
+        }
+    });
+    
+    // Show payment status messages
+    function showPaymentStatus(type, message) {
+        const paymentStatus = document.getElementById('paymentStatus');
+        paymentStatus.className = `payment-status ${type}`;
+        paymentStatus.innerHTML = message;
+        paymentStatus.style.display = 'block';
+        
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            paymentStatus.style.display = 'none';
+        }, 5000);
+    }
+    
+    // Demo Payment Handler
+    document.getElementById('demo-payment-button').addEventListener('click', function() {
+        // Simulate successful payment
+        const mockResponse = {
+            razorpay_payment_id: 'pay_demo_' + Date.now(),
+            razorpay_order_id: orderId,
+            razorpay_signature: 'demo_signature_' + Date.now()
+        };
+        
+        // Show success message
+        alert('Demo payment successful! Redirecting to success page...');
+        
+        // Redirect to success page
+        const successUrlWithParams = `${successUrl}?razorpay_payment_id=${mockResponse.razorpay_payment_id}&razorpay_order_id=${mockResponse.razorpay_order_id}&razorpay_signature=${mockResponse.razorpay_signature}&demo=true`;
+        window.location.href = successUrlWithParams;
+    });
+    
+    // Auto-open Razorpay modal after page load
+    // This will automatically open the Razorpay checkout when the page loads
+    rzp.open();
+</script>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends 'booking/base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-12">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-700 text-sm font-medium rounded-full mb-6">
+        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+        </svg>
+        Payment Required
+      </div>
+      <h1 class="text-4xl font-bold text-gray-900 mb-4">Complete Your Registration</h1>
+      <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+        Your team registration is almost complete! Please complete the payment to secure your spot in the tournament.
+      </p>
+    </div>
+
+    <!-- Back Button -->
+    <div class="mb-8">
+      <a href="{% url 'tournaments:tournament_detail' tournament.slug %}" class="inline-flex items-center px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all duration-200">
+        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+        </svg>
+        Back to Tournament
+      </a>
+    </div>
+
+    <!-- Tournament Info Card -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 mb-8">
+      <div class="flex items-start gap-4">
+        <div class="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+          <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ tournament.name }}</h2>
+          <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
+            <div class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+              </svg>
+              {{ tournament.turf.name }}{% if tournament.unit %} — {{ tournament.unit.name }}{% endif %}
+            </div>
+            <div class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+              </svg>
+              {{ tournament.start_date|date:"M d" }} → {{ tournament.end_date|date:"M d, Y" }}
+            </div>
+            <div class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+              </svg>
+              Entry Fee: ₹{{ tournament.entry_fee|floatformat:0 }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Details Card -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+      <!-- Payment Header -->
+      <div class="bg-gradient-to-r from-green-600 to-blue-600 px-8 py-6">
+        <div class="flex items-center">
+          <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mr-4">
+            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zM18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-white">Payment Details</h2>
+            <p class="text-green-100 text-sm">Complete your tournament registration</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Content -->
+      <div class="p-8">
+        <!-- Payment Summary -->
+        <div class="bg-gray-50 rounded-xl p-6 mb-8">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Payment Summary</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-gray-600">Tournament Entry Fee</span>
+              <span class="font-semibold text-gray-900">₹{{ tournament.entry_fee|floatformat:0 }}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-600">Payment Reference</span>
+              <span class="font-mono text-sm text-gray-500">{{ payment.reference }}</span>
+            </div>
+            <hr class="my-3">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-semibold text-gray-900">Total Amount</span>
+              <span class="text-2xl font-bold text-primary-600">₹{{ payment.amount|floatformat:0 }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="mb-8">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Payment Method</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Demo Payment Option -->
+            <div class="border-2 border-primary-200 rounded-xl p-4 bg-primary-50">
+              <div class="flex items-center mb-3">
+                <input type="radio" id="demo_payment" name="payment_method" value="demo" checked class="w-4 h-4 text-primary-600 border-gray-300 focus:ring-primary-500">
+                <label for="demo_payment" class="ml-2 text-sm font-medium text-gray-900">Demo Payment</label>
+              </div>
+              <p class="text-sm text-gray-600">Complete registration with demo payment (for testing purposes)</p>
+            </div>
+            
+            <!-- Real Payment Option (Placeholder) -->
+            <div class="border-2 border-gray-200 rounded-xl p-4 bg-gray-50 opacity-50">
+              <div class="flex items-center mb-3">
+                <input type="radio" id="real_payment" name="payment_method" value="real" disabled class="w-4 h-4 text-gray-400 border-gray-300">
+                <label for="real_payment" class="ml-2 text-sm font-medium text-gray-400">Real Payment Gateway</label>
+              </div>
+              <p class="text-sm text-gray-500">Coming soon - Real payment processing</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Form -->
+        <form method="post" action="{% url 'tournaments:tournament_payment_process' slug=tournament.slug ref=payment.reference %}" class="space-y-6">
+          {% csrf_token %}
+          
+          <!-- Terms and Conditions -->
+          <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 bg-yellow-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm font-semibold text-yellow-800 mb-2">Important Information</h3>
+                <ul class="text-sm text-yellow-700 space-y-1">
+                  <li>• Payment is required to confirm your tournament registration</li>
+                  <li>• Once paid, your spot is guaranteed in the tournament</li>
+                  <li>• Refunds are subject to tournament cancellation policies</li>
+                  <li>• You will receive confirmation via email/SMS after payment</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="flex items-center justify-between">
+            <a href="{% url 'tournaments:tournament_register' tournament.slug %}" class="px-6 py-3 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors duration-200">
+              <i class="bi bi-arrow-left mr-2"></i>Back to Registration
+            </a>
+            <button type="submit" class="px-8 py-3 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:scale-105">
+              <svg class="w-5 h-5 mr-2 inline" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+              </svg>
+              Complete Payment
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .payment-method-card {
+    transition: all 0.3s ease;
+  }
+  
+  .payment-method-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  }
+  
+  .payment-method-card.selected {
+    border-color: #3b82f6;
+    background-color: #eff6ff;
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Handle payment method selection
+  const paymentMethods = document.querySelectorAll('input[name="payment_method"]');
+  const paymentCards = document.querySelectorAll('.border-2');
+  
+  paymentMethods.forEach((method, index) => {
+    method.addEventListener('change', function() {
+      // Remove selected class from all cards
+      paymentCards.forEach(card => {
+        card.classList.remove('selected');
+        card.classList.remove('border-primary-200', 'bg-primary-50');
+        card.classList.add('border-gray-200', 'bg-gray-50');
+      });
+      
+      // Add selected class to chosen card
+      if (this.checked) {
+        const card = paymentCards[index];
+        card.classList.add('selected');
+        card.classList.remove('border-gray-200', 'bg-gray-50');
+        card.classList.add('border-primary-200', 'bg-primary-50');
+      }
+    });
+  });
+  
+  // Initialize first payment method as selected
+  if (paymentMethods[0]) {
+    paymentMethods[0].checked = true;
+    paymentCards[0].classList.add('selected');
+    paymentCards[0].classList.remove('border-gray-200', 'bg-gray-50');
+    paymentCards[0].classList.add('border-primary-200', 'bg-primary-50');
+  }
+});
+</script>
+{% endblock %}

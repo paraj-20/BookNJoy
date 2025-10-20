@@ -1,0 +1,288 @@
+{% extends 'booking/owner/owner_base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - BookNJoy{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}{% if title == 'Create New Turf' %}Add a new turf facility to your business{% else %}Update your turf facility details{% endif %}{% endblock %}
+
+{% block content %}
+<!-- Form -->
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+  <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+    <div class="px-4 sm:px-8 py-4 sm:py-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-100">
+      <h2 class="text-lg sm:text-xl font-bold text-gray-900">{{ title }}</h2>
+      <p class="mt-1 text-sm sm:text-base text-gray-600">Fill in the details below to {{ title|lower }}.</p>
+    </div>
+      
+      <form method="post" enctype="multipart/form-data" class="p-4 sm:p-8">
+        {% csrf_token %}
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+          <!-- Turf Name -->
+          <div class="sm:col-span-2">
+            <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+              Turf Name *
+            </label>
+            {{ form.name }}
+            {% if form.name.errors %}
+              <div class="mt-1 text-sm text-red-600">
+                {% for error in form.name.errors %}
+                  <p>{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          
+          <!-- City -->
+          <div>
+            <label for="{{ form.city.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+              City *
+            </label>
+            {{ form.city }}
+            {% if form.city.errors %}
+              <div class="mt-1 text-sm text-red-600">
+                {% for error in form.city.errors %}
+                  <p>{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          
+          <!-- Default Price -->
+          <div>
+            <label for="{{ form.default_price_per_hour.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+              Default Price per Hour (₹) *
+            </label>
+            {{ form.default_price_per_hour }}
+            {% if form.default_price_per_hour.errors %}
+              <div class="mt-1 text-sm text-red-600">
+                {% for error in form.default_price_per_hour.errors %}
+                  <p>{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          
+          <!-- Location -->
+          <div class="sm:col-span-2">
+            <label for="{{ form.location.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+              Location/Address *
+            </label>
+            {{ form.location }}
+            {% if form.location.errors %}
+              <div class="mt-1 text-sm text-red-600">
+                {% for error in form.location.errors %}
+                  <p>{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <p class="mt-2 text-sm text-gray-500">Enter the detailed address of your turf facility.</p>
+          </div>
+          
+          <!-- Description -->
+          <div class="sm:col-span-2">
+            <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+              Description
+            </label>
+            {{ form.description }}
+            {% if form.description.errors %}
+              <div class="mt-1 text-sm text-red-600">
+                {% for error in form.description.errors %}
+                  <p>{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          
+          <!-- Main Image -->
+          <div class="md:col-span-2">
+            <label for="{{ form.main_image.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+              Main Image
+            </label>
+            {{ form.main_image }}
+            {% if form.main_image.errors %}
+              <div class="mt-1 text-sm text-red-600">
+                {% for error in form.main_image.errors %}
+                  <p>{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+            {% if turf.main_image %}
+              <div class="mt-2">
+                <p class="text-sm text-gray-600 mb-2">Current image:</p>
+                <img src="{{ turf.main_image.url }}" alt="Current image" class="w-32 h-32 object-cover rounded-lg border border-gray-200">
+                <p class="text-xs text-gray-500 mt-1">Upload a new image to replace this one</p>
+              </div>
+            {% else %}
+              <div class="mt-2">
+                <p class="text-sm text-gray-600">No image uploaded yet. Upload an image to display it on your turf card.</p>
+              </div>
+            {% endif %}
+          </div>
+          
+          <!-- Categories -->
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Sport Categories
+            </label>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {% for choice in form.categories %}
+                <div class="flex items-center">
+                  {{ choice.tag }}
+                  <label for="{{ choice.id_for_label }}" class="ml-2 text-sm text-gray-700">
+                    {{ choice.choice_label }}
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+            {% if form.categories.errors %}
+              <div class="mt-1 text-sm text-red-600">
+                {% for error in form.categories.errors %}
+                  <p>{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="flex flex-col sm:flex-row items-center justify-end space-y-3 sm:space-y-0 sm:space-x-4 mt-8 pt-6 border-t border-gray-200">
+          <a href="{% url 'booking:owner_turf_management' %}" class="w-full sm:w-auto px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors duration-200 text-center">
+            Cancel
+          </a>
+          <button type="submit" class="w-full sm:w-auto px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+            {% if turf %}Update Turf{% else %}Create Turf{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Custom form styling */
+input[type="text"], input[type="number"], input[type="file"], textarea, select {
+  @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+}
+
+input[type="checkbox"] {
+  @apply w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500;
+}
+
+textarea {
+  @apply resize-none;
+}
+</style>
+
+<script>
+function getCurrentLocation() {
+  const button = event.target.closest('button');
+  const originalText = button.innerHTML;
+  
+  // Show loading state
+  button.innerHTML = `
+    <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+    </svg>
+    Getting Location...
+  `;
+  button.disabled = true;
+  
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      function(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        
+        // Set the hidden latitude and longitude fields
+        document.getElementById('id_latitude').value = lat;
+        document.getElementById('id_longitude').value = lng;
+        
+        // Show success message
+        button.innerHTML = `
+          <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+          </svg>
+          Location Set!
+        `;
+        button.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+        button.classList.add('bg-green-500', 'hover:bg-green-600');
+        
+        // Reset after 2 seconds
+        setTimeout(() => {
+          button.innerHTML = originalText;
+          button.classList.remove('bg-green-500', 'hover:bg-green-600');
+          button.classList.add('bg-blue-500', 'hover:bg-blue-600');
+          button.disabled = false;
+        }, 2000);
+      },
+      function(error) {
+        console.error('Geolocation error:', error);
+        
+        // Show error message
+        button.innerHTML = `
+          <svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+          </svg>
+          Location Denied
+        `;
+        button.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+        button.classList.add('bg-red-500', 'hover:bg-red-600');
+        
+        // Reset after 2 seconds
+        setTimeout(() => {
+          button.innerHTML = originalText;
+          button.classList.remove('bg-red-500', 'hover:bg-red-600');
+          button.classList.add('bg-blue-500', 'hover:bg-blue-600');
+          button.disabled = false;
+        }, 2000);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 300000
+      }
+    );
+  } else {
+    alert('Geolocation is not supported by this browser.');
+    button.innerHTML = originalText;
+    button.disabled = false;
+  }
+}
+
+// Image preview functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const imageInput = document.querySelector('input[name="main_image"]');
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Check if it's an image file
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file (JPG, PNG, GIF, etc.)');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Create or update preview
+                    let preview = document.querySelector('.image-preview');
+                    if (!preview) {
+                        preview = document.createElement('div');
+                        preview.className = 'image-preview mt-2';
+                        imageInput.parentNode.appendChild(preview);
+                    }
+                    preview.innerHTML = `
+                        <p class="text-sm text-gray-600 mb-2">New image preview:</p>
+                        <img src="${e.target.result}" alt="Preview" class="w-32 h-32 object-cover rounded-lg border border-gray-200">
+                        <p class="text-xs text-green-600 mt-1">✓ Image ready to upload</p>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

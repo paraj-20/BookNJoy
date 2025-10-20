@@ -1,0 +1,36 @@
+{# Include this inside your turf detail page #}
+<div class="mb-4">
+  <h5 class="mb-2">Available Courts / Pitches</h5>
+  {% if turf.turf_units.all %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+      {% for u in turf.turf_units.all %}{% if u.is_active %}
+        <div class="col">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <strong>{{ u.name }}</strong>
+                {% if u.effective_price %}<span class="badge text-bg-success">₹ {{ u.effective_price|floatformat:0 }}/hr</span>{% endif %}
+              </div>
+              {% if u.description %}<p class="small text-secondary mt-2 mb-0">{{ u.description }}</p>{% endif %}
+            </div>
+          </div>
+        </div>
+      {% endif %}{% endfor %}
+    </div>
+  {% else %}
+    <div class="text-muted small">No sub-turfs added yet.</div>
+  {% endif %}
+</div>
+
+<div class="mb-4">
+  <h5 class="mb-2">Tournaments at this Turf</h5>
+  {% if turf.tournaments.all %}
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+      {% for t in turf.tournaments.all %}
+        <div class="col">{% include 'tournaments/partials/tournament_card.html' with t=t %}</div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-muted small">No tournaments yet.</div>
+  {% endif %}
+</div>

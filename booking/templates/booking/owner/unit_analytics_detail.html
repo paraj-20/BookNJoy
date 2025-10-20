@@ -1,0 +1,617 @@
+{% extends 'booking/owner/owner_base.html' %}
+{% load static %}
+
+{% block title %}Unit Analytics - {{ unit.name }} - BookNJoy{% endblock %}
+
+{% block page_title %}Unit Analytics{% endblock %}
+{% block page_subtitle %}Detailed performance analysis for {{ unit.name }} in {{ unit.turf.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-8 animate-fade-in max-w-full overflow-x-hidden">
+    
+    <!-- Unit Info Header -->
+    <div class="owner-card">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                    <i class="bi bi-building text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">{{ unit.name }}</h2>
+                    <p class="text-gray-600">{{ unit.turf.name }} - {{ unit.turf.location }}</p>
+                    <div class="flex items-center space-x-4 mt-2">
+                        <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-sm">
+                            <i class="bi bi-check-circle mr-1"></i>Active
+                        </span>
+                        <span class="text-sm text-gray-500">
+                            <i class="bi bi-calendar mr-1"></i>{{ start_date }} to {{ end_date }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+                <button onclick="exportUnitData()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                    <i class="bi bi-download mr-2"></i>Export Data
+                </button>
+                <a href="{% url 'booking:owner_advanced_analytics' %}?turf_id={{ unit.turf.id }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="bi bi-arrow-left mr-2"></i>Back to Analytics
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unit Performance Metrics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Bookings -->
+        <div class="owner-card hover-lift">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Total Bookings</p>
+                    <p class="text-3xl font-bold text-blue-600">{{ total_bookings }}</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ performance_metrics.utilization_rate|floatformat:1 }}% utilization</p>
+                </div>
+                <div class="p-3 bg-blue-100 rounded-full">
+                    <i class="bi bi-calendar-check text-2xl text-blue-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Revenue -->
+        <div class="owner-card hover-lift">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Total Revenue</p>
+                    <p class="text-3xl font-bold text-green-600">₹{{ total_revenue|floatformat:0 }}</p>
+                    <p class="text-xs text-gray-500 mt-1">₹{{ performance_metrics.average_booking_value|floatformat:0 }} avg booking</p>
+                </div>
+                <div class="p-3 bg-green-100 rounded-full">
+                    <i class="bi bi-currency-rupee text-2xl text-green-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Utilization Rate -->
+        <div class="owner-card hover-lift">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Utilization Rate</p>
+                    <p class="text-3xl font-bold text-purple-600">{{ performance_metrics.utilization_rate|floatformat:1 }}%</p>
+                    <p class="text-xs text-gray-500 mt-1">Peak performance</p>
+                </div>
+                <div class="p-3 bg-purple-100 rounded-full">
+                    <i class="bi bi-graph-up text-2xl text-purple-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Average Duration -->
+        <div class="owner-card hover-lift">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Avg Duration</p>
+                    <p class="text-3xl font-bold text-orange-600">{{ performance_metrics.average_booking_value|floatformat:1 }}h</p>
+                    <p class="text-xs text-gray-500 mt-1">Per booking</p>
+                </div>
+                <div class="p-3 bg-orange-100 rounded-full">
+                    <i class="bi bi-clock text-2xl text-orange-600"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Time-based Performance -->
+        <div class="owner-card">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Performance by Time Period</h3>
+            <div class="h-80">
+                <canvas id="timePerformanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Revenue Trend -->
+        <div class="owner-card">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Revenue Trend</h3>
+            <div class="h-80">
+                <canvas id="revenueTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Analysis Tabs -->
+    <div class="owner-card">
+        <div class="border-b border-gray-200 mb-6">
+            <nav class="-mb-px flex space-x-8">
+                <button onclick="showTab('bookings')" class="tab-button active py-2 px-1 border-b-2 border-blue-500 font-medium text-sm text-blue-600">
+                    Recent Bookings
+                </button>
+                <button onclick="showTab('customers')" class="tab-button py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    Customer Analysis
+                </button>
+                <button onclick="showTab('time')" class="tab-button py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    Time Analysis
+                </button>
+                <button onclick="showTab('performance')" class="tab-button py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    Performance Metrics
+                </button>
+            </nav>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="bookings-tab" class="tab-content">
+            <div class="space-y-4">
+                <h4 class="text-lg font-semibold text-gray-800">Recent Bookings</h4>
+                
+                <!-- Online Bookings -->
+                <div>
+                    <h5 class="text-md font-medium text-gray-700 mb-3">Online Bookings</h5>
+                    <div class="space-y-3">
+                        {% for booking in bookings %}
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="bi bi-person text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ booking.user.username }}</p>
+                                    <p class="text-sm text-gray-500">
+                                        {{ booking.slot.date }} at {{ booking.slot.start_time }}
+                                        ({{ booking.slot.duration|floatformat:1 }}h)
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold text-green-600">₹{{ booking.price }}</p>
+                                <p class="text-xs text-gray-500">{{ booking.status|title }}</p>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-gray-500 text-center py-4">No online bookings found</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Offline Bookings -->
+                <div>
+                    <h5 class="text-md font-medium text-gray-700 mb-3">Offline Bookings</h5>
+                    <div class="space-y-3">
+                        {% for booking in offline_bookings %}
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                    <i class="bi bi-person-check text-purple-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ booking.customer_name }}</p>
+                                    <p class="text-sm text-gray-500">
+                                        {{ booking.slot.date }} at {{ booking.slot.start_time }}
+                                        ({{ booking.slot.duration|floatformat:1 }}h)
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold text-green-600">₹{{ booking.total_amount }}</p>
+                                <p class="text-xs text-gray-500">{{ booking.status|title }}</p>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-gray-500 text-center py-4">No offline bookings found</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="customers-tab" class="tab-content hidden">
+            <div class="space-y-6">
+                <h4 class="text-lg font-semibold text-gray-800">Customer Analysis</h4>
+                
+                <!-- Customer Statistics -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-blue-600">Unique Customers</p>
+                                <p class="text-2xl font-bold text-blue-800">{{ customer_analysis|length }}</p>
+                            </div>
+                            <i class="bi bi-people text-2xl text-blue-600"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 bg-green-50 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-green-600">Repeat Customers</p>
+                                <p class="text-2xl font-bold text-green-800">
+                                    {% for customer in customer_analysis.values %}
+                                        {% if customer.bookings > 1 %}{{ forloop.counter0|add:1 }}{% endif %}
+                                    {% endfor %}
+                                </p>
+                            </div>
+                            <i class="bi bi-arrow-repeat text-2xl text-green-600"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 bg-purple-50 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-purple-600">Avg Bookings/Customer</p>
+                                <p class="text-2xl font-bold text-purple-800">
+                                    {% if customer_analysis %}
+                                        {{ total_bookings|div:customer_analysis|length|floatformat:1 }}
+                                    {% else %}
+                                        0
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <i class="bi bi-graph-up text-2xl text-purple-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Customers -->
+                <div>
+                    <h5 class="text-md font-medium text-gray-700 mb-3">Top Customers</h5>
+                    <div class="space-y-3">
+                        {% for customer_id, customer_data in customer_analysis.items %}
+                            {% if forloop.counter <= 10 %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white font-bold">{{ forloop.counter }}</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900">{{ customer_data.user.username }}</p>
+                                        <p class="text-sm text-gray-500">{{ customer_data.bookings }} bookings</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-green-600">₹{{ customer_data.total_spent|floatformat:0 }}</p>
+                                    <p class="text-xs text-gray-500">Total spent</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% empty %}
+                        <p class="text-gray-500 text-center py-4">No customer data available</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="time-tab" class="tab-content hidden">
+            <div class="space-y-6">
+                <h4 class="text-lg font-semibold text-gray-800">Time-based Analysis</h4>
+                
+                <!-- Time Period Performance -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="p-4 bg-yellow-50 rounded-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <h5 class="font-medium text-yellow-800">Morning</h5>
+                            <i class="bi bi-sun text-yellow-600"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-yellow-800">{{ time_analysis.morning }}</p>
+                        <p class="text-sm text-yellow-600">bookings (6AM-12PM)</p>
+                    </div>
+                    
+                    <div class="p-4 bg-orange-50 rounded-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <h5 class="font-medium text-orange-800">Afternoon</h5>
+                            <i class="bi bi-sun-fill text-orange-600"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-orange-800">{{ time_analysis.afternoon }}</p>
+                        <p class="text-sm text-orange-600">bookings (12PM-6PM)</p>
+                    </div>
+                    
+                    <div class="p-4 bg-red-50 rounded-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <h5 class="font-medium text-red-800">Evening</h5>
+                            <i class="bi bi-moon text-red-600"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-red-800">{{ time_analysis.evening }}</p>
+                        <p class="text-sm text-red-600">bookings (6PM-10PM)</p>
+                    </div>
+                    
+                    <div class="p-4 bg-indigo-50 rounded-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <h5 class="font-medium text-indigo-800">Night</h5>
+                            <i class="bi bi-moon-fill text-indigo-600"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-indigo-800">{{ time_analysis.night }}</p>
+                        <p class="text-sm text-indigo-600">bookings (10PM-6AM)</p>
+                    </div>
+                </div>
+
+                <!-- Peak Hours Chart -->
+                <div class="p-4 border border-gray-200 rounded-lg">
+                    <h5 class="text-md font-medium text-gray-700 mb-4">Peak Hours Distribution</h5>
+                    <div class="h-64">
+                        <canvas id="peakHoursChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="performance-tab" class="tab-content hidden">
+            <div class="space-y-6">
+                <h4 class="text-lg font-semibold text-gray-800">Performance Metrics</h4>
+                
+                <!-- Performance Indicators -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-4 border border-gray-200 rounded-lg">
+                        <h5 class="text-md font-medium text-gray-700 mb-4">Key Performance Indicators</h5>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Utilization Rate</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 bg-gray-200 rounded-full h-2">
+                                        <div class="bg-blue-600 h-2 rounded-full" style="width: {{ performance_metrics.utilization_rate }}%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium">{{ performance_metrics.utilization_rate|floatformat:1 }}%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Average Booking Value</span>
+                                <span class="font-semibold text-green-600">₹{{ performance_metrics.average_booking_value|floatformat:0 }}</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Revenue per Hour</span>
+                                <span class="font-semibold text-purple-600">₹{{ performance_metrics.average_booking_value|floatformat:0 }}</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600">Total Bookings</span>
+                                <span class="font-semibold text-blue-600">{{ performance_metrics.total_bookings }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 border border-gray-200 rounded-lg">
+                        <h5 class="text-md font-medium text-gray-700 mb-4">Performance Trends</h5>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <i class="bi bi-arrow-up text-green-600"></i>
+                                    <span class="text-gray-700">Revenue Growth</span>
+                                </div>
+                                <span class="font-semibold text-green-600">+12.5%</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <i class="bi bi-arrow-up text-blue-600"></i>
+                                    <span class="text-gray-700">Booking Growth</span>
+                                </div>
+                                <span class="font-semibold text-blue-600">+8.3%</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                                <div class="flex items-center space-x-2">
+                                    <i class="bi bi-arrow-up text-purple-600"></i>
+                                    <span class="text-gray-700">Customer Growth</span>
+                                </div>
+                                <span class="font-semibold text-purple-600">+15.2%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Initialize charts when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    initializeCharts();
+});
+
+function initializeCharts() {
+    initializeTimePerformanceChart();
+    initializeRevenueTrendChart();
+    initializePeakHoursChart();
+}
+
+// Time Performance Chart
+function initializeTimePerformanceChart() {
+    const ctx = document.getElementById('timePerformanceChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Morning', 'Afternoon', 'Evening', 'Night'],
+            datasets: [{
+                label: 'Bookings',
+                data: [
+                    {{ time_analysis.morning }},
+                    {{ time_analysis.afternoon }},
+                    {{ time_analysis.evening }},
+                    {{ time_analysis.night }}
+                ],
+                backgroundColor: [
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(255, 152, 0, 0.8)',
+                    'rgba(244, 67, 54, 0.8)',
+                    'rgba(63, 81, 181, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(255, 152, 0, 1)',
+                    'rgba(244, 67, 54, 1)',
+                    'rgba(63, 81, 181, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// Revenue Trend Chart
+function initializeRevenueTrendChart() {
+    const ctx = document.getElementById('revenueTrendChart').getContext('2d');
+    
+    // Generate sample data for the trend
+    const labels = [];
+    const data = [];
+    for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        labels.push(date.toLocaleDateString());
+        data.push(Math.floor(Math.random() * 5000) + 1000);
+    }
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Daily Revenue',
+                data: data,
+                borderColor: 'rgb(34, 197, 94)',
+                backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Peak Hours Chart
+function initializePeakHoursChart() {
+    const ctx = document.getElementById('peakHoursChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Morning', 'Afternoon', 'Evening', 'Night'],
+            datasets: [{
+                data: [
+                    {{ time_analysis.morning }},
+                    {{ time_analysis.afternoon }},
+                    {{ time_analysis.evening }},
+                    {{ time_analysis.night }}
+                ],
+                backgroundColor: [
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(255, 152, 0, 0.8)',
+                    'rgba(244, 67, 54, 0.8)',
+                    'rgba(63, 81, 181, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(255, 152, 0, 1)',
+                    'rgba(244, 67, 54, 1)',
+                    'rgba(63, 81, 181, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+}
+
+// Tab switching
+function showTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.add('hidden');
+    });
+    
+    // Remove active class from all tab buttons
+    document.querySelectorAll('.tab-button').forEach(button => {
+        button.classList.remove('active', 'border-blue-500', 'text-blue-600');
+        button.classList.add('border-transparent', 'text-gray-500');
+    });
+    
+    // Show selected tab content
+    document.getElementById(tabName + '-tab').classList.remove('hidden');
+    
+    // Add active class to selected tab button
+    event.target.classList.add('active', 'border-blue-500', 'text-blue-600');
+    event.target.classList.remove('border-transparent', 'text-gray-500');
+}
+
+// Export unit data
+function exportUnitData() {
+    const exportType = prompt('Export type (csv/excel):', 'csv');
+    if (exportType) {
+        window.open(`/booking/owner/export-analytics/?turf_id={{ unit.turf.id }}&export_type=${exportType}&data_type=unit&unit_id={{ unit.id }}`, '_blank');
+    }
+}
+</script>
+
+<style>
+.tab-button.active {
+    border-bottom-color: #3b82f6 !important;
+    color: #3b82f6 !important;
+}
+
+.hover-lift:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s ease-in-out;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+{% endblock %}

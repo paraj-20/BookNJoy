@@ -1,0 +1,664 @@
+{% extends 'booking/base.html' %}
+
+{% block hero %}
+<!-- Modern Hero Section -->
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+  <!-- Animated Background -->
+  <div class="absolute inset-0">
+    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.05"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-30"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-pink-600/20"></div>
+  </div>
+  
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <!-- Floating Badge -->
+    <div class="flex justify-center mb-8 pt-8">
+      <div class="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-md border border-white/20 text-white text-sm font-medium rounded-full shadow-2xl animate-bounce">
+        <div class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></div>
+        <span>Live • {{ stats.formatted_bookings }} Active Bookings</span>
+      </div>
+    </div>
+    
+    <!-- Main Headline -->
+    <h1 class="text-5xl sm:text-6xl lg:text-8xl font-black text-white leading-none mb-8 tracking-tight">
+      <span class="block">Book Your</span>
+      <span class="block text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600">
+        Perfect Turf
+      </span>
+      <span class="block">Today</span>
+    </h1>
+    
+    <!-- Subheadline -->
+    <p class="text-xl sm:text-2xl lg:text-3xl text-gray-300 max-w-4xl mx-auto mb-12 leading-relaxed font-light">
+      Discover premium sports facilities, book instantly, and play your favorite games. 
+      <span class="text-cyan-400 font-medium">No more waiting, no more hassle.</span>
+    </p>
+    
+    <!-- CTA Buttons -->
+    {% if user.is_authenticated %}
+      <!-- For logged-in users: Only show centered Explore Turfs button -->
+      <div class="flex justify-center mb-16">
+        <a href="{% url 'booking:home' %}" class="group relative inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-lg font-bold rounded-2xl hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-4 focus:ring-cyan-500/50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+          <span class="relative z-10 flex items-center">
+            <svg class="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-2.293 2.293a1 1 0 101.414 1.414l4-4a1 1 0 000-1.414l-4-4a1 1 0 00-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+            Explore Turfs
+          </span>
+          <div class="absolute inset-0 bg-gradient-to-r from-cyan-600 to-blue-700 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        </a>
+      </div>
+    {% else %}
+      <!-- For non-logged-in users: Show both buttons -->
+      <div class="flex flex-col sm:flex-row gap-6 justify-center mb-16">
+        <a href="{% url 'booking:home' %}" class="group relative inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-lg font-bold rounded-2xl hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-4 focus:ring-cyan-500/50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+          <span class="relative z-10 flex items-center">
+            <svg class="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-2.293 2.293a1 1 0 101.414 1.414l4-4a1 1 0 000-1.414l-4-4a1 1 0 00-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+            Explore Turfs
+          </span>
+          <div class="absolute inset-0 bg-gradient-to-r from-cyan-600 to-blue-700 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        </a>
+        
+        <a href="{% url 'booking:signup' %}" class="group relative inline-flex items-center justify-center px-8 py-4 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white text-lg font-bold rounded-2xl hover:bg-white/20 hover:border-white/50 focus:outline-none focus:ring-4 focus:ring-white/30 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+          <span class="relative z-10 flex items-center">
+            <svg class="w-6 h-6 mr-3 group-hover:scale-110 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+            </svg>
+            Get Started
+          </span>
+        </a>
+      </div>
+    {% endif %}
+    
+  </div>
+  
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- Live Stats Section -->
+<section class="py-16 bg-gradient-to-r from-slate-800 via-gray-800 to-slate-900 relative overflow-hidden">
+  <!-- Background Pattern -->
+  <div class="absolute inset-0 opacity-10">
+    <div class="absolute inset-0" style="background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+  </div>
+  
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Section Title -->
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-2">
+        Live Insights
+      </h2>
+      <p class="text-gray-400 text-sm md:text-base">
+        Real-time platform statistics
+      </p>
+    </div>
+    
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-5xl mx-auto">
+      <!-- Active Turfs -->
+      <div class="text-center group live-insights-card">
+        <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl p-8 hover:bg-white/15 transition-all duration-500 transform hover:-translate-y-3 hover:scale-105 shadow-2xl">
+          <div class="text-4xl md:text-5xl font-black text-cyan-400 mb-3 group-hover:scale-110 transition-transform duration-300 count-number" data-target="{{ stats.turfs }}">
+            {{ stats.turfs }}+
+          </div>
+          <div class="text-gray-300 text-lg font-semibold">Active Turfs</div>
+        </div>
+      </div>
+      
+      <!-- Happy Players -->
+      <div class="text-center group live-insights-card">
+        <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl p-8 hover:bg-white/15 transition-all duration-500 transform hover:-translate-y-3 hover:scale-105 shadow-2xl">
+          <div class="text-4xl md:text-5xl font-black text-purple-400 mb-3 group-hover:scale-110 transition-transform duration-300 count-number" data-target="{{ stats.users }}">
+            {{ stats.users }}+
+          </div>
+          <div class="text-gray-300 text-lg font-semibold">Happy Players</div>
+        </div>
+      </div>
+      
+      <!-- Cities -->
+      <div class="text-center group live-insights-card">
+        <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl p-8 hover:bg-white/15 transition-all duration-500 transform hover:-translate-y-3 hover:scale-105 shadow-2xl">
+          <div class="text-4xl md:text-5xl font-black text-blue-400 mb-3 group-hover:scale-110 transition-transform duration-300 count-number" data-target="{{ stats.cities }}">
+            {{ stats.cities }}+
+          </div>
+          <div class="text-gray-300 text-lg font-semibold">Cities</div>
+        </div>
+      </div>
+      
+      <!-- 24/7 Support -->
+      <div class="text-center group live-insights-card">
+        <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl p-8 hover:bg-white/15 transition-all duration-500 transform hover:-translate-y-3 hover:scale-105 shadow-2xl relative">
+          <!-- Live indicator in top right corner -->
+          <div class="absolute top-4 right-4 flex items-center text-xs text-green-400">
+            <div class="w-2 h-2 bg-green-400 rounded-full mr-1 animate-pulse"></div>
+            <span>Live</span>
+          </div>
+          <div class="text-4xl md:text-5xl font-black text-pink-400 mb-3 group-hover:scale-110 transition-transform duration-300 count-number">
+            24/7
+          </div>
+          <div class="text-gray-300 text-lg font-semibold">Support</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Dynamic Categories Section -->
+<section id="categories" class="py-24 bg-gradient-to-br from-gray-50 via-white to-blue-50/30">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-20">
+      <h2 class="text-4xl lg:text-5xl font-black text-gray-900 mb-6">
+        Choose Your
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Sport</span>
+      </h2>
+      <p class="text-xl lg:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+        From cricket to football, tennis to badminton - we have premium facilities for every sport you love
+      </p>
+    </div>
+    
+    <!-- Categories Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+      {% for category in categories %}
+      <a href="{% url 'booking:home' %}?category={{ category.slug }}" class="group relative overflow-hidden rounded-3xl bg-white shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-4">
+        <!-- Category Image -->
+        <div class="relative h-64 overflow-hidden">
+          {% if category.hero_image %}
+            <img src="{{ category.hero_image }}" alt="{{ category.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';">
+          {% else %}
+            <img src="{{ category.img }}" alt="{{ category.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';">
+          {% endif %}
+          
+          <!-- Gradient Overlay -->
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+          
+          <!-- Category Badge -->
+          <div class="absolute top-4 left-4">
+            <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg">
+              {{ category.name }}
+            </span>
+          </div>
+          
+          <!-- Hover Effect -->
+          <div class="absolute inset-0 bg-gradient-to-t from-cyan-500/20 to-blue-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+        </div>
+        
+        <!-- Category Content -->
+        <div class="p-8">
+          <h3 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-blue-600 transition-colors duration-300">
+            {{ category.name }}
+          </h3>
+          <p class="text-gray-600 leading-relaxed mb-6">
+            Discover premium {{ category.name|lower }} turfs with world-class facilities. Book instantly and enjoy your game with our seamless booking system.
+          </p>
+          
+          <!-- Action Button -->
+          <div class="flex items-center justify-between">
+            <span class="text-blue-600 font-semibold group-hover:text-blue-700 transition-colors duration-300">
+              Explore {{ category.name }}
+            </span>
+            <div class="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+              <svg class="w-5 h-5 text-white group-hover:translate-x-1 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Hover Border Effect -->
+        <div class="absolute inset-0 rounded-3xl border-2 border-transparent group-hover:border-blue-500/50 transition-all duration-500"></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-24 bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-20">
+      <h2 class="text-4xl lg:text-5xl font-black text-white mb-6">
+        Why Choose
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">{{ BRAND_NAME }}?</span>
+      </h2>
+      <p class="text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+        Experience the future of sports facility booking with cutting-edge technology and unmatched convenience
+      </p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+      <!-- Feature 1 -->
+      <div class="group bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-8 hover:bg-white/10 hover:border-white/20 transition-all duration-500 transform hover:-translate-y-2">
+        <div class="w-20 h-20 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-3xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-500">
+          <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-white mb-4">Smart Location</h3>
+        <p class="text-gray-300 leading-relaxed">
+          Find turfs near you with real-time GPS tracking. Get accurate directions and see what's available in your area.
+        </p>
+      </div>
+      
+      <!-- Feature 2 -->
+      <div class="group bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-8 hover:bg-white/10 hover:border-white/20 transition-all duration-500 transform hover:-translate-y-2">
+        <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-3xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-500">
+          <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-white mb-4">Instant Booking</h3>
+        <p class="text-gray-300 leading-relaxed">
+          Book your preferred time slot in seconds. No more phone calls or waiting - secure your turf instantly.
+        </p>
+      </div>
+      
+      <!-- Feature 3 -->
+      <div class="group bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-8 hover:bg-white/10 hover:border-white/20 transition-all duration-500 transform hover:-translate-y-2">
+        <div class="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-600 rounded-3xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-500">
+          <svg class="w-10 h-10 text-white flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm2 2a1 1 0 000 2h8a1 1 0 100-2H6zm0 4a1 1 0 000 2h4a1 1 0 100-2H6z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-white mb-4">Secure Payments</h3>
+        <p class="text-gray-300 leading-relaxed">
+          Multiple payment options with bank-grade security. Pay online or at the venue - your choice.
+        </p>
+      </div>
+      
+      <!-- Feature 4 -->
+      <div class="group bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-8 hover:bg-white/10 hover:border-white/20 transition-all duration-500 transform hover:-translate-y-2">
+        <div class="w-20 h-20 bg-gradient-to-br from-orange-500 to-red-600 rounded-3xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-500">
+          <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-white mb-4">OTP Security</h3>
+        <p class="text-gray-300 leading-relaxed">
+          Enhanced security with OTP verification. Your account is protected with industry-standard authentication.
+        </p>
+      </div>
+      
+      <!-- Feature 5 -->
+      <div class="group bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-8 hover:bg-white/10 hover:border-white/20 transition-all duration-500 transform hover:-translate-y-2">
+        <div class="w-20 h-20 bg-gradient-to-br from-red-500 to-pink-600 rounded-3xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-500">
+          <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-white mb-4">User Management</h3>
+        <p class="text-gray-300 leading-relaxed">
+          Complete control over your bookings, history, and preferences. Manage everything from one dashboard.
+        </p>
+      </div>
+      
+      <!-- Feature 6 -->
+      <div class="group bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-8 hover:bg-white/10 hover:border-white/20 transition-all duration-500 transform hover:-translate-y-2">
+        <div class="w-20 h-20 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-3xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-500">
+          <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-white mb-4">Analytics</h3>
+        <p class="text-gray-300 leading-relaxed">
+          Track your playing history, analyze performance, and get insights into your favorite turfs.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-24 bg-gradient-to-br from-gray-50 via-white to-blue-50/30">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-20">
+      <h2 class="text-4xl lg:text-5xl font-black text-gray-900 mb-6">
+        How It
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Works</span>
+      </h2>
+      <p class="text-xl lg:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+        Get started in just three simple steps. From discovery to playing, we've made the process seamless.
+      </p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-16">
+      <!-- Step 1 -->
+      <div class="text-center relative">
+        <div class="relative z-10">
+          <div class="w-24 h-24 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-8 text-white text-3xl font-black shadow-2xl">
+            1
+          </div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-4">Find Your Turf</h3>
+          <p class="text-gray-600 text-lg leading-relaxed">
+            Browse through our curated list of premium turfs. Filter by location, sport type, and availability.
+          </p>
+        </div>
+      </div>
+      
+      <!-- Step 2 -->
+      <div class="text-center relative">
+        <div class="relative z-10">
+          <div class="w-24 h-24 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-8 text-white text-3xl font-black shadow-2xl">
+            2
+          </div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-4">Book Your Slot</h3>
+          <p class="text-gray-600 text-lg leading-relaxed">
+            Choose your preferred time slot and book instantly. Secure payment ensures hassle-free experience.
+          </p>
+        </div>
+      </div>
+      
+      <!-- Step 3 -->
+      <div class="text-center">
+        <div class="w-24 h-24 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-8 text-white text-3xl font-black shadow-2xl">
+          3
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 mb-4">Play & Enjoy</h3>
+        <p class="text-gray-600 text-lg leading-relaxed">
+          Arrive at your scheduled time and enjoy your game. All details are sent to your phone.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Owner Registration CTA Section -->
+<section class="py-24 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h2 class="text-4xl lg:text-5xl font-black text-white mb-8">Own a Turf? Join Us!</h2>
+    <p class="text-xl lg:text-2xl text-emerald-100 mb-12 max-w-3xl mx-auto leading-relaxed">
+      Register as a turf owner and start managing your facilities with our powerful booking platform. 
+      Increase revenue and streamline operations.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-6 justify-center">
+      <a href="{% url 'booking:owner_signup' %}" class="group relative inline-flex items-center justify-center px-10 py-5 bg-white text-emerald-600 text-xl font-bold rounded-2xl hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-white/30 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+        <span class="relative z-10 flex items-center">
+          <svg class="w-6 h-6 mr-3 group-hover:scale-110 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2H4zm2 4a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm0 4a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm0 4a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1z" clip-rule="evenodd"/>
+          </svg>
+          Register as Owner
+        </span>
+      </a>
+      <a href="{% url 'booking:owner_home' %}" class="group inline-flex items-center justify-center px-10 py-5 border-2 border-white text-white text-xl font-bold rounded-2xl hover:bg-white hover:text-emerald-600 focus:outline-none focus:ring-4 focus:ring-white/30 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+        Owner Dashboard
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+<!-- Advertisement Popup -->
+<div id="advertisement-popup" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full mx-4 shadow-2xl transform transition-all duration-300 scale-95 opacity-0" id="popup-content">
+        <!-- Close Button -->
+        <button id="close-ad-popup" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors duration-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+        
+        <!-- Advertisement Content -->
+        <div class="p-6 text-center">
+            <!-- Image -->
+            <div class="w-48 h-48 mx-auto mb-4 rounded-2xl overflow-hidden bg-gray-100">
+                <img id="ad-image" src="" alt="Advertisement" class="w-full h-full object-cover">
+            </div>
+            
+            <!-- Title -->
+            <h3 id="ad-title" class="text-xl font-bold text-gray-800 mb-2"></h3>
+            
+            <!-- Description -->
+            <p id="ad-description" class="text-gray-600 mb-4"></p>
+            
+            <!-- Promo Code -->
+            <div id="promo-code-section" class="hidden">
+                <div class="bg-gradient-to-r from-yellow-400 to-orange-500 rounded-xl p-3 mb-4">
+                    <p class="text-sm text-gray-700 font-medium mb-1">Use Promo Code:</p>
+                    <p id="promo-code" class="text-lg font-bold text-gray-800 tracking-wider"></p>
+                </div>
+            </div>
+            
+            <!-- Timer -->
+            <div class="text-sm text-gray-500">
+                <span id="timer-text">This offer will disappear in </span>
+                <span id="timer-countdown" class="font-bold text-blue-600">10</span>
+                <span> seconds</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Advertisement Popup Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    let timer;
+    let countdown = 10;
+    
+    // Function to show advertisement popup
+    function showAdvertisementPopup(adData) {
+        const popup = document.getElementById('advertisement-popup');
+        const popupContent = document.getElementById('popup-content');
+        const adImage = document.getElementById('ad-image');
+        const adTitle = document.getElementById('ad-title');
+        const adDescription = document.getElementById('ad-description');
+        const promoCodeSection = document.getElementById('promo-code-section');
+        const promoCode = document.getElementById('promo-code');
+        const timerCountdown = document.getElementById('timer-countdown');
+        
+        // Set advertisement content
+        if (adData.image_url) {
+            adImage.src = adData.image_url;
+            adImage.style.display = 'block';
+        } else {
+            adImage.style.display = 'none';
+        }
+        
+        adTitle.textContent = adData.title;
+        adDescription.textContent = adData.description;
+        
+        // Show/hide promo code section
+        if (adData.promo_code) {
+            promoCode.textContent = adData.promo_code;
+            promoCodeSection.classList.remove('hidden');
+        } else {
+            promoCodeSection.classList.add('hidden');
+        }
+        
+        // Show popup with animation
+        popup.classList.remove('hidden');
+        setTimeout(() => {
+            popupContent.classList.remove('scale-95', 'opacity-0');
+            popupContent.classList.add('scale-100', 'opacity-100');
+        }, 100);
+        
+        // Start countdown timer
+        countdown = 10;
+        timerCountdown.textContent = countdown;
+        
+        timer = setInterval(() => {
+            countdown--;
+            timerCountdown.textContent = countdown;
+            
+            if (countdown <= 0) {
+                hideAdvertisementPopup();
+            }
+        }, 1000);
+    }
+    
+    // Function to hide advertisement popup
+    function hideAdvertisementPopup() {
+        const popup = document.getElementById('advertisement-popup');
+        const popupContent = document.getElementById('popup-content');
+        
+        clearInterval(timer);
+        
+        // Hide popup with animation
+        popupContent.classList.add('scale-95', 'opacity-0');
+        popupContent.classList.remove('scale-100', 'opacity-100');
+        
+        setTimeout(() => {
+            popup.classList.add('hidden');
+        }, 300);
+    }
+    
+    // Close button event listener
+    document.getElementById('close-ad-popup').addEventListener('click', hideAdvertisementPopup);
+    
+    // Close on escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            hideAdvertisementPopup();
+        }
+    });
+    
+    // Close on background click
+    document.getElementById('advertisement-popup').addEventListener('click', function(e) {
+        if (e.target === this) {
+            hideAdvertisementPopup();
+        }
+    });
+    
+    // Check for active advertisement after page load
+    setTimeout(() => {
+        fetch('{% url "booking:get_advertisement" %}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.advertisement) {
+                    showAdvertisementPopup(data.advertisement);
+                }
+            })
+            .catch(error => {
+                console.log('No advertisement to show or error occurred:', error);
+            });
+    }, 2000); // Show after 2 seconds of page load
+});
+</script>
+
+<!-- Smooth Counting Animation Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Debug: Log the stats data
+  console.log('Stats data:', {
+    turfs: {{ stats.turfs|default:0 }},
+    users: {{ stats.users|default:0 }},
+    cities: {{ stats.cities|default:0 }}
+  });
+  
+  // Debug: Check all count-number elements immediately
+  const countElements = document.querySelectorAll('.count-number');
+  console.log('Found count elements:', countElements.length);
+  countElements.forEach((el, index) => {
+    console.log(`Element ${index}:`, {
+      textContent: el.textContent,
+      dataTarget: el.getAttribute('data-target'),
+      parentText: el.closest('.live-insights-card').querySelector('.text-gray-300').textContent
+    });
+  });
+  
+  // Test animation immediately
+  console.log('Testing immediate animation...');
+  setTimeout(() => {
+    console.log('Starting immediate test animation');
+    const testElement = document.querySelector('.count-number[data-target="3"]');
+    if (testElement) {
+      console.log('Found test element, starting animation');
+      testElement.textContent = '0+';
+      animateCount(testElement, 3, 2000);
+    } else {
+      console.log('Test element not found');
+    }
+  }, 1000);
+  // Function to animate counting with improved smoothness
+  function animateCount(element, targetValue, duration = 3000) {
+    const startValue = 0;
+    const startTime = performance.now();
+    
+    console.log('Starting count animation from', startValue, 'to', targetValue);
+    
+    function updateCount(currentTime) {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      
+      // Improved easing function for smoother animation
+      const easeOutCubic = 1 - Math.pow(1 - progress, 3);
+      const currentValue = Math.floor(startValue + (targetValue - startValue) * easeOutCubic);
+      
+      element.textContent = currentValue + '+';
+      
+      if (progress < 1) {
+        requestAnimationFrame(updateCount);
+      } else {
+        // Ensure final value is set correctly
+        element.textContent = targetValue + '+';
+        console.log('Animation completed for', targetValue);
+      }
+    }
+    
+    requestAnimationFrame(updateCount);
+  }
+  
+  // Special animation for 24/7 support with improved smoothness
+  function animateSupport(element, duration = 3000) {
+    const startTime = performance.now();
+    
+    console.log('Starting support animation');
+    
+    function updateSupport(currentTime) {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      
+      // Improved easing function for smoother animation
+      const easeOutCubic = 1 - Math.pow(1 - progress, 3);
+      const currentValue = Math.floor(24 * easeOutCubic);
+      
+      element.textContent = currentValue + '/7';
+      
+      if (progress < 1) {
+        requestAnimationFrame(updateSupport);
+      } else {
+        // Ensure final value is set correctly
+        element.textContent = '24/7';
+        console.log('Support animation completed');
+      }
+    }
+    
+    requestAnimationFrame(updateSupport);
+  }
+  
+  // Simplified animation trigger
+  setTimeout(() => {
+    console.log('=== STARTING MAIN ANIMATION ===');
+    const cards = document.querySelectorAll('.live-insights-card');
+    console.log('Found cards:', cards.length);
+    
+    cards.forEach((card, index) => {
+      const numberElement = card.querySelector('.count-number');
+      const cardText = card.querySelector('.text-gray-300').textContent.toLowerCase();
+      
+      console.log(`Processing Card ${index}:`, {
+        text: cardText,
+        element: numberElement,
+        currentText: numberElement ? numberElement.textContent : 'null',
+        dataTarget: numberElement ? numberElement.getAttribute('data-target') : 'null'
+      });
+      
+      if (numberElement) {
+        // Reset to 0 first
+        if (cardText.includes('support')) {
+          numberElement.textContent = '0/7';
+          console.log('Starting support animation');
+          animateSupport(numberElement);
+        } else {
+          numberElement.textContent = '0+';
+          const targetValue = parseInt(numberElement.getAttribute('data-target'));
+          console.log('Target value:', targetValue);
+          if (targetValue && targetValue > 0) {
+            console.log('Starting count animation to', targetValue);
+            animateCount(numberElement, targetValue);
+          }
+        }
+      }
+    });
+  }, 3000); // Start after 3 seconds
+});
+</script> 

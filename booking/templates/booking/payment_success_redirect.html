@@ -1,0 +1,148 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}Payment Successful - BookNJoy{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .success-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        padding: 3rem;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        animation: slideUp 0.6s ease-out;
+    }
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .success-icon {
+        width: 80px;
+        height: 80px;
+        background: #10b981;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.05);
+        }
+    }
+    .countdown {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #10b981;
+        margin: 1rem 0;
+    }
+    .redirect-info {
+        background: #f3f4f6;
+        border-radius: 10px;
+        padding: 1rem;
+        margin: 1.5rem 0;
+        font-size: 0.9rem;
+        color: #6b7280;
+    }
+    .manual-redirect-btn {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 1rem;
+    }
+    .manual-redirect-btn:hover {
+        background: #2563eb;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-icon">
+            <svg width="40" height="40" fill="white" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            </svg>
+        </div>
+        
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">Payment Successful!</h1>
+        <p class="text-lg text-gray-600 mb-6">{{ message }}</p>
+        
+        <div class="redirect-info">
+            <p>You will be automatically redirected to your bookings in:</p>
+            <div class="countdown" id="countdown">{{ redirect_delay }}</div>
+        </div>
+        
+        <div class="space-y-3">
+            <a href="{{ redirect_url }}" class="manual-redirect-btn">
+                Go to My Bookings Now
+            </a>
+            <br>
+            <a href="{% url 'booking:home' %}" class="text-blue-600 hover:text-blue-800 underline">
+                Back to Home
+            </a>
+        </div>
+        
+        {% if bookings %}
+        <div class="mt-6 p-4 bg-green-50 rounded-lg">
+            <h3 class="font-semibold text-green-800 mb-2">Booking Summary</h3>
+            <p class="text-sm text-green-700">
+                {{ bookings|length }} booking{{ bookings|length|pluralize }} confirmed
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+let countdown = {{ redirect_delay }};
+const countdownElement = document.getElementById('countdown');
+
+const timer = setInterval(() => {
+    countdown--;
+    countdownElement.textContent = countdown;
+    
+    if (countdown <= 0) {
+        clearInterval(timer);
+        window.location.href = '{{ redirect_url }}';
+    }
+}, 1000);
+
+// Allow manual redirect
+document.querySelector('.manual-redirect-btn').addEventListener('click', function(e) {
+    e.preventDefault();
+    clearInterval(timer);
+    window.location.href = '{{ redirect_url }}';
+});
+</script>
+{% endblock %}

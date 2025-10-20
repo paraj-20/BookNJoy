@@ -1,0 +1,421 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Admin Pricing Management{% endblock %}
+
+{% block extrahead %}
+<style>
+    .session-morning { @apply bg-yellow-100 text-yellow-800; }
+    .session-afternoon { @apply bg-orange-100 text-orange-800; }
+    .session-evening { @apply bg-red-100 text-red-800; }
+    .session-night { @apply bg-gray-100 text-gray-800; }
+    .day-type-weekday { @apply bg-blue-100 text-blue-800; }
+    .day-type-weekend { @apply bg-pink-100 text-pink-800; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 text-white py-12">
+  <div class="container mx-auto px-4">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+      <div class="mb-6 lg:mb-0">
+        <h1 class="text-3xl lg:text-4xl font-bold mb-2">💰 Admin Pricing Management</h1>
+        <p class="text-pink-100 text-lg">Manage pricing for all turfs across the platform</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-4">
+        <a href="{% url 'booking:admin_pricing_add' %}" class="btn btn-primary hover-lift">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+          Add Pricing Entry
+        </a>
+        <a href="{% url 'booking:admin_home' %}" class="btn btn-secondary hover-lift">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          Back to Admin Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bg-gray-50 min-h-screen py-8">
+  <div class="container mx-auto px-4">
+    <div class="max-w-7xl mx-auto">
+      
+      <!-- Filter Section -->
+      <div class="admin-card mb-8">
+        <div class="admin-card-header bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+          <h3 class="admin-card-title text-white">🔍 Filter & Search</h3>
+          <p class="admin-card-subtitle text-indigo-100">Filter pricing entries by various criteria</p>
+        </div>
+        <div class="admin-card-body">
+          <form method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="form-label">Search:</label>
+              <input type="text" name="search" value="{{ search_query }}" placeholder="Search pricing..." class="form-input">
+            </div>
+            <div>
+              <label class="form-label">Turf:</label>
+              <select name="turf" class="form-select">
+                <option value="">All Turfs</option>
+                {% for turf in all_turfs %}
+                  <option value="{{ turf.id }}" {% if turf_filter == turf.id|stringformat:"s" %}selected{% endif %}>
+                    {{ turf.name }} ({{ turf.owner.username }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Session:</label>
+              <select name="session" class="form-select">
+                <option value="">All Sessions</option>
+                {% for session in all_sessions %}
+                  <option value="{{ session.id }}" {% if session_filter == session.id|stringformat:"s" %}selected{% endif %}>
+                    {{ session.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="md:col-span-2 lg:col-span-3 flex gap-2">
+              <button type="submit" class="btn btn-primary hover-lift">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                Apply Filters
+              </button>
+              <a href="{% url 'booking:admin_pricing_management' %}" class="btn btn-secondary hover-lift">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Clear Filters
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Statistics -->
+      <div class="stats-grid responsive-grid-4 mb-8">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-title">Total Pricing Rules</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-card-value">{{ pricing_entries|length }}</div>
+          <div class="stat-card-change">Active rules</div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-title">Unique Turfs</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-card-value">
+            {% regroup pricing_entries by unit.turf as turf_groups %}
+            {{ turf_groups|length }}
+          </div>
+          <div class="stat-card-change">With pricing</div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-title">Unique Units</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-card-value">
+            {% regroup pricing_entries by unit as unit_groups %}
+            {{ unit_groups|length }}
+          </div>
+          <div class="stat-card-change">Configured</div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-title">Avg Price</div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="stat-card-value">
+            ₹{% for entry in pricing_entries %}{% if forloop.first %}{{ entry.price|floatformat:0 }}{% endif %}{% empty %}0{% endfor %}
+          </div>
+          <div class="stat-card-change">Per hour</div>
+        </div>
+      </div>
+
+      <!-- Pricing Rules List -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">All Pricing Rules</h3>
+          <p class="admin-card-subtitle">Manage pricing entries across all turfs</p>
+        </div>
+        <div class="admin-card-body p-0">
+          {% if pricing_entries %}
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Turf & Unit</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Session</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Day Type</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  {% for entry in pricing_entries %}
+                  <tr class="hover:bg-gray-50 transition-colors duration-150">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-100 to-blue-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                          </svg>
+                        </div>
+                        <div class="ml-3">
+                          <div class="text-sm font-medium text-gray-900">{{ entry.unit.turf.name }}</div>
+                          <div class="text-sm text-gray-500">{{ entry.unit.name }}</div>
+                          <div class="text-xs text-gray-400">{{ entry.unit.turf.owner.username }}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="session-badge session-{{ entry.session.name|lower }} px-2.5 py-0.5 rounded-full text-xs font-medium">
+                        {{ entry.session.name }}
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="day-type-badge day-type-{{ entry.day_type.name|lower }} px-2.5 py-0.5 rounded-full text-xs font-medium">
+                        {{ entry.day_type.name }}
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="text-sm font-semibold text-gray-900">₹{{ entry.price|floatformat:2 }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="status-badge {% if entry.is_active %}active{% else %}inactive{% endif %}">
+                        {% if entry.is_active %}Active{% else %}Inactive{% endif %}
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex gap-2">
+                        <a href="{% url 'booking:admin_manage_turf_pricing' entry.unit.turf.id %}" class="btn btn-sm btn-secondary hover-lift">
+                          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                          </svg>
+                          Manage
+                        </a>
+                        <a href="{% url 'booking:admin_analytics' %}" class="btn btn-sm btn-primary hover-lift">
+                          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                          </svg>
+                          Analytics
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-16">
+              <svg class="w-16 h-16 text-gray-400 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+              </svg>
+              <h3 class="text-xl font-semibold text-gray-900 mb-3">No pricing rules found</h3>
+              <p class="text-gray-600 mb-8">Try adjusting your filters or create some pricing rules first.</p>
+              <a href="{% url 'booking:admin_pricing_add' %}" class="btn btn-primary hover-lift">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Add Pricing Rule
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      
+      <!-- Quick Actions -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">Quick Actions</h3>
+          <p class="admin-card-subtitle">Common pricing management tasks</p>
+        </div>
+        <div class="admin-card-body">
+          <div class="responsive-grid responsive-grid-3">
+            <a href="{% url 'booking:admin_manage_all_turf_pricing' %}" class="btn btn-primary hover-lift">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+              </svg>
+              Bulk Pricing Setup
+            </a>
+            
+            <a href="{% url 'booking:admin_slots_management' %}" class="btn btn-secondary hover-lift">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+              Slots Management
+            </a>
+            
+            <a href="{% url 'booking:admin_manage_all_turf_units' %}" class="btn btn-secondary hover-lift">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+              </svg>
+              Unit Management
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add loading states to all buttons
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(button => {
+        if (button.href && !button.href.includes('#')) {
+            button.addEventListener('click', function() {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Loading...';
+                this.disabled = true;
+                
+                // Reset after a short delay (in case of navigation)
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                }, 2000);
+            });
+        }
+    });
+
+    // Add search functionality
+    const searchInput = document.querySelector('input[name="search"]');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const tableRows = document.querySelectorAll('tbody tr');
+            
+            tableRows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Add filter functionality
+    const filterSelects = document.querySelectorAll('select[name="turf"], select[name="session"]');
+    filterSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            // Auto-submit form when filter changes
+            const form = this.closest('form');
+            if (form) {
+                form.submit();
+            }
+        });
+    });
+
+    // Add confirmation for delete actions
+    const deleteButtons = document.querySelectorAll('a[href*="delete"]');
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (!confirm('Are you sure you want to delete this pricing entry? This action cannot be undone.')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl/Cmd + K to focus search
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            const searchInput = document.querySelector('input[name="search"]');
+            if (searchInput) {
+                searchInput.focus();
+            }
+        }
+        // Ctrl/Cmd + N to add new pricing
+        if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+            e.preventDefault();
+            const addButton = document.querySelector('a[href*="admin_pricing_add"]');
+            if (addButton) {
+                addButton.click();
+            }
+        }
+    });
+
+    // Add hover effects to cards
+    const cards = document.querySelectorAll('.admin-card, .stat-card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.transition = 'transform 0.2s ease-in-out';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+
+    // Add tooltips for better user guidance
+    const tooltipElements = document.querySelectorAll('[title]');
+    tooltipElements.forEach(element => {
+        element.addEventListener('mouseenter', function() {
+            this.style.cursor = 'help';
+        });
+    });
+
+    // Add form validation feedback
+    const formInputs = document.querySelectorAll('.form-input, .form-select');
+    formInputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            if (this.checkValidity()) {
+                this.classList.remove('border-red-500');
+                this.classList.add('border-green-500');
+            } else {
+                this.classList.remove('border-green-500');
+                this.classList.add('border-red-500');
+            }
+        });
+    });
+
+    // Add smooth scrolling for better UX
+    const links = document.querySelectorAll('a[href^="#"]');
+    links.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

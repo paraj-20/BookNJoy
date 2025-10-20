@@ -1,0 +1,237 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Add Pricing Entry - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+  <!-- Header -->
+  <div class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center">
+          <a href="{% url 'booking:admin_pricing_management' %}" class="flex items-center text-gray-500 hover:text-gray-700">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Back to Pricing Management
+          </a>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900">Add Pricing Entry</h1>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Content -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Pricing Form -->
+    <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+      <div class="px-8 py-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-100">
+        <h2 class="text-xl font-bold text-gray-900">Set Pricing for Unit</h2>
+        <p class="mt-1 text-gray-600">Configure pricing for different time categories and day types for any turf</p>
+      </div>
+      
+      <form method="post" class="p-8" id="pricingForm">
+        {% csrf_token %}
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <!-- Turf Selection -->
+          <div>
+            <label for="{{ form.turf.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+              Select Turf *
+            </label>
+            {{ form.turf }}
+            {% if form.turf.errors %}
+              <p class="mt-1 text-sm text-red-600">{{ form.turf.errors.0 }}</p>
+            {% endif %}
+          </div>
+          
+          <!-- Unit Selection -->
+          <div>
+            <label for="{{ form.unit.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+              Select Unit *
+            </label>
+            {{ form.unit }}
+            {% if form.unit.errors %}
+              <p class="mt-1 text-sm text-red-600">{{ form.unit.errors.0 }}</p>
+            {% endif %}
+          </div>
+        </div>
+        
+        <!-- Day Type Selection -->
+        <div class="mb-8">
+          <label for="{{ form.day_type.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+            Select Day Type *
+          </label>
+          {{ form.day_type }}
+          {% if form.day_type.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ form.day_type.errors.0 }}</p>
+          {% endif %}
+        </div>
+        
+        <!-- Time Category Pricing -->
+        <div class="mb-8">
+          <h3 class="text-lg font-semibold text-gray-900 mb-6">Time Category Pricing</h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Morning Pricing -->
+            <div class="bg-gradient-to-br from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200">
+              <div class="flex items-center mb-4">
+                <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <h4 class="text-lg font-semibold text-gray-900">Morning</h4>
+                  <p class="text-sm text-gray-600">6:00 AM - 12:00 PM</p>
+                </div>
+              </div>
+              <label for="{{ form.morning_price.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Price (₹)
+              </label>
+              {{ form.morning_price }}
+              {% if form.morning_price.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.morning_price.errors.0 }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Afternoon Pricing -->
+            <div class="bg-gradient-to-br from-yellow-50 to-orange-50 p-6 rounded-xl border border-yellow-200">
+              <div class="flex items-center mb-4">
+                <div class="w-10 h-10 bg-yellow-500 rounded-lg flex items-center justify-center">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <h4 class="text-lg font-semibold text-gray-900">Afternoon</h4>
+                  <p class="text-sm text-gray-600">12:00 PM - 6:00 PM</p>
+                </div>
+              </div>
+              <label for="{{ form.afternoon_price.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Price (₹)
+              </label>
+              {{ form.afternoon_price }}
+              {% if form.afternoon_price.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.afternoon_price.errors.0 }}</p>
+              {% endif %}
+            </div>
+            
+            <!-- Night Pricing -->
+            <div class="bg-gradient-to-br from-purple-50 to-indigo-50 p-6 rounded-xl border border-purple-200">
+              <div class="flex items-center mb-4">
+                <div class="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <h4 class="text-lg font-semibold text-gray-900">Night</h4>
+                  <p class="text-sm text-gray-600">6:00 PM - 6:00 AM</p>
+                </div>
+              </div>
+              <label for="{{ form.night_price.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Price (₹)
+              </label>
+              {{ form.night_price }}
+              {% if form.night_price.errors %}
+                <p class="mt-1 text-sm text-red-600">{{ form.night_price.errors.0 }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200">
+          <a href="{% url 'booking:admin_pricing_management' %}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors duration-200">
+            Cancel
+          </a>
+          <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+            Save Pricing
+          </button>
+        </div>
+      </form>
+    </div>
+    
+    <!-- Help Section -->
+    <div class="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
+      <div class="flex items-start">
+        <div class="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+          <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-blue-800">Pricing Information</h3>
+          <div class="mt-2 text-sm text-blue-700">
+            <ul class="list-disc list-inside space-y-1">
+              <li>This will create pricing entries for all three time categories (Morning, Afternoon, Night)</li>
+              <li>You can set different prices for Weekdays and Weekends</li>
+              <li>If pricing already exists for this unit and day type, it will be updated</li>
+              <li>These prices will be used automatically when creating bulk slots</li>
+              <li>As an admin, you can set pricing for any turf in the system</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// AJAX functionality to load units when turf is selected
+document.getElementById('id_turf').addEventListener('change', function() {
+    const turfId = this.value;
+    const unitSelect = document.getElementById('id_unit');
+    
+    if (turfId) {
+        // Clear current options
+        unitSelect.innerHTML = '<option value="">Select a Unit</option>';
+        
+        // Fetch units for selected turf
+        fetch(`/admin/pricing/get-units/${turfId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.units) {
+                    data.units.forEach(unit => {
+                        const option = document.createElement('option');
+                        option.value = unit.id;
+                        option.textContent = unit.name;
+                        unitSelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching units:', error);
+            });
+    } else {
+        unitSelect.innerHTML = '<option value="">Select a Unit</option>';
+    }
+});
+
+// Form validation
+document.getElementById('pricingForm').addEventListener('submit', function(e) {
+    const turf = document.getElementById('id_turf').value;
+    const unit = document.getElementById('id_unit').value;
+    const dayType = document.getElementById('id_day_type').value;
+    
+    if (!turf || !unit || !dayType) {
+        e.preventDefault();
+        alert('Please fill in all required fields (Turf, Unit, and Day Type).');
+        return false;
+    }
+    
+    const morningPrice = document.getElementById('id_morning_price').value;
+    const afternoonPrice = document.getElementById('id_afternoon_price').value;
+    const nightPrice = document.getElementById('id_night_price').value;
+    
+    if (!morningPrice && !afternoonPrice && !nightPrice) {
+        e.preventDefault();
+        alert('Please enter at least one price for the time categories.');
+        return false;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,204 @@
+{% extends 'booking/owner/owner_base.html' %}
+{% load static %}
+
+{% block title %}Analytics - BookNJoy{% endblock %}
+
+{% block page_title %}Analytics{% endblock %}
+{% block page_subtitle %}View detailed analytics and insights for your business{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+  <!-- Analytics Content -->
+  <div class="space-y-8">
+    
+    <!-- Overview Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="owner-card hover-lift animate-scale-in" style="animation-delay: 0.1s">
+        <div class="owner-card-body">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-gray-600 mb-2 uppercase tracking-wide">Total Turfs</p>
+              <p class="text-4xl font-bold text-gray-900">{{ total_turfs }}</p>
+            </div>
+            <div class="w-16 h-16 bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl flex items-center justify-center shadow-lg">
+              <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="owner-card hover-lift animate-scale-in" style="animation-delay: 0.2s">
+        <div class="owner-card-body">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-gray-600 mb-2 uppercase tracking-wide">Total Bookings</p>
+              <p class="text-4xl font-bold text-gray-900">{{ total_bookings }}</p>
+            </div>
+            <div class="w-16 h-16 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl flex items-center justify-center shadow-lg">
+              <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="owner-card hover-lift animate-scale-in" style="animation-delay: 0.3s">
+        <div class="owner-card-body">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-gray-600 mb-2 uppercase tracking-wide">Total Revenue</p>
+              <p class="text-4xl font-bold text-gray-900">₹{{ total_revenue }}</p>
+            </div>
+            <div class="w-16 h-16 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-2xl flex items-center justify-center shadow-lg">
+              <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="owner-card hover-lift animate-scale-in" style="animation-delay: 0.4s">
+        <div class="owner-card-body">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-gray-600 mb-2 uppercase tracking-wide">Avg Utilization</p>
+              <p class="text-4xl font-bold text-gray-900">{{ avg_utilization }}%</p>
+            </div>
+            <div class="w-16 h-16 bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl flex items-center justify-center shadow-lg">
+              <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turf Performance -->
+    <div class="owner-card hover-lift animate-slide-in-left" style="animation-delay: 0.5s">
+      <div class="owner-card-header bg-gradient-to-r from-blue-50 to-indigo-100">
+        <h3 class="owner-card-title text-2xl">Turf Performance Analytics</h3>
+        <p class="owner-card-subtitle text-lg">Detailed performance metrics for each of your turfs</p>
+      </div>
+      
+      <div class="p-8">
+        {% if turf_analytics %}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {% for turf_data in turf_analytics %}
+          <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-8 rounded-2xl border border-blue-200 hover-lift hover-glow transition-all group">
+            <div class="flex items-center mb-6">
+              <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                </svg>
+              </div>
+              <div class="ml-4">
+                <h3 class="text-xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors">{{ turf_data.turf.name }}</h3>
+                <p class="text-sm text-gray-600 font-medium">{{ turf_data.turf.city }}</p>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <div class="text-center p-4 bg-white rounded-xl shadow-sm">
+                <p class="text-3xl font-bold text-gray-900">{{ turf_data.total_bookings }}</p>
+                <p class="text-sm text-gray-600 font-medium">Total Bookings</p>
+              </div>
+              <div class="text-center p-4 bg-white rounded-xl shadow-sm">
+                <p class="text-3xl font-bold text-gray-900">₹{{ turf_data.total_revenue }}</p>
+                <p class="text-sm text-gray-600 font-medium">Revenue</p>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <div class="text-center p-4 bg-white rounded-xl shadow-sm">
+                <p class="text-3xl font-bold text-gray-900">{{ turf_data.total_units }}</p>
+                <p class="text-sm text-gray-600 font-medium">Units</p>
+              </div>
+              <div class="text-center p-4 bg-white rounded-xl shadow-sm">
+                <p class="text-3xl font-bold text-green-600">{{ turf_data.utilization }}%</p>
+                <p class="text-sm text-gray-600 font-medium">Utilization</p>
+              </div>
+            </div>
+            
+            <div class="mt-6">
+              <a href="{% url 'booking:owner_turf_analytics' turf_data.turf.id %}" class="inline-flex items-center text-sm font-semibold text-blue-700 hover:text-blue-900 transition-all hover-scale">
+                View Detailed Analytics
+                <svg class="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-16">
+          <div class="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse">
+            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2zm0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-3">No analytics data available</h3>
+          <p class="text-gray-600 mb-8 text-lg">Create your first turf to start tracking analytics.</p>
+          <a href="{% url 'booking:owner_turf_create' %}" class="btn btn-primary btn-lg hover-lift">
+            <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            Create Turf
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Revenue Chart -->
+      <div class="owner-card hover-lift animate-slide-in-right" style="animation-delay: 0.6s">
+        <div class="owner-card-header">
+          <h3 class="owner-card-title">Revenue Trends</h3>
+          <p class="owner-card-subtitle">Track your revenue over time</p>
+        </div>
+        <div class="owner-card-body">
+          <div class="h-64 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl flex items-center justify-center border-2 border-dashed border-green-200">
+            <div class="text-center">
+              <div class="w-20 h-20 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                </svg>
+              </div>
+              <p class="text-gray-600 font-medium">Revenue chart will be displayed here</p>
+              <p class="text-sm text-gray-500">Integration with Chart.js or similar library</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Trends Chart -->
+      <div class="owner-card hover-lift animate-slide-in-left" style="animation-delay: 0.7s">
+        <div class="owner-card-header">
+          <h3 class="owner-card-title">Booking Trends</h3>
+          <p class="owner-card-subtitle">Monitor booking patterns and trends</p>
+        </div>
+        <div class="owner-card-body">
+          <div class="h-64 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl flex items-center justify-center border-2 border-dashed border-blue-200">
+            <div class="text-center">
+              <div class="w-20 h-20 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              <p class="text-gray-600 font-medium">Booking trends chart will be displayed here</p>
+              <p class="text-sm text-gray-500">Real-time data visualization</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

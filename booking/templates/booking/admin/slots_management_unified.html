@@ -1,0 +1,1144 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Slots Management - BookNJoy{% endblock %}
+
+{% block page_title %}Slots Management{% endblock %}
+{% block page_subtitle %}Manage time slots and availability across all turf facilities{% endblock %}
+
+{% block content %}
+
+
+<!-- Slots Management Banner -->
+<div class="bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-2xl shadow-xl mb-8">
+    <div class="p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div>
+                <h2 class="text-3xl lg:text-4xl font-bold mb-2">Slots Management</h2>
+                <p class="text-lg text-white/90 mb-6">Manage time slots and availability across all turf facilities</p>
+                <div class="flex flex-wrap gap-8">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold">{{ total_slots|default:0 }}</div>
+                        <div class="text-sm text-white/80">Total Slots</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold">{{ available_slots|default:0 }}</div>
+                        <div class="text-sm text-white/80">Available</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold">{{ booked_slots|default:0 }}</div>
+                        <div class="text-sm text-white/80">Booked</div>
+                    </div>
+                </div>
+            </div>
+            <div class="w-32 h-32 bg-white/10 rounded-full flex items-center justify-center mt-8 lg:mt-0">
+                <svg width="60" height="60" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="opacity: 0.8;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="admin-card mb-8">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">Quick Actions</h3>
+        <p class="admin-card-subtitle">Common slot management tasks</p>
+    </div>
+    <div class="admin-card-body">
+        <div class="responsive-grid responsive-grid-3">
+            <a href="{% url 'booking:admin_bulk_slots' %}" class="btn btn-primary hover-lift">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                </svg>
+                Bulk Create Slots
+            </a>
+
+            <a href="{% url 'booking:admin_slots_management' %}" class="btn btn-secondary hover-lift">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+                Manage All Slots
+            </a>
+
+            <a href="{% url 'booking:admin_analytics' %}" class="btn btn-secondary hover-lift">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                View Analytics
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Slots Overview -->
+<div class="admin-card mb-8">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">Slots Overview</h3>
+        <p class="admin-card-subtitle">Current slot status and availability</p>
+    </div>
+    <div class="admin-card-body">
+        <div class="stats-grid responsive-grid-4">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-title">Total Slots</div>
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ total_slots|default:0 }}</div>
+                <div class="stat-card-change">Across all turfs</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-title">Available Slots</div>
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ available_slots|default:0 }}</div>
+                <div class="stat-card-change positive">Ready for booking</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-title">Booked Slots</div>
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ booked_slots|default:0 }}</div>
+                <div class="stat-card-change">Currently booked</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-title">Utilization Rate</div>
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: white;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-card-value">{{ utilization_rate|default:0 }}%</div>
+                <div class="stat-card-change">Slot utilization</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter and Search -->
+<div class="admin-card mb-8">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">Filter Slots</h3>
+        <p class="admin-card-subtitle">Search and filter slots by various criteria</p>
+    </div>
+    <div class="admin-card-body">
+        <form method="GET" action="{% url 'booking:admin_slots_management' %}" id="filter-form">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                <div class="lg:col-span-2">
+                    <label class="form-label">Search Slots</label>
+                    <div class="relative">
+                        <input type="text" name="search" placeholder="Search by turf name or unit..." 
+                               class="form-input pl-10" 
+                               value="{{ request.GET.search|default:'' }}">
+                        <svg class="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label">Select Turf</label>
+                    <select name="turf" class="form-select">
+                        <option value="">All Turfs</option>
+                        {% for turf in turfs %}
+                        <option value="{{ turf.id }}" {% if request.GET.turf == turf.id|stringformat:"s" %}selected{% endif %}>{{ turf.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Date From</label>
+                    <input type="date" name="date_from" class="form-input" 
+                           value="{{ request.GET.date_from|default:'' }}">
+                </div>
+                <div>
+                    <label class="form-label">Date To</label>
+                    <input type="date" name="date_to" class="form-input" 
+                           value="{{ request.GET.date_to|default:'' }}">
+                </div>
+                <div>
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="available" {% if request.GET.status == 'available' %}selected{% endif %}>Available</option>
+                        <option value="booked" {% if request.GET.status == 'booked' %}selected{% endif %}>Booked</option>
+                        <option value="maintenance" {% if request.GET.status == 'maintenance' %}selected{% endif %}>Maintenance</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-end gap-2 mt-4">
+                <button type="submit" class="btn btn-primary hover-lift">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    Search
+                </button>
+                <a href="{% url 'booking:admin_slots_management' %}" class="btn btn-secondary hover-lift">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- View Slots by Date -->
+<div class="admin-card mb-8">
+    <div class="admin-card-header">
+        <h3 class="admin-card-title">View Slots by Date</h3>
+        <p class="admin-card-subtitle">Select a specific date to view and manage slots</p>
+    </div>
+    <div class="admin-card-body">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="form-label">Select Turf</label>
+                <select id="turf-select" class="form-select">
+                    <option value="">All Turfs</option>
+                    {% for turf in turfs %}
+                    <option value="{{ turf.id }}">{{ turf.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Select Date</label>
+                <input type="date" id="date-select" class="form-input">
+            </div>
+            <div class="flex items-end">
+                <button id="load-slots-btn" class="btn btn-primary w-full hover-lift">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Load Slots
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slots Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="admin-card-title">All Slots</h3>
+                <p class="admin-card-subtitle">Manage individual time slots</p>
+            </div>
+            <div class="flex gap-2">
+                <button class="btn btn-secondary btn-sm hover-lift">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    Export
+                </button>
+                <a href="{% url 'booking:admin_bulk_slots' %}" class="btn btn-primary btn-sm hover-lift">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Bulk Create Slots
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="overflow-x-auto overflow-y-visible">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider max-w-[200px]">Turf</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[140px]">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% if slots %}
+                        {% for slot in slots %}
+                        <tr class="hover:bg-gray-50 transition-colors duration-150">
+                            <td class="px-6 py-4 whitespace-nowrap max-w-[200px]">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 bg-gradient-to-br from-gray-100 to-gray-200 rounded flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="ml-2 min-w-0 flex-1">
+                                        <div class="text-sm font-medium text-gray-900 truncate" title="{{ slot.turf.name }}">{{ slot.turf.name }}</div>
+                                        <div class="text-xs text-gray-500 truncate" title="{{ slot.turf.location }}">{{ slot.turf.location }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="text-sm font-medium text-gray-900">{{ slot.unit.name|default:"N/A" }}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="text-sm text-gray-900">{{ slot.date|date:"M d, Y" }}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="text-sm text-gray-900">{{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="text-sm font-semibold text-gray-900">₹{{ slot.price|floatformat:0 }}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if slot.is_booked or slot.is_blocked or slot.has_offline_booking %}
+                                    <span class="status-badge pending">Booked</span>
+                                {% else %}
+                                    <span class="status-badge active">Available</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap min-w-[140px]">
+                                <div class="flex gap-2 items-center">
+                                    <button data-slot-id="{{ slot.id }}" data-slot-price="{{ slot.price }}" 
+                                            class="inline-flex items-center px-3 py-2 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-300 rounded-lg hover:bg-blue-200 hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 edit-slot-btn" 
+                                            title="Edit Slot">
+                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                        Edit
+                                    </button>
+                                    <button data-slot-id="{{ slot.id }}" data-slot-status="{{ slot.is_booked|yesno:'Booked,Available' }}" 
+                                            class="inline-flex items-center px-3 py-2 text-xs font-medium text-red-700 bg-red-100 border border-red-300 rounded-lg hover:bg-red-200 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-all duration-200 delete-slot-btn" 
+                                            title="Delete Slot">
+                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center">
+                                <div class="flex flex-col items-center">
+                                    <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                    <h3 class="text-lg font-semibold text-gray-900 mb-2">No slots found</h3>
+                                    <p class="text-gray-600 mb-6">Get started by creating slots for your turfs</p>
+                                    <a href="{% url 'booking:admin_bulk_slots' %}" class="btn btn-primary hover-lift">
+                                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                        </svg>
+                                        Create Slots
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Slot Modal -->
+<div id="edit-slot-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-semibold text-gray-900">Edit Slot Price</h3>
+                <button onclick="closeEditSlotModal()" class="text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="edit-slot-form">
+                {% csrf_token %}
+                <input type="hidden" id="edit-slot-id" name="slot_id">
+                <div class="mb-6">
+                    <label for="edit-slot-price" class="block text-sm font-medium text-gray-700 mb-2">New Price (₹)</label>
+                    <input type="number" id="edit-slot-price" name="price" step="0.01" min="0" 
+                           class="form-input" required>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeEditSlotModal()" 
+                            class="btn btn-secondary">
+                        Cancel
+                    </button>
+                    <button type="submit" id="update-btn"
+                            class="btn btn-primary">
+                        <span id="update-text">Update Price</span>
+                        <span id="update-loading" class="hidden">
+                            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Updating...
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Wait for DOM to be fully loaded
+document.addEventListener('DOMContentLoaded', function() {
+    // Edit slot function
+    window.editSlot = function(slotId, currentPrice) {
+        console.log('Opening edit modal for slot:', slotId, 'with price:', currentPrice);
+        
+        // Check if elements exist
+        const modal = document.getElementById('edit-slot-modal');
+        const slotIdInput = document.getElementById('edit-slot-id');
+        const priceInput = document.getElementById('edit-slot-price');
+        
+        if (!modal || !slotIdInput || !priceInput) {
+            console.error('Modal elements not found');
+            alert('Error: Modal elements not found. Please refresh the page.');
+            return;
+        }
+        
+        slotIdInput.value = slotId;
+        priceInput.value = currentPrice;
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // Prevent background scrolling
+    }
+
+    // Close edit slot modal
+    window.closeEditSlotModal = function() {
+        console.log('Closing edit modal');
+        document.getElementById('edit-slot-modal').classList.add('hidden');
+        document.body.style.overflow = 'auto'; // Restore scrolling
+        // Clear form
+        document.getElementById('edit-slot-form').reset();
+    }
+
+    // Close modal when clicking outside
+    const modal = document.getElementById('edit-slot-modal');
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeEditSlotModal();
+            }
+        });
+    }
+
+    // Delete slot function
+    window.deleteSlot = function(slotId, bookingStatus) {
+        // Check for both 'Available' and 'available' status
+        if (bookingStatus !== 'Available' && bookingStatus !== 'available') {
+            alert('Cannot delete slots that are booked');
+            return;
+        }
+        
+        if (!confirm('Are you sure you want to delete this slot?')) {
+            return;
+        }
+        
+        console.log('Deleting slot:', slotId);
+        
+        // Check if CSRF token exists
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            alert('Error: CSRF token not found. Please refresh the page.');
+            return;
+        }
+        
+        fetch(`{% url 'booking:admin_slot_delete' 0 %}`.replace('0', slotId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken.value
+            }
+        })
+        .then(response => {
+            console.log('Delete response:', response);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Delete data:', data);
+            if (data.success) {
+                alert('Slot deleted successfully');
+                location.reload();
+            } else {
+                alert('Error deleting slot: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting slot:', error);
+            alert('Error deleting slot: ' + error.message);
+        });
+    }
+
+    // Edit slot form submission
+    const editForm = document.getElementById('edit-slot-form');
+    if (editForm) {
+        editForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const slotId = document.getElementById('edit-slot-id').value;
+            const price = document.getElementById('edit-slot-price').value;
+            const updateBtn = document.getElementById('update-btn');
+            const updateText = document.getElementById('update-text');
+            const updateLoading = document.getElementById('update-loading');
+            
+            if (!slotId || !price) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            if (isNaN(price) || parseFloat(price) < 0) {
+                alert('Please enter a valid price');
+                return;
+            }
+            
+            console.log('Updating slot:', slotId, 'with price:', price);
+            
+            // Show loading state
+            updateBtn.disabled = true;
+            updateText.classList.add('hidden');
+            updateLoading.classList.remove('hidden');
+            
+            const formData = new FormData();
+            formData.append('price', price);
+            
+            fetch(`{% url 'booking:admin_slot_edit' 0 %}`.replace('0', slotId), {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => {
+                console.log('Update response:', response);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Update data:', data);
+                if (data.success) {
+                    alert('Slot price updated successfully');
+                    closeEditSlotModal();
+                    location.reload();
+                } else {
+                    alert('Error updating slot: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error updating slot:', error);
+                alert('Error updating slot: ' + error.message);
+            })
+            .finally(() => {
+                // Hide loading state
+                updateBtn.disabled = false;
+                updateText.classList.remove('hidden');
+                updateLoading.classList.add('hidden');
+            });
+        });
+    }
+
+    // Add escape key to close modal
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('edit-slot-modal');
+            if (modal && !modal.classList.contains('hidden')) {
+                closeEditSlotModal();
+            }
+        }
+    });
+
+    // Debug: Log that functions are loaded
+    console.log('Slot management functions loaded successfully');
+    console.log('editSlot function:', typeof window.editSlot);
+    console.log('deleteSlot function:', typeof window.deleteSlot);
+    console.log('closeEditSlotModal function:', typeof window.closeEditSlotModal);
+});
+</script>
+
+<!-- Slots by Date Modal -->
+<div id="slots-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-semibold text-gray-900">Slots for Selected Date</h3>
+                <button id="close-modal" class="text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="modal-content">
+                <div id="modal-loading" class="text-center py-8">
+                    <div class="inline-block w-8 h-8 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin"></div>
+                    <p class="mt-4 text-gray-600">Loading slots...</p>
+                </div>
+                
+                <div id="modal-slots" class="hidden">
+                    <div class="mb-6">
+                        <p class="text-lg font-medium text-gray-900 mb-1">
+                            Slots for <span id="selected-date" class="font-semibold"></span>
+                        </p>
+                        <p class="text-sm text-gray-600">
+                            <span id="slots-count" class="font-medium">0</span> slots found
+                        </p>
+                    </div>
+                    
+                    <div class="max-h-96 overflow-y-auto border border-gray-200 rounded-lg">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 sticky top-0">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Court</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[140px]">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="slots-list" class="bg-white divide-y divide-gray-200">
+                                <!-- Slots will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="bulk-operations" class="mt-6 p-4 bg-gray-50 rounded-lg hidden">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-4">Bulk Operations</h4>
+                        <div class="flex gap-3 flex-wrap">
+                            <button id="bulk-update-prices" class="btn btn-primary hover-lift">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                </svg>
+                                Update All Prices
+                            </button>
+                            <button id="bulk-delete-available" class="btn btn-danger hover-lift">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                                Delete All Available
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="modal-error" class="hidden text-center py-8">
+                    <div class="text-red-600">
+                        <svg class="w-12 h-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <p class="text-lg font-medium">Error loading slots</p>
+                        <p class="text-sm text-gray-600 mt-1">Please try again</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 text-right">
+                <button id="close-modal-btn" class="btn btn-secondary">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Ensure action buttons are always visible */
+.edit-slot-btn, .delete-slot-btn {
+    min-width: 60px;
+    min-height: 32px;
+    z-index: 10;
+    position: relative;
+}
+
+/* Ensure table cells don't clip buttons */
+td:last-child {
+    overflow: visible !important;
+}
+
+/* Turf column width constraints */
+th:first-child, td:first-child {
+    max-width: 200px;
+    min-width: 150px;
+}
+
+/* Responsive table adjustments */
+@media (max-width: 1024px) {
+    th:first-child, td:first-child {
+        max-width: 180px;
+        min-width: 120px;
+    }
+}
+
+@media (max-width: 768px) {
+    th:first-child, td:first-child {
+        max-width: 150px;
+        min-width: 100px;
+    }
+    
+    .edit-slot-btn, .delete-slot-btn {
+        min-width: 50px;
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .edit-slot-btn svg, .delete-slot-btn svg {
+        width: 0.75rem;
+        height: 0.75rem;
+    }
+}
+
+/* Ensure buttons are clickable and visible */
+.edit-slot-btn:hover, .delete-slot-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Focus states for accessibility */
+.edit-slot-btn:focus, .delete-slot-btn:focus {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+</style>
+
+<script>
+// Load slots by date functionality
+document.getElementById('load-slots-btn').addEventListener('click', function() {
+    const turfId = document.getElementById('turf-select').value;
+    const date = document.getElementById('date-select').value;
+    
+    if (!date) {
+        alert('Please select a date');
+        return;
+    }
+    
+    // Show modal
+    document.getElementById('slots-modal').classList.remove('hidden');
+    document.getElementById('modal-loading').classList.remove('hidden');
+    document.getElementById('modal-slots').classList.add('hidden');
+    document.getElementById('modal-error').classList.add('hidden');
+    
+    // Load slots via AJAX
+    fetch(`/dashboard/admin/slots/by-date/?turf_id=${turfId}&date=${date}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('modal-loading').classList.add('hidden');
+            
+            if (data.success) {
+                document.getElementById('modal-slots').classList.remove('hidden');
+                document.getElementById('selected-date').textContent = data.date;
+                document.getElementById('slots-count').textContent = data.slots.length;
+                
+                // Populate slots table
+                const slotsList = document.getElementById('slots-list');
+                slotsList.innerHTML = '';
+                
+                if (data.slots.length === 0) {
+                    slotsList.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">No slots found for this date</td></tr>';
+                } else {
+                    data.slots.forEach(slot => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-50 transition-colors duration-150';
+                        row.innerHTML = `
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">${slot.start_time} - ${slot.end_time}</div>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">${slot.unit_name || 'N/A'}</div>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <div class="text-sm font-semibold text-gray-900">₹${slot.price}</div>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="status-badge ${slot.status === 'available' ? 'active' : 'pending'}">${slot.status}</span>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap min-w-[140px]">
+                                <div class="flex gap-2 items-center">
+                                    <button data-slot-id="${slot.id}" data-slot-price="${slot.price}" 
+                                            class="inline-flex items-center px-3 py-2 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-300 rounded-lg hover:bg-blue-200 hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 edit-slot-btn"
+                                            title="Edit Slot">
+                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                        Edit
+                                    </button>
+                                    <button data-slot-id="${slot.id}" data-slot-status="${slot.status}" 
+                                            class="inline-flex items-center px-3 py-2 text-xs font-medium text-red-700 bg-red-100 border border-red-300 rounded-lg hover:bg-red-200 hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-all duration-200 delete-slot-btn"
+                                            title="Delete Slot">
+                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                        slotsList.appendChild(row);
+                    });
+                    
+                    // Show bulk operations if there are slots
+                    document.getElementById('bulk-operations').classList.remove('hidden');
+                    
+                    // Add event listeners for dynamically created buttons
+                    const modalEditButtons = document.querySelectorAll('#slots-list .edit-slot-btn');
+                    modalEditButtons.forEach(button => {
+                        button.addEventListener('click', function() {
+                            const slotId = this.getAttribute('data-slot-id');
+                            const slotPrice = this.getAttribute('data-slot-price');
+                            editSlot(slotId, slotPrice);
+                        });
+                    });
+
+                    const modalDeleteButtons = document.querySelectorAll('#slots-list .delete-slot-btn');
+                    modalDeleteButtons.forEach(button => {
+                        button.addEventListener('click', function() {
+                            const slotId = this.getAttribute('data-slot-id');
+                            const slotStatus = this.getAttribute('data-slot-status');
+                            deleteSlot(slotId, slotStatus);
+                        });
+                    });
+                }
+            } else {
+                document.getElementById('modal-error').classList.remove('hidden');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading slots:', error);
+            document.getElementById('modal-loading').classList.add('hidden');
+            document.getElementById('modal-error').classList.remove('hidden');
+        });
+});
+
+// Close modal functionality
+document.getElementById('close-modal').addEventListener('click', function() {
+    document.getElementById('slots-modal').classList.add('hidden');
+});
+
+document.getElementById('close-modal-btn').addEventListener('click', function() {
+    document.getElementById('slots-modal').classList.add('hidden');
+});
+
+// Close modal when clicking outside
+document.getElementById('slots-modal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        this.classList.add('hidden');
+    }
+});
+
+// Bulk operations
+document.getElementById('bulk-update-prices').addEventListener('click', function() {
+    const newPrice = prompt('Enter new price for all slots:');
+    if (newPrice && !isNaN(newPrice)) {
+        const turfId = document.getElementById('turf-select').value;
+        const date = document.getElementById('date-select').value;
+        
+        const formData = new FormData();
+        formData.append('action', 'update_prices');
+        formData.append('turf_id', turfId);
+        formData.append('date', date);
+        formData.append('new_price', newPrice);
+        
+        fetch('/dashboard/admin/slots/bulk-operations/', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Prices updated successfully');
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating prices');
+        });
+    }
+});
+
+document.getElementById('bulk-delete-available').addEventListener('click', function() {
+    const turfId = document.getElementById('turf-select').value;
+    const date = document.getElementById('date-select').value;
+    
+    if (!date) {
+        alert('Please select a date first');
+        return;
+    }
+    
+    if (!confirm('Are you sure you want to delete all available slots for this date?')) {
+        return;
+    }
+    
+    console.log('Bulk deleting available slots for turf:', turfId, 'date:', date);
+    
+    const formData = new FormData();
+    formData.append('action', 'delete_available');
+    formData.append('turf_id', turfId);
+    formData.append('date', date);
+    
+    fetch('{% url "booking:admin_slots_bulk_operations" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => {
+        console.log('Bulk delete response:', response);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('Bulk delete data:', data);
+        if (data.success) {
+            alert(data.message || 'Available slots deleted successfully');
+            location.reload();
+        } else {
+            alert('Error: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error deleting slots:', error);
+        alert('Error deleting slots: ' + error.message);
+    });
+});
+
+// Enhanced functionality for better user experience
+document.addEventListener('DOMContentLoaded', function() {
+    // Add loading states to buttons
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (this.href && !this.onclick) {
+                this.classList.add('loading');
+                this.style.pointerEvents = 'none';
+            }
+        });
+    });
+
+    // Enhanced search functionality with debouncing
+    const searchInput = document.querySelector('input[name="search"]');
+    if (searchInput) {
+        let searchTimeout;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                // Auto-submit search after 500ms of no typing
+                if (this.value.length > 2 || this.value.length === 0) {
+                    document.getElementById('filter-form').submit();
+                }
+            }, 500);
+        });
+    }
+
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl/Cmd + K to focus search
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            if (searchInput) {
+                searchInput.focus();
+            }
+        }
+        
+        // Escape to clear search
+        if (e.key === 'Escape' && searchInput && searchInput === document.activeElement) {
+            searchInput.value = '';
+            document.getElementById('filter-form').submit();
+        }
+    });
+
+    // Add smooth scrolling for better UX
+    const links = document.querySelectorAll('a[href^="#"]');
+    links.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+
+    // Add animation classes on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-in');
+            }
+        });
+    }, observerOptions);
+
+    // Observe all admin cards
+    const cards = document.querySelectorAll('.admin-card');
+    cards.forEach(card => {
+        observer.observe(card);
+    });
+
+    // Add success/error message handling
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('success')) {
+        showNotification('Operation completed successfully!', 'success');
+    }
+    if (urlParams.get('error')) {
+        showNotification('An error occurred. Please try again.', 'error');
+    }
+
+    // Add event listeners for edit and delete buttons
+    const editButtons = document.querySelectorAll('.edit-slot-btn');
+    editButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const slotId = this.getAttribute('data-slot-id');
+            const slotPrice = this.getAttribute('data-slot-price');
+            editSlot(slotId, slotPrice);
+        });
+    });
+
+    const deleteButtons = document.querySelectorAll('.delete-slot-btn');
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const slotId = this.getAttribute('data-slot-id');
+            const slotStatus = this.getAttribute('data-slot-status');
+            deleteSlot(slotId, slotStatus);
+        });
+    });
+
+    // Add tooltips for better UX
+    const tooltipElements = document.querySelectorAll('[title]');
+    tooltipElements.forEach(element => {
+        element.addEventListener('mouseenter', function() {
+            const tooltip = document.createElement('div');
+            tooltip.className = 'absolute z-50 px-2 py-1 text-sm text-white bg-gray-900 rounded shadow-lg';
+            tooltip.textContent = this.getAttribute('title');
+            tooltip.style.top = (this.offsetTop - 30) + 'px';
+            tooltip.style.left = (this.offsetLeft + this.offsetWidth / 2) + 'px';
+            tooltip.style.transform = 'translateX(-50%)';
+            document.body.appendChild(tooltip);
+            
+            // Remove title to prevent default tooltip
+            this.setAttribute('data-title', this.getAttribute('title'));
+            this.removeAttribute('title');
+        });
+        
+        element.addEventListener('mouseleave', function() {
+            const tooltip = document.querySelector('.absolute.z-50');
+            if (tooltip) {
+                tooltip.remove();
+            }
+            
+            // Restore title
+            if (this.getAttribute('data-title')) {
+                this.setAttribute('title', this.getAttribute('data-title'));
+                this.removeAttribute('data-title');
+            }
+        });
+    });
+});
+
+// Notification system
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg text-white transform translate-x-full transition-transform duration-300 ${
+        type === 'success' ? 'bg-green-500' : 
+        type === 'error' ? 'bg-red-500' : 
+        'bg-blue-500'
+    }`;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    // Animate in
+    setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+    }, 100);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        notification.style.transform = 'translateX(full)';
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }, 3000);
+}
+
+// Enhanced form validation
+function validateForm(form) {
+    const requiredFields = form.querySelectorAll('[required]');
+    let isValid = true;
+    
+    requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+            field.classList.add('border-red-500');
+            isValid = false;
+        } else {
+            field.classList.remove('border-red-500');
+        }
+    });
+    
+    return isValid;
+}
+
+// Auto-refresh functionality for real-time updates
+function enableAutoRefresh() {
+    // Refresh the page every 5 minutes to show latest data
+    setInterval(() => {
+        if (document.visibilityState === 'visible') {
+            location.reload();
+        }
+    }, 300000); // 5 minutes
+}
+
+// Enable auto-refresh if user is on the page
+if (document.visibilityState === 'visible') {
+    enableAutoRefresh();
+}
+
+// Pause auto-refresh when user is not on the page
+document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') {
+        enableAutoRefresh();
+    }
+});
+</script>
+
+{% endblock %}

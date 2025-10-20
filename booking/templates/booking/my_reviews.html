@@ -1,0 +1,199 @@
+{% extends "booking/base.html" %}
+{% load static %}
+
+{% block title %}My Reviews{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-user"></i> My Reviews</h2>
+                <a href="{% url 'booking:recent_reviews' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-comments"></i> All Reviews
+                </a>
+            </div>
+
+            {% if reviews %}
+                {% for review in reviews %}
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    {% if review.turf.main_image %}
+                                        <img src="{{ review.turf.main_image.url }}" 
+                                             class="img-fluid rounded" 
+                                             alt="{{ review.turf.name }}">
+                                    {% else %}
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                             style="height: 120px;">
+                                            <i class="fas fa-image fa-2x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-9">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h5 class="mb-1">
+                                                <a href="{% url 'booking:turf_detail' review.turf.id %}" 
+                                                   class="text-decoration-none">
+                                                    {{ review.turf.name }}
+                                                </a>
+                                            </h5>
+                                            <p class="text-muted mb-2">{{ review.turf.get_formatted_location }}</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div class="d-flex me-2">
+                                                    {% for i in "12345" %}
+                                                        {% if forloop.counter <= review.rating %}
+                                                            <i class="fas fa-star text-warning"></i>
+                                                        {% else %}
+                                                            <i class="far fa-star text-warning"></i>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </div>
+                                                {% if review.is_verified %}
+                                                    <span class="badge bg-success badge-sm">Verified</span>
+                                                {% endif %}
+                                            </div>
+                                            <small class="text-muted">
+                                                Reviewed on {{ review.created_at|date:"M d, Y" }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="mb-3">{{ review.comment }}</p>
+                                    
+                                    <!-- Detailed Ratings -->
+                                    {% if review.has_detailed_ratings %}
+                                        <div class="row mb-3">
+                                            {% if review.facility_rating %}
+                                                <div class="col-md-3">
+                                                    <small class="text-muted">Facility</small>
+                                                    <div class="d-flex">
+                                                        {% for i in "12345" %}
+                                                            {% if forloop.counter <= review.facility_rating %}
+                                                                <i class="fas fa-star text-warning"></i>
+                                                            {% else %}
+                                                                <i class="far fa-star text-warning"></i>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                            {% if review.cleanliness_rating %}
+                                                <div class="col-md-3">
+                                                    <small class="text-muted">Cleanliness</small>
+                                                    <div class="d-flex">
+                                                        {% for i in "12345" %}
+                                                            {% if forloop.counter <= review.cleanliness_rating %}
+                                                                <i class="fas fa-star text-warning"></i>
+                                                            {% else %}
+                                                                <i class="far fa-star text-warning"></i>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                            {% if review.staff_rating %}
+                                                <div class="col-md-3">
+                                                    <small class="text-muted">Staff</small>
+                                                    <div class="d-flex">
+                                                        {% for i in "12345" %}
+                                                            {% if forloop.counter <= review.staff_rating %}
+                                                                <i class="fas fa-star text-warning"></i>
+                                                            {% else %}
+                                                                <i class="far fa-star text-warning"></i>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                            {% if review.value_rating %}
+                                                <div class="col-md-3">
+                                                    <small class="text-muted">Value</small>
+                                                    <div class="d-flex">
+                                                        {% for i in "12345" %}
+                                                            {% if forloop.counter <= review.value_rating %}
+                                                                <i class="fas fa-star text-warning"></i>
+                                                            {% else %}
+                                                                <i class="far fa-star text-warning"></i>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <small class="text-muted">
+                                                <i class="fas fa-thumbs-up"></i> {{ review.helpful_votes }} helpful vote{{ review.helpful_votes|pluralize }}
+                                            </small>
+                                        </div>
+                                        <div>
+                                            <a href="{% url 'booking:edit_review' review.id %}" 
+                                               class="btn btn-outline-primary btn-sm me-2">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+                                            <a href="{% url 'booking:turf_reviews' review.turf.id %}" 
+                                               class="btn btn-outline-secondary btn-sm">
+                                                <i class="fas fa-comments"></i> View All Reviews
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                
+                <!-- Pagination -->
+                {% if reviews.has_other_pages %}
+                    <nav aria-label="My reviews pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if reviews.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ reviews.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    Page {{ reviews.number }} of {{ reviews.paginator.num_pages }}
+                                </span>
+                            </li>
+                            
+                            {% if reviews.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ reviews.next_page_number }}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ reviews.paginator.num_pages }}">Last</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No reviews yet</h5>
+                        <p class="text-muted">You haven't written any reviews yet. Start by booking a turf and sharing your experience!</p>
+                        <a href="{% url 'booking:home' %}" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Browse Turfs
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

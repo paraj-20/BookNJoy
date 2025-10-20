@@ -1,0 +1,39 @@
+# PostgreSQL Database Configuration
+# Replace these values with your actual database credentials
+
+# Option 1: Use DATABASE_URL (recommended for cloud databases)
+# DATABASE_URL=postgresql://username:password@host:port/database_name
+
+# Option 2: Use individual database settings
+DB_NAME=turfbooking_db
+DB_USER=postgres
+DB_PASSWORD=your_password_here
+DB_HOST=localhost
+DB_PORT=5432
+
+# Django Settings
+SECRET_KEY=your-secret-key-here
+DEBUG=True
+BASE_URL=http://127.0.0.1:8000
+
+# Email Configuration
+EMAIL_HOST_USER=your-email@gmail.com
+EMAIL_HOST_PASSWORD=your-app-password
+
+# Payment Configuration - PhonePe (Standard Test Credentials)
+PHONEPE_MERCHANT_ID=PGTESTPAYUAT
+PHONEPE_MERCHANT_USER_ID=MUID123
+PHONEPE_SALT_KEY=099eb0cd-02cf-4e2a-8aca-3e6c6aff0399
+PHONEPE_SALT_INDEX=1
+PHONEPE_BASE_URL=https://api-preprod.phonepe.com/apis/pg-sandbox
+PHONEPE_DEMO_MODE=True
+PAYMENT_TEST_MODE=True
+
+# WhatsApp Configuration
+WHATSAPP_ACCESS_TOKEN=your-whatsapp-token
+WHATSAPP_PHONE_NUMBER_ID=your-phone-number-id
+
+# Twilio SMS Configuration
+TWILIO_ACCOUNT_SID=your-twilio-sid
+TWILIO_AUTH_TOKEN=your-twilio-token
+TWILIO_PHONE_NUMBER=your-twilio-phone

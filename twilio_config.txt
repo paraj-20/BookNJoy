@@ -1,0 +1,13 @@
+# TWILIO SMS CONFIGURATION
+# Add these to your .env file or set as environment variables
+
+TWILIO_ACCOUNT_SID=ACbf57691439ff4178b8d09a7a08fe9d4e
+TWILIO_AUTH_TOKEN=a45098aff0bbfb7f8b6efdc4d70e3492
+TWILIO_PHONE_NUMBER=+12184844917
+TWILIO_SMS_ENABLED=True
+
+# Instructions:
+# 1. Copy these variables to your .env file
+# 2. Or set them as system environment variables
+# 3. Restart your Django application
+# 4. Test with: python manage.py test_sms --phone +919876543210

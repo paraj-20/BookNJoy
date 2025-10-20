@@ -1,0 +1,70 @@
+BOOKNJOY - OFFLINE BOOKING RECEIPT
+==================================
+www.booknjoy.co.in
+
+RECEIPT NUMBER: #{{ booking.booking_reference }}
+DATE: {{ booking.created_at|date:"F j, Y" }}
+TIME: {{ booking.created_at|time:"g:i A" }}
+
+💰 OFFLINE BOOKING CONFIRMED!
+
+Hello {{ booking.customer_name }}!
+
+Your offline booking has been successfully confirmed. Payment will be made at the venue.
+
+CUSTOMER INFORMATION:
+====================
+
+Name: {{ booking.customer_name }}
+Email: {{ booking.customer_email }}
+{% if booking.customer_phone %}Phone: {{ booking.customer_phone }}{% endif %}
+
+SERVICE DETAILS:
+================
+
+SERVICE                    DATE         TIME              DURATION    AMOUNT
+------------------------------------------------------------------------
+{{ booking.slot.turf.name|truncatechars:20 }}    {{ booking.slot.date|date:"M j, Y" }}    {{ booking.slot.start_time|time:"g:i A" }}-{{ booking.slot.end_time|time:"g:i A" }}    {{ booking.slot.duration }}h      ₹{{ booking.price }}
+------------------------------------------------------------------------
+TOTAL AMOUNT                                                      ₹{{ booking.price }}
+
+PAYMENT SUMMARY:
+================
+
+Service Amount: ₹{{ booking.price }}
+Payment Method: Cash at Venue
+Amount Due at Venue: ₹{{ booking.price }}
+
+📝 PAYMENT INSTRUCTIONS:
+This is an offline booking. Please pay ₹{{ booking.price }} in cash at the venue before your booking starts. 
+No online payment is required for this booking.
+
+IMPORTANT INFORMATION:
+=====================
+
+⚠️ This is an offline booking - no online payment required
+⚠️ Payment must be made at the venue before the booking time
+⚠️ Please arrive 15 minutes before your scheduled time
+⚠️ Contact the turf owner for any queries or changes
+⚠️ Keep this receipt for reference
+⚠️ Show this receipt at the venue for verification
+
+TERMS & CONDITIONS:
+===================
+
+• Please arrive 15 minutes before your scheduled time
+• Bring your own sports equipment (balls, rackets, etc.)
+• Wear appropriate sports shoes for safety
+• Follow venue rules and regulations at all times
+• Keep the venue clean and tidy during your session
+• Bring water and stay hydrated during play
+• Show this receipt at the venue for verification
+• Contact the turf owner for any queries or issues
+
+---
+BookNJoy - Premium Turf Booking Platform
+Website: www.booknjoy.co.in
+Email: booknjoyhelp9@gmail.com
+
+© 2024 BookNJoy. All rights reserved.
+This is an automated receipt. Please keep this for your records.

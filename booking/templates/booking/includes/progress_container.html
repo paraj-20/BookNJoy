@@ -1,0 +1,100 @@
+{% load static %}
+
+<!-- Progress Bar Container -->
+<div id="progress-container"></div>
+
+<!-- Include Progress Bar JavaScript -->
+<script src="{% static 'js/progress-bar.js' %}"></script>
+
+<script>
+// Enhanced form submission with progress tracking
+function submitFormWithProgress(formId, endpoint, successCallback = null) {
+    const form = document.getElementById(formId);
+    if (!form) {
+        console.error('Form not found:', formId);
+        return;
+    }
+    
+    // Disable form submission
+    const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+    const originalText = submitBtn ? submitBtn.textContent : 'Submit';
+    
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Starting...';
+    }
+    
+    // Create form data
+    const formData = new FormData(form);
+    
+    // Add CSRF token
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+    if (csrfToken) {
+        formData.append('csrfmiddlewaretoken', csrfToken);
+    }
+    
+    // Submit form
+    fetch(endpoint, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.operation_id) {
+            // Start progress tracking
+            window.progressBar = window.startProgressTracking(data.operation_id);
+            
+            // Set up completion callback
+            const checkCompletion = () => {
+                if (window.progressBar && window.progressBar.isVisible) {
+                    setTimeout(checkCompletion, 1000);
+                } else if (successCallback) {
+                    successCallback(data);
+                }
+            };
+            checkCompletion();
+        } else {
+            // Handle error
+            alert('Error: ' + (data.error || 'Unknown error occurred'));
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Network error occurred. Please try again.');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+        }
+    });
+}
+
+// Bulk slots form submission
+function submitBulkSlotsForm(formId) {
+    const endpoint = '/api/bulk-slots/create-async/';
+    const successCallback = (data) => {
+        // Redirect to appropriate page after completion
+        const isAdmin = window.location.pathname.includes('/admin/');
+        const redirectUrl = isAdmin ? '/dashboard/admin/' : '/dashboard/owner/';
+        window.location.href = redirectUrl;
+    };
+    
+    submitFormWithProgress(formId, endpoint, successCallback);
+}
+
+// Bulk pricing form submission
+function submitBulkPricingForm(formId) {
+    const endpoint = '/api/bulk-pricing/create-async/';
+    const successCallback = (data) => {
+        // Redirect to pricing management page
+        const isAdmin = window.location.pathname.includes('/admin/');
+        const redirectUrl = isAdmin ? '/dashboard/admin/pricing/' : '/dashboard/owner/pricing/';
+        window.location.href = redirectUrl;
+    };
+    
+    submitFormWithProgress(formId, endpoint, successCallback);
+}
+</script>

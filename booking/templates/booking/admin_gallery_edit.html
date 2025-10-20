@@ -1,0 +1,854 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+{% load booking_extras %}
+
+{% block title %}Edit Gallery - {{ turf.name }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
+  <!-- Header -->
+  <div class="mb-6 sm:mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+      <div class="mb-4 sm:mb-0">
+        <h1 class="text-2xl sm:text-3xl font-black text-gray-900 mb-2">Edit Gallery</h1>
+        <p class="text-sm sm:text-base text-gray-600">{{ turf.name }}</p>
+      </div>
+      <a href="{% url 'booking:turf_gallery' turf.id %}" 
+         class="inline-flex items-center justify-center px-4 sm:px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all duration-300 text-sm sm:text-base">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+        </svg>
+        View Gallery
+      </a>
+    </div>
+  </div>
+
+  <!-- Upload New Images -->
+  <div class="bg-white rounded-xl sm:rounded-2xl shadow-xl p-4 sm:p-8 mb-6 sm:mb-8">
+    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6">Upload New Images</h2>
+    
+    <form method="post" enctype="multipart/form-data" class="space-y-4 sm:space-y-6">
+      {% csrf_token %}
+      
+      <!-- Court/Unit Selection -->
+      <div id="courtSelectionContainer">
+        <label for="id_unit" class="block text-sm font-bold text-gray-700 mb-2">
+          Select Court/Unit <span class="text-red-500" id="unitRequiredIndicator" style="display: none;">*</span>
+        </label>
+        <div class="court-dropdown-container">
+          <button 
+            type="button"
+            id="courtDropdownTrigger" 
+            class="court-dropdown-trigger"
+            aria-expanded="false" 
+            aria-controls="courtDropdown"
+            aria-haspopup="listbox"
+          >
+            <span class="dropdown-title">Select Court/Unit</span>
+            <svg class="dropdown-caret" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          
+          <div 
+            id="courtDropdown" 
+            class="court-dropdown"
+            role="listbox"
+            aria-labelledby="courtDropdownTrigger"
+          >
+            <div class="dropdown-content">
+              <!-- Dynamic items will be populated here -->
+            </div>
+          </div>
+        </div>
+        <input type="hidden" id="id_unit" name="unit_id" value="">
+        <p class="text-xs sm:text-sm text-gray-500 mt-2" id="unitHelpText">Select the court/unit these images belong to</p>
+      </div>
+      
+      <div>
+        <label for="id_images" class="block text-sm font-bold text-gray-700 mb-2">
+          Select Images
+        </label>
+        
+        <!-- Custom File Input Container -->
+        <div class="relative">
+          <input type="file" 
+                 id="id_images" 
+                 name="images" 
+                 multiple 
+                 accept="image/*" 
+                 class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                 required>
+          
+          <!-- Custom Button -->
+          <div class="custom-file-button">
+            <div class="flex items-center justify-center gap-2 sm:gap-3">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+              <span class="font-semibold text-sm sm:text-base">Choose Files</span>
+              <svg class="w-3 h-3 sm:w-4 sm:h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+              </svg>
+            </div>
+          </div>
+          
+          <!-- File Count Display -->
+          <div id="fileCount" class="hidden mt-2 text-xs sm:text-sm text-blue-600 font-medium">
+            <span id="selectedFileCount">0</span> file(s) selected
+          </div>
+        </div>
+        
+        <p class="text-xs sm:text-sm text-gray-500 mt-2">You can select multiple images at once. Supported formats: JPG, PNG, GIF</p>
+      </div>
+      
+      <div>
+        <label for="id_description" class="block text-sm font-bold text-gray-700 mb-2">
+          Description (Optional)
+        </label>
+        <textarea id="id_description" 
+                  name="description" 
+                  rows="3" 
+                  class="w-full px-3 sm:px-4 py-2 sm:py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors duration-300 text-sm sm:text-base"
+                  placeholder="Brief description of the images..."></textarea>
+      </div>
+      
+      <button type="submit" 
+              name="action" 
+              value="upload"
+              class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-3 sm:py-4 px-4 sm:px-6 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 text-sm sm:text-base">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+        </svg>
+        Upload Images
+      </button>
+    </form>
+  </div>
+
+  <!-- Current Gallery Images -->
+  <div class="bg-white rounded-xl sm:rounded-2xl shadow-xl p-4 sm:p-8">
+    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6">Current Gallery Images</h2>
+    
+    {% if gallery_images %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        {% for image in gallery_images %}
+        <div class="relative group">
+          <div class="aspect-w-16 aspect-h-12 bg-gray-100 rounded-xl overflow-hidden">
+            <img src="{{ image.file.url }}" 
+                 alt="Gallery Image {{ forloop.counter }}" 
+                 class="w-full h-40 sm:h-48 object-cover group-hover:scale-105 transition-all duration-300 border-2 border-gray-200 shadow-sm group-hover:border-gray-300 group-hover:shadow-md">
+          </div>
+          
+          <!-- Image Info -->
+          <div class="mt-2 sm:mt-3">
+            <p class="text-xs sm:text-sm text-gray-600">
+              Uploaded: {{ image.created_at|date:"M d, Y" }}
+            </p>
+            {% if image.description %}
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">{{ image.description|truncatechars:50 }}</p>
+            {% endif %}
+          </div>
+          
+          <!-- Delete Button -->
+          <button type="button" 
+                  onclick="showDeleteModal('{{ image.id }}')"
+                  class="w-full bg-red-600 text-white font-bold py-2 px-3 sm:px-4 rounded-lg hover:bg-red-700 transition-colors duration-300 flex items-center justify-center text-xs sm:text-sm">
+            <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            Delete Image
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-8 sm:py-12">
+        <div class="text-gray-400 mb-4">
+          <svg class="w-16 h-16 sm:w-24 sm:h-24 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-2">No Gallery Images</h3>
+        <p class="text-sm sm:text-base text-gray-600">Upload some images to create a beautiful gallery for this turf.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+  <div class="flex items-center justify-center min-h-screen p-2 sm:p-4">
+    <div class="bg-white rounded-xl sm:rounded-2xl shadow-2xl max-w-md w-full mx-2 sm:mx-4 transform transition-all">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200">
+        <div class="flex items-center">
+          <div class="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-red-100 rounded-full flex items-center justify-center">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+            </svg>
+          </div>
+          <div class="ml-3 sm:ml-4">
+            <h3 class="text-base sm:text-lg font-bold text-gray-900">Delete Media File</h3>
+            <p class="text-xs sm:text-sm text-gray-500">This action cannot be undone</p>
+          </div>
+        </div>
+        <button onclick="hideDeleteModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-6">
+        <div class="mb-4">
+          <p class="text-sm sm:text-base text-gray-700 mb-2">Are you sure you want to delete this media file?</p>
+        </div>
+        
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+            <div class="ml-3">
+              <p class="text-xs sm:text-sm text-yellow-800">
+                <strong>Warning:</strong> This will permanently delete the file from both the database and storage. This action cannot be undone.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-end space-x-2 sm:space-x-3 p-4 sm:p-6 border-t border-gray-200">
+        <button onclick="hideDeleteModal()" 
+                class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-200">
+          Cancel
+        </button>
+        <form id="deleteForm" method="post" class="inline">
+          {% csrf_token %}
+          <input type="hidden" name="image_id" id="deleteImageId">
+          <button type="submit" 
+                  name="action" 
+                  value="delete"
+                  class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors duration-200 flex items-center">
+            <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            Delete Permanently
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success/Error Messages -->
+{% if messages %}
+<div class="fixed top-2 sm:top-4 right-2 sm:right-4 left-2 sm:left-auto z-50 space-y-2" id="messages-container">
+  {% for message in messages %}
+  <div class="{% if message.tags == 'error' %}bg-red-500{% else %}bg-green-500{% endif %} text-white px-4 sm:px-6 py-3 rounded-xl shadow-lg message-item text-sm sm:text-base" data-message-type="{{ message.tags }}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<script>
+function showDeleteModal(imageId) {
+  document.getElementById('deleteImageId').value = imageId;
+  document.getElementById('deleteModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function hideDeleteModal() {
+  document.getElementById('deleteModal').classList.add('hidden');
+  document.body.style.overflow = 'auto';
+}
+
+// Close modal when clicking outside
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    hideDeleteModal();
+  }
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    hideDeleteModal();
+  }
+});
+
+// Auto-dismiss success messages after 2 seconds
+document.addEventListener('DOMContentLoaded', function() {
+  const messages = document.querySelectorAll('.message-item');
+  messages.forEach(function(message) {
+    const messageType = message.getAttribute('data-message-type');
+    if (messageType === 'success' && !message.hasAttribute('data-auto-dismissed')) {
+      message.setAttribute('data-auto-dismissed', 'true');
+      setTimeout(function() {
+        message.style.transition = 'opacity 0.3s ease-out, transform 0.3s ease-out';
+        message.style.opacity = '0';
+        message.style.transform = 'translateX(100%)';
+        setTimeout(function() {
+          message.remove();
+        }, 300);
+      }, 2000);
+    }
+  });
+});
+</script>
+
+<style>
+/* Custom File Button Styles */
+.custom-file-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .custom-file-button {
+    min-height: 56px;
+    padding: 16px 24px;
+    border-radius: 16px;
+  }
+}
+
+.custom-file-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: left 0.5s;
+}
+
+.custom-file-button:hover {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #3b82f6;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+}
+
+.custom-file-button:hover::before {
+  left: 100%;
+}
+
+.custom-file-button:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+}
+
+.custom-file-button:focus-within {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+/* Dark theme support for file button */
+@media (prefers-color-scheme: dark) {
+  .custom-file-button {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border-color: #475569;
+    color: #f1f5f9;
+  }
+  
+  .custom-file-button:hover {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    border-color: #3b82f6;
+    color: #f1f5f9;
+  }
+  
+  .custom-file-button span {
+    color: #f1f5f9;
+  }
+  
+  .custom-file-button svg {
+    color: #f1f5f9;
+  }
+}
+
+/* Dark background specific styling */
+.dark-background .custom-file-button {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.dark-background .custom-file-button:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+  border-color: #ffffff;
+  color: #ffffff;
+  box-shadow: 0 8px 25px rgba(255, 255, 255, 0.15);
+}
+
+.dark-background .custom-file-button:focus-within {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+}
+
+.dark-background .custom-file-button span {
+  color: #ffffff;
+}
+
+.dark-background .custom-file-button svg {
+  color: #ffffff;
+}
+
+.dark-background .custom-file-button svg.text-gray-400 {
+  color: #e2e8f0;
+}
+
+/* Court Dropdown Styles for Admin/Owner Pages */
+.court-dropdown-container {
+  position: relative;
+  z-index: 1000;
+}
+
+.court-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  color: #374151;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+  min-width: 180px;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .court-dropdown-trigger {
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    min-width: 200px;
+  }
+}
+
+.court-dropdown-trigger:hover {
+  border-color: #3b82f6;
+}
+
+.court-dropdown-trigger:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.court-dropdown-trigger[aria-expanded="true"] {
+  border-color: #3b82f6;
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+}
+
+.dropdown-title {
+  flex: 1;
+  text-align: left;
+}
+
+.dropdown-caret {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s ease-in-out;
+  color: #6b7280;
+}
+
+.court-dropdown-trigger[aria-expanded="true"] .dropdown-caret {
+  transform: rotate(180deg);
+}
+
+.court-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 8px;
+  background: #fff;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  visibility: hidden;
+  transform: scaleY(0.95);
+  transform-origin: top;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s ease-in-out;
+}
+
+.court-dropdown.open {
+  opacity: 1;
+  visibility: visible;
+  transform: scaleY(1);
+  max-height: 300px;
+}
+
+.dropdown-content {
+  padding: 8px;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  color: #374151;
+  font-weight: 500;
+}
+
+.dropdown-item:hover {
+  background: #f3f4f6;
+}
+
+.dropdown-item:focus {
+  outline: none;
+  background: #e5e7eb;
+  box-shadow: 0 0 0 2px #3b82f6;
+}
+
+.dropdown-item.selected {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.item-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.dropdown-item.selected .item-icon {
+  background: #3b82f6;
+  color: white;
+}
+
+.item-label {
+  flex: 1;
+  text-align: left;
+}
+
+/* Dark theme support */
+@media (prefers-color-scheme: dark) {
+  .court-dropdown-trigger {
+    background: #222;
+    border-color: #374151;
+    color: #e5e7eb;
+  }
+  
+  .court-dropdown {
+    background: #222;
+    border-color: #374151;
+  }
+  
+  .dropdown-item {
+    color: #e5e7eb;
+  }
+  
+  .dropdown-item:hover {
+    background: #374151;
+  }
+  
+  .dropdown-item:focus {
+    background: #4b5563;
+  }
+  
+  .dropdown-item.selected {
+    background: #1e3a8a;
+    color: #93c5fd;
+  }
+  
+  .item-icon {
+    background: #374151;
+    color: #9ca3af;
+  }
+  
+  .dropdown-item.selected .item-icon {
+    background: #3b82f6;
+    color: white;
+  }
+}
+</style>
+
+<script>
+// Court Dropdown for Admin/Owner Gallery Upload
+class AdminCourtDropdown {
+  constructor() {
+    this.trigger = document.getElementById('courtDropdownTrigger');
+    this.dropdown = document.getElementById('courtDropdown');
+    this.content = this.dropdown.querySelector('.dropdown-content');
+    this.hiddenInput = document.getElementById('id_unit');
+    this.requiredIndicator = document.getElementById('unitRequiredIndicator');
+    this.helpText = document.getElementById('unitHelpText');
+    this.selectedUnitId = '';
+    this.units = [];
+    this.hasUnits = false;
+    
+    this.init();
+  }
+  
+  init() {
+    this.bindEvents();
+    this.fetchUnits();
+    this.setupKeyboardNavigation();
+  }
+  
+  bindEvents() {
+    if (!this.trigger) return;
+    
+    this.trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggle();
+    });
+    
+    document.addEventListener('click', (e) => {
+      if (!this.dropdown.contains(e.target) && !this.trigger.contains(e.target)) {
+        this.close();
+      }
+    });
+    
+    this.dropdown.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
+  
+  setupKeyboardNavigation() {
+    if (!this.trigger) return;
+    
+    this.trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.toggle();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.open();
+        this.focusFirstItem();
+      }
+    });
+    
+    this.dropdown.addEventListener('keydown', (e) => {
+      const items = this.dropdown.querySelectorAll('.dropdown-item');
+      const currentIndex = Array.from(items).indexOf(document.activeElement);
+      
+      switch (e.key) {
+        case 'Escape':
+          this.close();
+          this.trigger.focus();
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          const nextIndex = (currentIndex + 1) % items.length;
+          items[nextIndex].focus();
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          const prevIndex = currentIndex <= 0 ? items.length - 1 : currentIndex - 1;
+          items[prevIndex].focus();
+          break;
+        case 'Enter':
+        case ' ':
+          e.preventDefault();
+          if (document.activeElement.classList.contains('dropdown-item')) {
+            document.activeElement.click();
+          }
+          break;
+      }
+    });
+  }
+  
+  async fetchUnits() {
+    try {
+      const response = await fetch(`/api/turf/{{ turf.id }}/units/`);
+      if (response.ok) {
+        const data = await response.json();
+        this.units = data.units || [];
+        this.hasUnits = this.units.length > 0;
+        this.populateDropdown();
+        this.updateRequiredState();
+      }
+    } catch (error) {
+      console.error('Failed to fetch units:', error);
+      // Fallback: try to get units from the page data
+      this.populateDropdownFromPage();
+    }
+  }
+  
+  populateDropdownFromPage() {
+    // Fallback method to get units from existing page elements
+    const unitElements = document.querySelectorAll('[data-unit-id]');
+    this.units = Array.from(unitElements).map(el => ({
+      id: el.dataset.unitId,
+      name: el.textContent.trim()
+    }));
+    this.hasUnits = this.units.length > 0;
+    this.populateDropdown();
+    this.updateRequiredState();
+  }
+  
+  populateDropdown() {
+    if (!this.content) return;
+    
+    // Clear existing items
+    this.content.innerHTML = '';
+    
+    // Add unit items
+    this.units.forEach((unit, index) => {
+      const item = document.createElement('div');
+      item.className = 'dropdown-item';
+      item.setAttribute('data-unit-id', unit.id);
+      item.setAttribute('role', 'option');
+      item.setAttribute('tabindex', '0');
+      
+      item.innerHTML = `
+        <span class="item-icon">${index + 1}</span>
+        <span class="item-label">${unit.name}</span>
+      `;
+      
+      item.addEventListener('click', () => {
+        this.selectUnit(unit.id, unit.name);
+      });
+      
+      this.content.appendChild(item);
+    });
+    
+    // If no units, add a message
+    if (this.units.length === 0) {
+      const item = document.createElement('div');
+      item.className = 'dropdown-item';
+      item.innerHTML = `
+        <span class="item-icon">ℹ️</span>
+        <span class="item-label">No courts/units available</span>
+      `;
+      item.style.opacity = '0.6';
+      item.style.cursor = 'default';
+      this.content.appendChild(item);
+    }
+  }
+  
+  selectUnit(unitId, unitName) {
+    this.selectedUnitId = unitId;
+    
+    // Update trigger text
+    const title = this.trigger.querySelector('.dropdown-title');
+    title.textContent = unitName;
+    
+    // Update hidden input
+    this.hiddenInput.value = unitId;
+    
+    // Update selected state
+    this.dropdown.querySelectorAll('.dropdown-item').forEach(item => {
+      item.classList.remove('selected');
+    });
+    
+    const selectedItem = this.dropdown.querySelector(`[data-unit-id="${unitId}"]`);
+    if (selectedItem) {
+      selectedItem.classList.add('selected');
+    }
+    
+    this.close();
+    this.updateRequiredState();
+  }
+  
+  updateRequiredState() {
+    if (!this.hasUnits) {
+      // No units available, make dropdown optional
+      this.requiredIndicator.style.display = 'none';
+      this.helpText.textContent = 'No courts/units available. Images will be assigned to the general turf gallery.';
+      this.hiddenInput.required = false;
+    } else {
+      // Units available, make dropdown required
+      this.requiredIndicator.style.display = 'inline';
+      this.helpText.textContent = 'Select the court/unit these images belong to (required)';
+      this.hiddenInput.required = true;
+    }
+  }
+  
+  toggle() {
+    if (this.dropdown.classList.contains('open')) {
+      this.close();
+    } else {
+      this.open();
+    }
+  }
+  
+  open() {
+    this.dropdown.classList.add('open');
+    this.trigger.setAttribute('aria-expanded', 'true');
+  }
+  
+  close() {
+    this.dropdown.classList.remove('open');
+    this.trigger.setAttribute('aria-expanded', 'false');
+  }
+  
+  focusFirstItem() {
+    const firstItem = this.dropdown.querySelector('.dropdown-item');
+    if (firstItem) {
+      firstItem.focus();
+    }
+  }
+}
+
+// Initialize admin court dropdown when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+  new AdminCourtDropdown();
+  
+  // Handle file input changes
+  const fileInput = document.getElementById('id_images');
+  const fileCount = document.getElementById('fileCount');
+  const selectedFileCount = document.getElementById('selectedFileCount');
+  
+  if (fileInput && fileCount && selectedFileCount) {
+    fileInput.addEventListener('change', function(e) {
+      const files = e.target.files;
+      const count = files.length;
+      
+      if (count > 0) {
+        selectedFileCount.textContent = count;
+        fileCount.classList.remove('hidden');
+        
+        // Add a subtle animation
+        fileCount.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          fileCount.style.transform = 'scale(1)';
+        }, 100);
+      } else {
+        fileCount.classList.add('hidden');
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

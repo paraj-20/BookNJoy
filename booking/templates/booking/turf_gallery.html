@@ -1,0 +1,1091 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}{{ turf.name }} - Gallery{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Hide notifications on gallery page to prevent unwanted popups */
+.fixed.top-24.right-4.z-50.space-y-2 {
+  display: none !important;
+}
+
+/* Alternative: Hide only message cards if notifications container exists */
+.message-card {
+  display: none !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Title Section -->
+<section class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 py-4 md:py-8">
+  <div class="container mx-auto px-4">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-black text-white leading-none tracking-tight">
+        {{ turf.name }} Gallery
+      </h1>
+      
+      <!-- Courts Dropdown -->
+      <div class="courts-dropdown-container">
+        <button 
+          id="courtsDropdownTrigger" 
+          class="courts-dropdown-trigger"
+          aria-expanded="false" 
+          aria-controls="courtsDropdown"
+          aria-haspopup="listbox"
+        >
+          <span class="dropdown-title">All Courts</span>
+          <svg class="dropdown-caret" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        
+        <div 
+          id="courtsDropdown" 
+          class="courts-dropdown"
+          role="listbox"
+          aria-labelledby="courtsDropdownTrigger"
+        >
+          <div class="dropdown-content">
+            <div class="dropdown-item" data-unit-id="all" role="option" tabindex="0">
+              <span class="item-icon">📷</span>
+              <span class="item-label">All Courts</span>
+            </div>
+            <!-- Dynamic items will be populated here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sticky Back Button -->
+<div class="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50">
+  {% if user.is_authenticated and user.profile.role == 'owner' %}
+    <a href="{% url 'booking:owner_gallery_management' %}" 
+       class="inline-flex items-center px-3 py-2 md:px-6 md:py-3 bg-gray-800 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-gray-700 hover:border-gray-600 text-sm md:text-base">
+      <svg class="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+      </svg>
+      Go Back
+    </a>
+  {% else %}
+    <a href="{% url 'booking:home' %}" 
+       class="inline-flex items-center px-3 py-2 md:px-6 md:py-3 bg-gray-800 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-gray-700 hover:border-gray-600 text-sm md:text-base">
+      <svg class="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+      </svg>
+      Go Back
+    </a>
+  {% endif %}
+</div>
+
+<!-- Gallery Section -->
+<section class="gallery-section">
+  <div class="gallery-container">
+    {% if gallery_images %}
+      <!-- Image Grid -->
+      <div class="gallery-grid">
+        {% for image in gallery_images %}
+          <div class="gallery-item" data-index="{{ forloop.counter0 }}" data-unit-id="{{ image.unit.id|default:'all' }}">
+            <img 
+              src="{{ image.file.url }}" 
+              alt="{{ turf.name }} Gallery Image {{ forloop.counter }}"
+              loading="lazy"
+            />
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <!-- No Images Message -->
+      <div class="no-images-message">
+        <div class="no-images-icon">
+          <svg class="w-24 h-24 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <h2 class="no-images-title">No Images in Gallery</h2>
+        <p class="no-images-text">This turf doesn't have any gallery images yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Fullscreen Modal -->
+<div id="galleryModal" class="gallery-modal">
+  <div class="modal-content">
+    <button class="modal-close" aria-label="Close modal">&times;</button>
+    <button class="modal-nav modal-prev" aria-label="Previous image">&#8249;</button>
+    <button class="modal-nav modal-next" aria-label="Next image">&#8250;</button>
+    <div class="modal-image-container">
+      <img id="modalImage" src="" alt="" />
+    </div>
+    <div class="modal-counter">
+      <span id="currentImage">1</span> / <span id="totalImages">1</span>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Courts Dropdown Styles */
+.courts-dropdown-container {
+  position: relative;
+  z-index: 1000;
+}
+
+.courts-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+  min-width: 140px;
+}
+
+.courts-dropdown-trigger:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.courts-dropdown-trigger:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+}
+
+.courts-dropdown-trigger[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.dropdown-title {
+  flex: 1;
+  text-align: left;
+}
+
+.dropdown-caret {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s ease-in-out;
+}
+
+.courts-dropdown-trigger[aria-expanded="true"] .dropdown-caret {
+  transform: rotate(180deg);
+}
+
+.courts-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  min-width: 200px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  visibility: hidden;
+  transform: scaleY(0.95);
+  transform-origin: top;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s ease-in-out;
+}
+
+.courts-dropdown.open {
+  opacity: 1;
+  visibility: visible;
+  transform: scaleY(1);
+  max-height: 300px;
+}
+
+.dropdown-content {
+  padding: 8px;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  color: #374151;
+  font-weight: 500;
+}
+
+.dropdown-item:hover {
+  background: #f3f4f6;
+}
+
+.dropdown-item:focus {
+  outline: none;
+  background: #e5e7eb;
+  box-shadow: 0 0 0 2px #3b82f6;
+}
+
+.dropdown-item.selected {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.item-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.dropdown-item.selected .item-icon {
+  background: #3b82f6;
+  color: white;
+}
+
+.item-label {
+  flex: 1;
+  text-align: left;
+}
+
+/* Dark theme support */
+@media (prefers-color-scheme: dark) {
+  .courts-dropdown {
+    background: #222;
+    border-color: #374151;
+  }
+  
+  .dropdown-item {
+    color: #e5e7eb;
+  }
+  
+  .dropdown-item:hover {
+    background: #374151;
+  }
+  
+  .dropdown-item:focus {
+    background: #4b5563;
+  }
+  
+  .dropdown-item.selected {
+    background: #1e3a8a;
+    color: #93c5fd;
+  }
+  
+  .item-icon {
+    background: #374151;
+    color: #9ca3af;
+  }
+  
+  .dropdown-item.selected .item-icon {
+    background: #3b82f6;
+    color: white;
+  }
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .courts-dropdown-container {
+    position: relative;
+  }
+  
+  .courts-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: auto;
+    bottom: auto;
+    max-height: 60vh;
+    margin-top: 8px;
+    min-width: 180px;
+  }
+  
+  .courts-dropdown-trigger {
+    min-width: 120px;
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+}
+
+/* Gallery Section */
+.gallery-section {
+  min-height: 100vh;
+  background: #ffffff;
+  padding: 2rem 0;
+}
+
+.gallery-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Responsive Grid Layout */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+/* Desktop: 4 columns (default) */
+@media (max-width: 1024px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Tablet: 2-3 columns */
+@media (max-width: 768px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+}
+
+/* Mobile: 1 column */
+@media (max-width: 480px) {
+  .gallery-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+/* Gallery Items */
+.gallery-item {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 10px;
+  aspect-ratio: 1;
+  transition: 0.3s ease;
+}
+
+.gallery-item:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.gallery-item:hover img {
+  border-color: #d1d5db;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 10px;
+  border: 2px solid #e5e7eb;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+/* No Images Message */
+.no-images-message {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: #f8f9fa;
+  border-radius: 10px;
+  margin: 2rem 0;
+}
+
+.no-images-icon {
+  color: #6c757d;
+  margin-bottom: 1.5rem;
+}
+
+.no-images-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #343a40;
+  margin-bottom: 0.5rem;
+}
+
+.no-images-text {
+  color: #6c757d;
+  font-size: 1rem;
+}
+
+/* Fullscreen Modal */
+.gallery-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 99999999;
+  backdrop-filter: blur(5px);
+}
+
+.modal-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.modal-image-container {
+  position: relative;
+  max-width: 90%;
+  max-height: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Desktop: Create invisible container for large images */
+  padding: 1rem;
+  margin: 1rem;
+  min-height: 85vh;
+  min-width: 85%;
+  max-width: calc(100% - 4rem);
+  max-height: calc(100vh - 4rem);
+  /* Ensure container doesn't overflow viewport */
+  overflow: hidden;
+}
+
+.modal-image-container img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  /* Desktop: Ensure image fits within the invisible container */
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  /* Force image to respect container bounds */
+  display: block;
+}
+
+/* Modal Controls */
+.modal-close {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: white;
+  font-size: 2rem;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s ease;
+  z-index: 100000000;
+}
+
+.modal-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.modal-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: white;
+  font-size: 2rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s ease;
+  z-index: 100000000;
+}
+
+.modal-nav:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.modal-prev {
+  left: 2rem;
+}
+
+.modal-next {
+  right: 2rem;
+}
+
+/* Desktop: Ensure proper spacing for large images */
+@media (min-width: 769px) {
+  .modal-image-container {
+    /* Desktop: Maximized container with minimal edge spacing */
+    padding: 1rem;
+    margin: 1rem;
+    min-height: 85vh;
+    min-width: 85%;
+    max-width: calc(100% - 4rem);
+    max-height: calc(100vh - 4rem);
+    /* Strict height constraint to prevent overflow */
+    height: calc(100vh - 4rem);
+    overflow: hidden;
+  }
+  
+  .modal-image-container img {
+    /* Desktop: Better image scaling within container */
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    /* Ensure image never exceeds container */
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* Mobile navigation layout */
+@media (max-width: 768px) {
+  .modal-image-container {
+    /* Mobile: Reset to original sizing */
+    padding: 0;
+    margin: 0;
+    min-height: auto;
+    min-width: auto;
+    max-width: 90%;
+    max-height: 90%;
+    height: auto;
+    overflow: hidden;
+  }
+  .modal-nav {
+    position: absolute;
+    bottom: 5rem;
+    top: auto;
+    transform: none;
+    width: 50px;
+    height: 50px;
+    font-size: 1.8rem;
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+  }
+  
+  .modal-prev {
+    left: 50%;
+    transform: translateX(-120%);
+  }
+  
+  .modal-next {
+    right: 50%;
+    transform: translateX(120%);
+  }
+  
+  .modal-close {
+    top: 1rem;
+    right: 1rem;
+    width: 50px;
+    height: 50px;
+    font-size: 2rem;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+  }
+  
+  .modal-close:hover {
+    background: rgba(255, 255, 255, 1);
+    color: #000;
+  }
+}
+
+/* Modal Counter */
+.modal-counter {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .modal-counter {
+    bottom: 2rem;
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    background: rgba(0, 0, 0, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* Animation for modal appearance */
+.gallery-modal.show {
+  animation: modalFadeIn 0.3s ease-out;
+}
+
+.modal-image-container img {
+  animation: imageZoomIn 0.3s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes imageZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Touch/swipe support for mobile */
+@media (hover: none) and (pointer: coarse) {
+  .gallery-item:hover {
+    transform: none;
+  }
+  
+  .gallery-item:active {
+    transform: scale(0.98);
+  }
+}
+</style>
+
+<script>
+// Courts Dropdown Functionality
+class CourtsDropdown {
+  constructor() {
+    this.trigger = document.getElementById('courtsDropdownTrigger');
+    this.dropdown = document.getElementById('courtsDropdown');
+    this.content = this.dropdown.querySelector('.dropdown-content');
+    this.currentUnitId = 'all';
+    this.units = [];
+    this.debounceTimer = null;
+    
+    this.init();
+  }
+  
+  init() {
+    this.bindEvents();
+    this.fetchUnits();
+    this.setupKeyboardNavigation();
+    this.initializeSelectedUnit();
+  }
+  
+  bindEvents() {
+    this.trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggle();
+    });
+    
+    document.addEventListener('click', (e) => {
+      if (!this.dropdown.contains(e.target) && !this.trigger.contains(e.target)) {
+        this.close();
+      }
+    });
+    
+    this.dropdown.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  }
+  
+  setupKeyboardNavigation() {
+    this.trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.toggle();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.open();
+        this.focusFirstItem();
+      }
+    });
+    
+    this.dropdown.addEventListener('keydown', (e) => {
+      const items = this.dropdown.querySelectorAll('.dropdown-item');
+      const currentIndex = Array.from(items).indexOf(document.activeElement);
+      
+      switch (e.key) {
+        case 'Escape':
+          this.close();
+          this.trigger.focus();
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          const nextIndex = (currentIndex + 1) % items.length;
+          items[nextIndex].focus();
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          const prevIndex = currentIndex <= 0 ? items.length - 1 : currentIndex - 1;
+          items[prevIndex].focus();
+          break;
+        case 'Enter':
+        case ' ':
+          e.preventDefault();
+          if (document.activeElement.classList.contains('dropdown-item')) {
+            document.activeElement.click();
+          }
+          break;
+      }
+    });
+  }
+  
+  async fetchUnits() {
+    try {
+      const response = await fetch(`/api/turf/{{ turf.id }}/units/`);
+      if (response.ok) {
+        const data = await response.json();
+        this.units = data.units || [];
+        this.populateDropdown();
+      }
+    } catch (error) {
+      console.error('Failed to fetch units:', error);
+      // Fallback: try to get units from the page data
+      this.populateDropdownFromPage();
+    }
+  }
+  
+  populateDropdownFromPage() {
+    // Fallback method to get units from existing page elements
+    const unitElements = document.querySelectorAll('[data-unit-id]');
+    this.units = Array.from(unitElements).map(el => ({
+      id: el.dataset.unitId,
+      name: el.textContent.trim()
+    }));
+    this.populateDropdown();
+  }
+  
+  populateDropdown() {
+    // Clear existing items except "All Courts"
+    const existingItems = this.content.querySelectorAll('.dropdown-item:not([data-unit-id="all"])');
+    existingItems.forEach(item => item.remove());
+    
+    // Add click handler to "All Courts" button
+    const allCourtsButton = this.content.querySelector('[data-unit-id="all"]');
+    if (allCourtsButton) {
+      allCourtsButton.addEventListener('click', () => {
+        this.selectUnit('all', 'All Courts');
+      });
+    }
+    
+    // Add unit items
+    this.units.forEach((unit, index) => {
+      const item = document.createElement('div');
+      item.className = 'dropdown-item';
+      item.setAttribute('data-unit-id', unit.id);
+      item.setAttribute('role', 'option');
+      item.setAttribute('tabindex', '0');
+      
+      item.innerHTML = `
+        <span class="item-icon">${index + 1}</span>
+        <span class="item-label">${unit.name}</span>
+      `;
+      
+      item.addEventListener('click', () => {
+        this.selectUnit(unit.id, unit.name);
+      });
+      
+      this.content.appendChild(item);
+    });
+  }
+  
+  selectUnit(unitId, unitName) {
+    this.currentUnitId = unitId;
+    
+    // Update trigger text
+    const title = this.trigger.querySelector('.dropdown-title');
+    title.textContent = unitId === 'all' ? 'All Courts' : unitName;
+    
+    // Update selected state
+    this.dropdown.querySelectorAll('.dropdown-item').forEach(item => {
+      item.classList.remove('selected');
+    });
+    
+    const selectedItem = this.dropdown.querySelector(`[data-unit-id="${unitId}"]`);
+    if (selectedItem) {
+      selectedItem.classList.add('selected');
+    }
+    
+    this.close();
+    
+    // Update URL and reload page with filter
+    const url = new URL(window.location);
+    if (unitId === 'all') {
+      url.searchParams.delete('unit_id');
+    } else {
+      url.searchParams.set('unit_id', unitId);
+    }
+    window.location.href = url.toString();
+  }
+  
+  filterGallery(unitId) {
+    // Filter gallery images based on selected unit
+    const galleryItems = document.querySelectorAll('.gallery-item');
+    
+    galleryItems.forEach(item => {
+      const imageUnitId = item.dataset.unitId || 'all';
+      
+      if (unitId === 'all' || imageUnitId === unitId) {
+        item.style.display = 'block';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+    
+    // Update gallery modal if open
+    this.updateGalleryModal();
+  }
+  
+  updateGalleryModal() {
+    const modal = document.getElementById('galleryModal');
+    if (modal && modal.style.display === 'block') {
+      // Reinitialize gallery with filtered images
+      const visibleItems = document.querySelectorAll('.gallery-item[style*="block"], .gallery-item:not([style*="none"])');
+      if (visibleItems.length > 0) {
+        // Update modal with current visible images
+        this.reinitializeGallery();
+      }
+    }
+  }
+  
+  reinitializeGallery() {
+    // Reinitialize gallery JavaScript with current filtered images
+    if (typeof initGallery === 'function') {
+      initGallery();
+    }
+  }
+  
+  toggle() {
+    if (this.dropdown.classList.contains('open')) {
+      this.close();
+    } else {
+      this.open();
+    }
+  }
+  
+  open() {
+    this.dropdown.classList.add('open');
+    this.trigger.setAttribute('aria-expanded', 'true');
+  }
+  
+  close() {
+    this.dropdown.classList.remove('open');
+    this.trigger.setAttribute('aria-expanded', 'false');
+  }
+  
+  focusFirstItem() {
+    const firstItem = this.dropdown.querySelector('.dropdown-item');
+    if (firstItem) {
+      firstItem.focus();
+    }
+  }
+  
+  // Initialize selected unit from URL parameter
+  initializeSelectedUnit() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const selectedUnitId = urlParams.get('unit_id') || 'all';
+    
+    // Set the current unit ID
+    this.currentUnitId = selectedUnitId;
+    
+    // Update trigger text and selected state after units are loaded
+    setTimeout(() => {
+      this.updateSelectedUnitDisplay();
+    }, 100);
+  }
+  
+  // Update the display of selected unit
+  updateSelectedUnitDisplay() {
+    const title = this.trigger.querySelector('.dropdown-title');
+    const selectedItem = this.dropdown.querySelector(`[data-unit-id="${this.currentUnitId}"]`);
+    
+    if (selectedItem) {
+      const unitName = selectedItem.querySelector('.item-label').textContent;
+      title.textContent = this.currentUnitId === 'all' ? 'All Courts' : unitName;
+      
+      // Update selected state
+      this.dropdown.querySelectorAll('.dropdown-item').forEach(item => {
+        item.classList.remove('selected');
+      });
+      selectedItem.classList.add('selected');
+    }
+  }
+  
+  // Debounced method to update units
+  updateUnits() {
+    clearTimeout(this.debounceTimer);
+    this.debounceTimer = setTimeout(() => {
+      this.fetchUnits();
+    }, 300);
+  }
+}
+
+// Initialize courts dropdown when DOM is loaded
+let courtsDropdown;
+
+document.addEventListener('DOMContentLoaded', function() {
+  const galleryItems = document.querySelectorAll('.gallery-item');
+  const modal = document.getElementById('galleryModal');
+  const modalImage = document.getElementById('modalImage');
+  const modalClose = document.querySelector('.modal-close');
+  const modalPrev = document.querySelector('.modal-prev');
+  const modalNext = document.querySelector('.modal-next');
+  const currentImageSpan = document.getElementById('currentImage');
+  const totalImagesSpan = document.getElementById('totalImages');
+  
+  let currentImageIndex = 0;
+  let images = [];
+  let touchStartX = 0;
+  let touchEndX = 0;
+
+  // Initialize gallery
+  function initGallery() {
+    images = Array.from(galleryItems).map(item => ({
+      src: item.querySelector('img').src,
+      alt: item.querySelector('img').alt
+    }));
+    
+    totalImagesSpan.textContent = images.length;
+    
+    // Add click event listeners to gallery items
+    galleryItems.forEach((item, index) => {
+      item.addEventListener('click', () => openModal(index));
+    });
+  }
+
+  // Open modal with specific image
+  function openModal(index) {
+    currentImageIndex = index;
+    updateModalImage();
+    modal.style.display = 'block';
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  // Close modal
+  function closeModal() {
+    modal.style.display = 'none';
+    modal.classList.remove('show');
+    document.body.style.overflow = 'auto';
+  }
+
+  // Update modal image
+  function updateModalImage() {
+    if (images.length > 0) {
+      modalImage.src = images[currentImageIndex].src;
+      modalImage.alt = images[currentImageIndex].alt;
+      currentImageSpan.textContent = currentImageIndex + 1;
+      
+      // Update navigation button states
+      modalPrev.style.display = images.length > 1 ? 'flex' : 'none';
+      modalNext.style.display = images.length > 1 ? 'flex' : 'none';
+    }
+  }
+
+  // Navigate to previous image
+  function prevImage() {
+    if (images.length > 1) {
+      currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+      updateModalImage();
+    }
+  }
+
+  // Navigate to next image
+  function nextImage() {
+    if (images.length > 1) {
+      currentImageIndex = (currentImageIndex + 1) % images.length;
+      updateModalImage();
+    }
+  }
+
+  // Handle touch events for swipe navigation
+  function handleTouchStart(e) {
+    touchStartX = e.changedTouches[0].screenX;
+  }
+
+  function handleTouchEnd(e) {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+  }
+
+  function handleSwipe() {
+    const swipeThreshold = 50;
+    const diff = touchStartX - touchEndX;
+    
+    if (Math.abs(diff) > swipeThreshold) {
+      if (diff > 0) {
+        // Swipe left - next image
+        nextImage();
+      } else {
+        // Swipe right - previous image
+        prevImage();
+      }
+    }
+  }
+
+  // Event listeners
+  modalClose.addEventListener('click', closeModal);
+  modalPrev.addEventListener('click', prevImage);
+  modalNext.addEventListener('click', nextImage);
+
+  // Close modal when clicking outside the image
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function(e) {
+    if (modal.style.display === 'block') {
+      switch(e.key) {
+        case 'Escape':
+          closeModal();
+          break;
+        case 'ArrowLeft':
+          prevImage();
+          break;
+        case 'ArrowRight':
+          nextImage();
+          break;
+      }
+    }
+  });
+
+  // Touch events for mobile swipe navigation
+  modal.addEventListener('touchstart', handleTouchStart, { passive: true });
+  modal.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+  // Initialize the gallery
+  initGallery();
+  
+  // Initialize courts dropdown
+  courtsDropdown = new CourtsDropdown();
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,881 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}Complete Payment · {{ BRAND_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .payment-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    
+    .payment-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        border: none;
+        animation: slideUp 0.6s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .payment-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .payment-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="white" opacity="0.1"/><circle cx="20" cy="20" r="1" fill="white" opacity="0.1"/><circle cx="80" cy="30" r="1.5" fill="white" opacity="0.1"/></svg>');
+        animation: float 20s linear infinite;
+    }
+    
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    
+    .payment-header h1 {
+        margin: 0;
+        font-size: 2.2rem;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .payment-header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.95;
+        font-size: 1.2rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .payment-body {
+        padding: 2.5rem;
+    }
+    
+    .countdown-timer {
+        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        color: white;
+        padding: 2.5rem;
+        border-radius: 20px;
+        text-align: center;
+        margin-bottom: 2rem;
+        font-weight: 600;
+        box-shadow: 0 15px 35px rgba(249, 115, 22, 0.3);
+        animation: pulse-glow 2s ease-in-out infinite alternate;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .countdown-timer::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(255,255,255,0.1) 100%);
+        animation: shimmer 2s infinite;
+    }
+    
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    
+    @keyframes pulse-glow {
+        from {
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
+        }
+        to {
+            box-shadow: 0 8px 35px rgba(245, 158, 11, 0.5);
+        }
+    }
+    
+    .countdown-timer.expiring {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        animation: pulse-urgent 1s infinite;
+    }
+    
+    @keyframes pulse-urgent {
+        0%, 100% { 
+            transform: scale(1);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+        }
+        50% { 
+            transform: scale(1.02);
+            box-shadow: 0 12px 35px rgba(239, 68, 68, 0.6);
+        }
+    }
+    
+    .countdown-display {
+        font-size: 3rem;
+        font-weight: 800;
+        margin: 1rem 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .timer-header {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .timer-subtitle {
+        font-size: 0.95rem;
+        opacity: 0.9;
+        font-weight: 500;
+        margin-top: 0.5rem;
+    }
+    
+    .booking-details {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .booking-details h3 {
+        color: #1e293b;
+        margin-bottom: 1.5rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+        transition: all 0.2s ease;
+    }
+    
+    .detail-row:hover {
+        background: rgba(255, 255, 255, 0.5);
+        margin: 0 -1rem;
+        padding: 1rem;
+        border-radius: 10px;
+    }
+    
+    .detail-row:last-child {
+        border-bottom: none;
+        font-weight: 700;
+        font-size: 1.3rem;
+        color: #1e40af;
+        background: rgba(30, 64, 175, 0.1);
+        margin: 1rem -1rem -1rem -1rem;
+        padding: 1.5rem;
+        border-radius: 0 0 15px 15px;
+    }
+    
+    .detail-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #475569;
+        font-weight: 500;
+    }
+    
+    .detail-value {
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    .payment-form {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+    }
+    
+    .payment-form h4 {
+        color: #1e293b;
+        margin-bottom: 1.5rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .demo-payment {
+        text-align: center;
+        padding: 2rem;
+    }
+    
+    .demo-notice {
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        color: #1e40af;
+        padding: 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        border: 2px solid #93c5fd;
+        font-weight: 600;
+        box-shadow: 0 8px 25px rgba(30, 64, 175, 0.15);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .demo-notice::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(255,255,255,0.2) 0%, transparent 50%, rgba(255,255,255,0.2) 100%);
+        animation: shimmer 3s infinite;
+    }
+    
+    .payment-options {
+        margin-bottom: 2rem;
+    }
+    
+    .stripe-payment {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .stripe-payment h5 {
+        color: #1e293b;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    
+    .btn-demo {
+        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important;
+        box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3) !important;
+    }
+    
+    .btn-demo:hover {
+        background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
+        box-shadow: 0 12px 35px rgba(139, 92, 246, 0.4) !important;
+    }
+    
+    .payment-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn-pay {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        cursor: pointer;
+        min-width: 200px;
+        justify-content: center;
+    }
+    
+    .btn-pay:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 35px rgba(16, 185, 129, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-pay:active {
+        transform: translateY(0);
+    }
+    
+    .btn-cancel {
+        background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(107, 114, 128, 0.3);
+    }
+    
+    .btn-cancel:hover {
+        background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+        transform: translateY(-1px);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .payment-status {
+        padding: 1rem;
+        border-radius: 12px;
+        margin: 1rem 0;
+        text-align: center;
+        font-weight: 600;
+        display: none;
+    }
+    
+    .payment-status.success {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #065f46;
+        border: 1px solid #6ee7b7;
+        animation: successSlideIn 0.6s ease-out;
+        transform: translateY(0);
+    }
+    
+    @keyframes successSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .payment-status.error {
+        background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+        color: #991b1b;
+        border: 1px solid #f87171;
+    }
+    
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top: 3px solid white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .security-badges {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .security-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    /* Offline Booking Styles */
+    .offline-booking-section {
+        border-top: 1px solid #e2e8f0;
+        padding-top: 1.5rem;
+    }
+    
+    .divider {
+        text-align: center;
+        margin: 1.5rem 0;
+        position: relative;
+    }
+    
+    .divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: #e2e8f0;
+    }
+    
+    .divider span {
+        background: white;
+        padding: 0 1rem;
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .offline-booking-notice {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border: 1px solid #f59e0b;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        color: #92400e;
+        font-size: 0.9rem;
+        text-align: center;
+    }
+    
+    .btn-offline-booking {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 1rem 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+    
+    .btn-offline-booking:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    @media (max-width: 768px) {
+        .payment-container {
+            margin: 1rem auto;
+            padding: 0 0.5rem;
+        }
+        
+        .payment-header {
+            padding: 2rem 1.5rem;
+        }
+        
+        .payment-body {
+            padding: 1.5rem;
+        }
+        
+        .payment-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .btn-pay, .btn-cancel {
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .countdown-display {
+            font-size: 1.5rem;
+        }
+        
+        .detail-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-card">
+        <div class="payment-header">
+            <h1><i class="bi bi-credit-card me-2"></i>Complete Your Booking</h1>
+            <p>{{ booking.slot.turf.name }}</p>
+        </div>
+        
+        <div class="payment-body">
+            <!-- Debug Info (remove in production) -->
+            {% if debug %}
+            <div class="alert alert-info">
+                <strong>Debug Info:</strong><br>
+                Payment ID: {% if payment %}{{ payment.id }}{% else %}None{% endif %}<br>
+                Payment Status: {% if payment %}{{ payment.status }}{% else %}None{% endif %}<br>
+                Booking Status: {{ booking.status }}<br>
+                Stripe PK: {{ stripe_public_key|yesno:"Yes,No" }}<br>
+                Demo Mode: {% if not stripe_public_key %}Yes{% else %}No{% endif %}
+            </div>
+            {% endif %}
+            
+            <!-- Countdown Timer -->
+            <div class="countdown-timer" id="countdownTimer">
+                <div class="d-flex align-items-center justify-content-center flex-column">
+                    <div class="timer-header">
+                        <i class="bi bi-clock me-2"></i>
+                        <span id="timerText">Payment Time Remaining</span>
+                    </div>
+                    <div class="countdown-display" id="timeRemaining">07:00</div>
+                    <div class="timer-subtitle">Complete your payment before time expires</div>
+                </div>
+            </div>
+            
+            <!-- Booking Details -->
+            <div class="booking-details">
+                <h3><i class="bi bi-receipt me-2"></i>Booking Summary</h3>
+                
+                {% if all_bookings|length > 1 %}
+                    <!-- Multiple bookings -->
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="bi bi-building me-2"></i>Selected Slots</span>
+                        <span class="detail-value">{{ all_bookings|length }} slots</span>
+                    </div>
+                    
+                    <!-- Individual booking details -->
+                    <div class="mt-3">
+                        <h6 class="mb-3"><i class="bi bi-list-ul me-2"></i>Slot Details:</h6>
+                        {% for booking_item in all_bookings %}
+                        <div class="detail-row">
+                            <span class="detail-label">
+                                <i class="bi bi-check-circle me-2"></i>
+                                {{ booking_item.slot.turf.name }}
+                            </span>
+                            <span class="detail-value">
+                                {{ booking_item.slot.date|date:"M j" }} 
+                                {{ booking_item.slot.start_time|time:"H:i" }}-{{ booking_item.slot.end_time|time:"H:i" }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <!-- Single booking -->
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="bi bi-building me-2"></i>Turf</span>
+                        <span class="detail-value">{{ booking.slot.turf.name }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="bi bi-calendar me-2"></i>Date</span>
+                        <span class="detail-value">{{ booking.slot.date|date:"F j, Y" }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="bi bi-clock me-2"></i>Time</span>
+                        <span class="detail-value">{{ booking.slot.start_time|time:"H:i" }} - {{ booking.slot.end_time|time:"H:i" }}</span>
+                    </div>
+                {% endif %}
+                
+                <div class="detail-row">
+                    <span class="detail-label"><i class="bi bi-currency-rupee me-2"></i>Total Amount</span>
+                    <span class="detail-value">Rs.{% if payment %}{{ payment.amount }}{% else %}{{ booking.price }}{% endif %}</span>
+                </div>
+            </div>
+            
+            <!-- Payment Status -->
+            <div id="paymentStatus" class="payment-status"></div>
+            
+            <!-- Payment Form -->
+            <div class="payment-form">
+                <h4><i class="bi bi-shield-check me-2"></i>Secure Payment</h4>
+                
+                <!-- Payment Options -->
+                <div class="payment-options">
+                    {% if stripe_pk %}
+                        <!-- Real Stripe Payment Form -->
+                        <div class="stripe-payment mb-4">
+                            <h5 class="mb-3"><i class="bi bi-credit-card me-2"></i>Secure Card Payment</h5>
+                            <form id="payment-form">
+                                <div id="payment-element" class="mb-4">
+                                    <!-- Stripe Elements will be inserted here -->
+                                </div>
+                                
+                                <div class="payment-actions">
+                                    <button type="submit" id="submit-button" class="btn-pay">
+                                        <span id="button-text">Pay Rs.{% if payment %}{{ payment.amount }}{% else %}{{ booking.price }}{% endif %}</span>
+                                        <span id="spinner" class="loading-spinner" style="display: none;"></span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Demo Mode Fallback -->
+                        <div class="demo-payment">
+                            <div class="demo-notice">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>Demo Mode:</strong> Having trouble with card payment? Use demo mode for testing.
+                            </div>
+                            
+                            <div class="payment-actions">
+                                                            <form method="post" action="{% url 'booking:payment_sim_success' booking.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-pay btn-demo">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Complete Demo Payment (Rs.{{ payment.amount }})
+                                </button>
+                            </form>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- Demo Mode Only -->
+                        <div class="demo-payment">
+                            <div class="demo-notice">
+                                <i class="bi bi-check-circle me-2"></i>
+                                <strong>Demo Mode:</strong> This is a demonstration of the booking system. No real payment will be processed.
+                            </div>
+                            
+                            <div class="payment-actions">
+                                                            <form method="post" action="{% url 'booking:payment_sim_success' booking.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-pay">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Complete Demo Payment (Rs.{% if payment %}{{ payment.amount }}{% else %}{{ booking.price }}{% endif %})
+                                </button>
+                            </form>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Offline Booking Button (for turf owners only) -->
+                    {% if user.is_authenticated and user.profile.role == 'owner' and booking.slot.turf.owner == user %}
+                    <div class="offline-booking-section mt-4">
+                        <div class="divider">
+                            <span>OR</span>
+                        </div>
+                        <div class="offline-booking-notice">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Owner Option:</strong> Create offline booking for customer without online payment
+                        </div>
+                        <div class="payment-actions">
+                            <a href="{% url 'booking:create_offline_booking' booking.slot.id %}" 
+                               class="btn-offline-booking"
+                               onclick="return confirm('This will create an offline booking. The customer will pay at the venue. Continue?')">
+                                <i class="bi bi-calendar-plus me-2"></i>
+                                Create Offline Booking
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Cancel Payment Button -->
+                    {% if payment %}
+                    <div class="payment-actions mt-3">
+                        <a href="{% url 'booking:cancel_payment' payment.id %}" 
+                           class="btn-cancel"
+                           onclick="return confirm('Are you want to cancel this payment? The slots will be released for others.')">
+                            <i class="bi bi-x-circle me-2"></i>
+                            Cancel Payment
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Security Badges -->
+            <div class="security-badges">
+                <div class="security-badge">
+                    <i class="bi bi-shield-check"></i>
+                    <span>SSL Secured</span>
+                </div>
+                <div class="security-badge">
+                    <i class="bi bi-lock"></i>
+                    <span>256-bit Encryption</span>
+                </div>
+                <div class="security-badge">
+                    <i class="bi bi-credit-card"></i>
+                    <span>PCI Compliant</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stripe Scripts -->
+{% if stripe_pk %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    // Initialize Stripe
+    const stripe = Stripe('{{ stripe_pk }}');
+    const elements = stripe.elements();
+    
+    // Create payment element
+    const paymentElement = elements.create('payment');
+    paymentElement.mount('#payment-element');
+    
+    // Form submission
+    const form = document.getElementById('payment-form');
+    const submitButton = document.getElementById('submit-button');
+    const buttonText = document.getElementById('button-text');
+    const spinner = document.getElementById('spinner');
+    const paymentStatus = document.getElementById('paymentStatus');
+    
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        
+        // Disable form
+        setLoading(true);
+        
+        // Confirm payment
+        const { error } = await stripe.confirmPayment({
+            elements,
+            confirmParams: {
+                return_url: window.location.origin + "{% if payment %}{% url 'booking:checkout_success' payment.reference %}{% else %}{% url 'booking:checkout_success' 'pending' %}{% endif %}",
+            },
+        });
+        
+        if (error) {
+            showPaymentStatus('error', error.message);
+            setLoading(false);
+            
+            // If Stripe fails, show demo option prominently
+            const demoSection = document.querySelector('.demo-payment');
+            if (demoSection) {
+                demoSection.style.display = 'block';
+                demoSection.style.animation = 'pulse 2s infinite';
+            }
+        }
+    });
+    
+    function setLoading(isLoading) {
+        if (isLoading) {
+            submitButton.disabled = true;
+            buttonText.style.display = 'none';
+            spinner.style.display = 'inline-block';
+        } else {
+            submitButton.disabled = false;
+            buttonText.style.display = 'inline';
+            spinner.style.display = 'none';
+        }
+    }
+</script>
+{% endif %}
+
+<!-- Django template variables for JavaScript -->
+<script>
+    // Django template variables - properly escaped
+    const isDemoMode = document.getElementById('demo-mode-data').dataset.demoMode === 'true';
+    const paymentId = "{% if payment %}{{ payment.id|escapejs }}{% else %}null{% endif %}";
+    const turfDetailUrl = "{% url 'booking:turf_detail' booking.slot.turf.id %}";
+    const checkoutSuccessUrl = "{% if payment %}{% url 'booking:checkout_success' payment.reference %}{% else %}{% url 'booking:checkout_success' 'pending' %}{% endif %}";
+    const paymentStatusCheckUrl = "{% if payment %}{% url 'booking:payment_status_check' payment.id %}{% else %}#{% endif %}";
+</script>
+
+<!-- Hidden data element for JavaScript -->
+<div id="demo-mode-data" data-demo-mode="{% if stripe_pk %}false{% else %}true{% endif %}" style="display: none;"></div>
+
+<script>
+    // Countdown Timer
+    function updateTimer() {
+        const now = new Date().getTime();
+        // Get expiry time from Django template variable
+        const expiryTime = new Date('{% if payment and payment.expires_at %}{{ payment.expires_at|date:"c" }}{% endif %}').getTime() || (new Date().getTime() + (7 * 60 * 1000));
+        const timeLeft = expiryTime - now;
+        
+        if (timeLeft <= 0) {
+            // Time expired
+            document.getElementById('timerText').innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>Payment time expired!';
+            document.getElementById('timeRemaining').textContent = '00:00';
+            document.getElementById('countdownTimer').classList.add('expiring');
+            
+            // Redirect to turf detail page
+            setTimeout(() => {
+                window.location.href = turfDetailUrl;
+            }, 3000);
+            return;
+        }
+        
+        // Calculate minutes and seconds
+        const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+        
+        // Update display
+        document.getElementById('timeRemaining').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        // Add warning class when less than 2 minutes
+        if (timeLeft < 2 * 60 * 1000) {
+            document.getElementById('countdownTimer').classList.add('expiring');
+        }
+    }
+    
+    // Update timer every second
+    updateTimer();
+    const timerInterval = setInterval(updateTimer, 1000);
+    
+    function showPaymentStatus(type, message) {
+        const paymentStatus = document.getElementById('paymentStatus');
+        paymentStatus.className = `payment-status ${type}`;
+        paymentStatus.innerHTML = message;
+        paymentStatus.style.display = 'block';
+        
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            paymentStatus.style.display = 'none';
+        }, 5000);
+    }
+    
+    if (isDemoMode) {
+        // Real-time payment status checking for demo mode
+        function checkPaymentStatus() {
+            fetch(paymentStatusCheckUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        if (data.payment_status === 'success') {
+                            clearInterval(timerInterval);
+                            showPaymentStatus('success', '✅ Payment successful! Redirecting to confirmation...');
+                            setTimeout(() => {
+                                window.location.href = checkoutSuccessUrl;
+                            }, 2000);
+                        } else if (data.payment_status === 'failed') {
+                            showPaymentStatus('error', '❌ Payment failed. Please try again.');
+                        } else if (data.payment_status === 'cancelled') {
+                            showPaymentStatus('error', '❌ Payment was cancelled.');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking payment status:', error);
+                });
+        }
+        
+        // Check payment status every 3 seconds
+        setInterval(checkPaymentStatus, 3000);
+        
+        // Check on page load
+        checkPaymentStatus();
+    }
+</script>
+{% endblock %}

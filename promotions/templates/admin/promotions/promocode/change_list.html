@@ -1,0 +1,416 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .promo-codes-dashboard {
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+    }
+    
+    .dashboard-header {
+        background: linear-gradient(135deg, #3b82f6, #1e40af);
+        color: white;
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .dashboard-header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+    
+    .dashboard-header h1 .icon {
+        margin-right: 0.75rem;
+        font-size: 1.75rem;
+    }
+    
+    .header-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+    
+    .header-btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+    }
+    
+    .header-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        transform: translateY(-1px);
+    }
+    
+    .header-btn .icon {
+        margin-right: 0.5rem;
+    }
+    
+    .stats-bar {
+        background: #f8fafc;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 0.5rem;
+    }
+    
+    .stat-item .number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        display: block;
+    }
+    
+    .stat-item .label {
+        font-size: 0.875rem;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .filters-section {
+        background: #f1f5f9;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .filters-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        align-items: end;
+    }
+    
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .filter-group label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .filter-group select,
+    .filter-group input {
+        padding: 0.5rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        transition: border-color 0.2s ease;
+    }
+    
+    .filter-group select:focus,
+    .filter-group input:focus {
+        outline: none;
+        border-color: #3b82f6;
+    }
+    
+    .filter-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: end;
+    }
+    
+    .filter-btn {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .filter-btn:hover {
+        background: #1e40af;
+    }
+    
+    .filter-btn.secondary {
+        background: #6b7280;
+    }
+    
+    .filter-btn.secondary:hover {
+        background: #374151;
+    }
+    
+    .results-table {
+        background: white;
+    }
+    
+    .results-table thead th {
+        background: #1f2937;
+        color: white;
+        padding: 1rem;
+        font-weight: 600;
+        text-align: left;
+        border: none;
+    }
+    
+    .results-table tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: background-color 0.2s ease;
+    }
+    
+    .results-table tbody tr:hover {
+        background: #f8fafc;
+    }
+    
+    .results-table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border: none;
+    }
+    
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: inline-block;
+    }
+    
+    .status-active {
+        background: #dcfce7;
+        color: #166534;
+    }
+    
+    .status-inactive {
+        background: #fef2f2;
+        color: #991b1b;
+    }
+    
+    .status-expired {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .discount-badge {
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.375rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .action-btn {
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        text-decoration: none;
+        font-size: 0.75rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .action-btn.view {
+        background: #3b82f6;
+        color: white;
+    }
+    
+    .action-btn.view:hover {
+        background: #1e40af;
+    }
+    
+    .action-btn.edit {
+        background: #10b981;
+        color: white;
+    }
+    
+    .action-btn.edit:hover {
+        background: #059669;
+    }
+    
+    .action-btn.delete {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .action-btn.delete:hover {
+        background: #dc2626;
+    }
+    
+    .pagination {
+        background: #f8fafc;
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .pagination .this-page {
+        font-weight: 600;
+        color: #1f2937;
+    }
+    
+    .pagination a {
+        color: #3b82f6;
+        text-decoration: none;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.375rem;
+        transition: all 0.2s ease;
+    }
+    
+    .pagination a:hover {
+        background: #3b82f6;
+        color: white;
+    }
+    
+    .pagination .current {
+        background: #3b82f6;
+        color: white;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.375rem;
+    }
+    
+    @media (max-width: 768px) {
+        .dashboard-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .stats-bar {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .filters-form {
+            grid-template-columns: 1fr;
+        }
+        
+        .filter-actions {
+            justify-content: center;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .pagination {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="promo-codes-dashboard">
+    <div class="dashboard-header">
+        <h1><span class="icon">🏷️</span> Promo Codes Management</h1>
+        <div class="header-actions">
+            <a href="{% url 'admin:promotions_promocode_add' %}" class="header-btn">
+                <span class="icon">➕</span> Add Promo Code
+            </a>
+            <a href="{% url 'admin:promotions_promotioncategory_changelist' %}" class="header-btn">
+                <span class="icon">📂</span> Categories
+            </a>
+            <a href="{% url 'admin:promotions_promocodeusage_changelist' %}" class="header-btn">
+                <span class="icon">📊</span> Usage History
+            </a>
+        </div>
+    </div>
+    
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="number">{{ cl.queryset.count }}</span>
+            <span class="label">Total Codes</span>
+        </div>
+        <div class="stat-item">
+            <span class="number">{{ active_count|default:"0" }}</span>
+            <span class="label">Active</span>
+        </div>
+        <div class="stat-item">
+            <span class="number">{{ total_uses|default:"0" }}</span>
+            <span class="label">Total Uses</span>
+        </div>
+        <div class="stat-item">
+            <span class="number">{{ total_discount|default:"₹0" }}</span>
+            <span class="label">Total Discount</span>
+        </div>
+    </div>
+    
+    <div class="filters-section">
+        <form method="get" class="filters-form">
+            <div class="filter-group">
+                <label for="status">Status</label>
+                <select name="status" id="status">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="expired">Expired</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="discount_type">Discount Type</label>
+                <select name="discount_type" id="discount_type">
+                    <option value="">All Types</option>
+                    <option value="percentage">Percentage</option>
+                    <option value="fixed">Fixed Amount</option>
+                    <option value="free_slot">Free Slot</option>
+                    <option value="buy_one_get_one">Buy One Get One</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="search">Search</label>
+                <input type="text" name="search" id="search" placeholder="Code, title, description..." value="{{ request.GET.search }}">
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="filter-btn">🔍 Filter</button>
+                <a href="{% url 'admin:promotions_promocode_changelist' %}" class="filter-btn secondary">🔄 Reset</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="results-table">
+        {{ block.super }}
+    </div>
+</div>
+{% endblock %}

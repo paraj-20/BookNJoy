@@ -1,0 +1,50 @@
+BookNJoy - Payment Receipt
+============================
+
+Receipt #{{ receipt_number }}
+Payment Date: {{ payment_date|date:"F j, Y \a\t g:i A" }}
+Status: PAID
+
+💰 PAYMENT BREAKDOWN:
+=====================
+
+Total Booking Amount: ₹{{ payment.original_amount|default:total_amount }}
+
+{% if payment.payment_type == 'advance' %}
+📊 ADVANCE PAYMENT DETAILS:
+---------------------------
+Advance Payment ({{ payment.advance_percentage|default:"30" }}%): ₹{{ payment.advance_amount|floatformat:0 }}
+{% if payment.promo_code %}Promo Discount ({{ payment.promo_code }}): -₹{{ payment.promo_discount_amount|floatformat:0 }}{% endif %}
+
+💳 PAID ONLINE: ₹{{ payment.amount|floatformat:0 }}
+🏟️ PENDING AT VENUE: ₹{{ payment.venue_amount|default:0|floatformat:0 }}
+{% else %}
+{% if payment.promo_code %}Promo Discount ({{ payment.promo_code }}): -₹{{ payment.promo_discount_amount|floatformat:0 }}{% endif %}
+💳 FULL PAYMENT: ₹{{ payment.amount|floatformat:0 }}
+{% endif %}
+
+BOOKING DETAILS:
+================
+
+{% for booking in bookings %}
+Turf: {{ booking.slot.turf.name }}
+Date : {{ booking.slot.date|date:"Y-m-d" }}
+Time : {{ booking.slot.start_time|time:"g:i A" }} – {{ booking.slot.end_time|time:"g:i A" }}
+Price : ₹{{ booking.price }}
+Status : Confirmed
+
+{% endfor %}
+
+✅ PAYMENT SUCCESSFUL!
+
+Your payment has been processed successfully. Your booking is now confirmed. 
+Please arrive 10 minutes before your scheduled time.
+
+Thank you for choosing BookNJoy!
+We hope you have a great time playing!
+
+Need help? Contact us at booknjoyhelp9@gmail.com
+Visit us at www.booknjoy.com
+
+---
+This is an automated email. Please do not reply to this message.

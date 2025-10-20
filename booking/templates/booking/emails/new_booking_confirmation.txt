@@ -1,0 +1,59 @@
+BOOKNJOY - BOOKING CONFIRMATION
+================================
+www.booknjoy.co.in
+
+Thank You for Choosing BookNJoy!
+
+Hello {{ user.first_name|default:user.username }}!
+
+Your turf booking has been successfully confirmed. We're excited to have you!
+
+BOOKING DETAILS:
+================
+
+Booking Reference: {{ booking.booking_reference|default:"BNJ-"|add:booking.id|stringformat:"06d" }}
+Booking Date: {{ booking.created_at|date:"F j, Y" }}
+Turf Name: {{ slot.turf.name }}
+Court/Unit: {{ slot.unit.name|default:"Main Court" }}
+
+SLOT INFORMATION:
+=================
+
+Time: {{ slot.start_time|time:"g:i A" }} - {{ slot.end_time|time:"g:i A" }}
+Date: {{ slot.date|date:"l, F j, Y" }}
+Duration: {{ slot.duration }} hours
+Price: ₹{{ booking.price }}
+
+TOTAL AMOUNT: ₹{{ booking.price }}
+
+IMPORTANT INFORMATION:
+=====================
+
+⚠️ Please arrive 10 minutes before your scheduled time
+⚠️ Bring your own sports equipment (balls, rackets, etc.)
+⚠️ Wear appropriate sports shoes
+⚠️ Follow venue rules and regulations
+⚠️ Keep the venue clean and tidy
+⚠️ Bring water and stay hydrated
+
+📎 {% if pdf_download_url %}
+Your detailed receipt is available for download at: {{ pdf_download_url }}
+
+Click the link above to download your PDF receipt.
+{% else %}
+Your detailed receipt will be available for download shortly.
+{% endif %}
+
+READY TO PLAY!
+===============
+
+Your booking is confirmed and you're all set for a great game! 
+If you need to make any changes, please contact us at least 24 hours in advance.
+
+For any queries, contact us at booknjoyhelp9@gmail.com
+
+Thank you for choosing BookNJoy!
+
+---
+BookNJoy Team
+www.booknjoy.co.in

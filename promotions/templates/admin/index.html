@@ -1,0 +1,274 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #3b82f6, #1e40af);
+    }
+    
+    .stat-card h3 {
+        color: #374151;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-card .number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-card .change {
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+    
+    .stat-card.primary::before {
+        background: linear-gradient(90deg, #3b82f6, #1e40af);
+    }
+    
+    .stat-card.success::before {
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+    
+    .stat-card.warning::before {
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+    
+    .stat-card.danger::before {
+        background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+    
+    .quick-actions {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+        margin-bottom: 2rem;
+    }
+    
+    .quick-actions h2 {
+        color: #1f2937;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+    
+    .action-btn {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        background: #f8fafc;
+        border: 2px solid #e5e7eb;
+        border-radius: 0.5rem;
+        color: #374151;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .action-btn:hover {
+        background: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    .action-btn .icon {
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+    }
+    
+    .recent-activity {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+    }
+    
+    .recent-activity h2 {
+        color: #1f2937;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    
+    .activity-item {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    
+    .activity-item .icon {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.75rem;
+        font-size: 0.875rem;
+        color: white;
+    }
+    
+    .activity-item .icon.success {
+        background: #10b981;
+    }
+    
+    .activity-item .icon.warning {
+        background: #f59e0b;
+    }
+    
+    .activity-item .icon.info {
+        background: #3b82f6;
+    }
+    
+    .activity-item .content {
+        flex: 1;
+    }
+    
+    .activity-item .title {
+        font-weight: 500;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+    }
+    
+    .activity-item .time {
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-stats">
+    <div class="stat-card primary">
+        <h3>Total Promo Codes</h3>
+        <div class="number">{{ promo_codes_count|default:"0" }}</div>
+        <div class="change">Active: {{ active_promo_codes_count|default:"0" }}</div>
+    </div>
+    
+    <div class="stat-card success">
+        <h3>Total Referrals</h3>
+        <div class="number">{{ referrals_count|default:"0" }}</div>
+        <div class="change">Completed: {{ completed_referrals_count|default:"0" }}</div>
+    </div>
+    
+    <div class="stat-card warning">
+        <h3>Total Rewards</h3>
+        <div class="number">{{ rewards_count|default:"0" }}</div>
+        <div class="change">Pending: {{ pending_rewards_count|default:"0" }}</div>
+    </div>
+    
+    <div class="stat-card danger">
+        <h3>Total Wallets</h3>
+        <div class="number">{{ wallets_count|default:"0" }}</div>
+        <div class="change">Active: {{ active_wallets_count|default:"0" }}</div>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <h2>🚀 Quick Actions</h2>
+    <div class="action-buttons">
+        <a href="{% url 'admin:promotions_promocode_add' %}" class="action-btn">
+            <span class="icon">🏷️</span>
+            Create Promo Code
+        </a>
+        <a href="{% url 'admin:promotions_referralprogram_add' %}" class="action-btn">
+            <span class="icon">🔗</span>
+            Create Referral Program
+        </a>
+        <a href="{% url 'admin:promotions_specialoffer_add' %}" class="action-btn">
+            <span class="icon">🎁</span>
+            Create Special Offer
+        </a>
+        <a href="{% url 'admin:promotions_promotioncategory_add' %}" class="action-btn">
+            <span class="icon">📂</span>
+            Create Category
+        </a>
+    </div>
+</div>
+
+<div class="recent-activity">
+    <h2>📊 Recent Activity</h2>
+    <div class="activity-item">
+        <div class="icon success">✓</div>
+        <div class="content">
+            <div class="title">New promo code "WELCOME20" created</div>
+            <div class="time">2 minutes ago</div>
+        </div>
+    </div>
+    <div class="activity-item">
+        <div class="icon warning">⚠</div>
+        <div class="content">
+            <div class="title">Referral program "Friend Referral" activated</div>
+            <div class="time">15 minutes ago</div>
+        </div>
+    </div>
+    <div class="activity-item">
+        <div class="icon info">ℹ</div>
+        <div class="content">
+            <div class="title">New user wallet created for john_doe</div>
+            <div class="time">1 hour ago</div>
+        </div>
+    </div>
+    <div class="activity-item">
+        <div class="icon success">✓</div>
+        <div class="content">
+            <div class="title">Promo code "SUMMER25" used successfully</div>
+            <div class="time">2 hours ago</div>
+        </div>
+    </div>
+</div>
+
+{{ block.super }}
+{% endblock %}

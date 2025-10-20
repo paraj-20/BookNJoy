@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ BRAND_FULL }} - {{ BRAND_TAGLINE }} Platform{% endblock %}</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Book turf slots easily and quickly with BookNJoy">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="BookNJoy">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="{% static 'images/icon-192x192.png' %}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="{% static 'booking/css/dashboard.css' %}">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'display': ['Poppins', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        secondary: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        },
+                        accent: {
+                            50: '#fefce8',
+                            100: '#fef9c3',
+                            200: '#fef08a',
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                            700: '#a16207',
+                            800: '#854d0e',
+                            900: '#713f12',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'bounce-gentle': 'bounceGentle 2s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Global overflow control to prevent horizontal scrolling */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+            width: 100%;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        /* Ensure all containers respect viewport width */
+        * {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .nav-link {
+            position: relative;
+            padding: 0.75rem 1rem;
+            font-weight: 500;
+            color: #64748b;
+            transition: all 0.3s ease;
+            border-radius: 0.5rem;
+        }
+        
+        .nav-link:hover {
+            color: #0ea5e9;
+            background-color: rgba(14, 165, 233, 0.1);
+        }
+        
+        .nav-link.active {
+            color: #0ea5e9;
+            background-color: rgba(14, 165, 233, 0.1);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 80%;
+        }
+        
+        /* Navbar smooth transition styles */
+        #navbar {
+            will-change: transform;
+            backface-visibility: hidden;
+            transform: translateZ(0);
+        }
+        
+        /* Ensure navbar stays above all content but below mobile menu */
+        #navbar {
+            z-index: 9999999 !important;
+        }
+        
+        /* Mobile menu should be above navbar */
+        .mobile-menu {
+            z-index: 99999999 !important;
+        }
+        
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.5rem;
+            width: 16rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.75rem 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0.875rem 1.25rem;
+            color: #475569;
+            transition: all 0.2s ease;
+            border-radius: 0.5rem;
+            margin: 0 0.5rem;
+            width: calc(100% - 1rem);
+        }
+        
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: #0ea5e9;
+            transform: translateX(5px);
+        }
+        
+        .mobile-menu {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 99999999;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .mobile-menu.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .mobile-sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            height: 100vh;
+            width: min(80vw, 400px);
+            min-width: 280px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 99999999;
+        }
+        
+        .mobile-menu.active .mobile-sidebar {
+            transform: translateX(0);
+        }
+        
+        /* Ensure mobile menu appears above all content */
+        .mobile-menu,
+        .mobile-menu * {
+            z-index: 99999999 !important;
+        }
+        
+        /* Ensure mobile menu button is accessible */
+        #mobileMenuBtn {
+            z-index: 99999999 !important;
+            position: relative;
+        }
+        
+        /* Ensure mobile menu appears above all content including hero sections */
+        .mobile-menu {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            z-index: 99999999 !important;
+        }
+        
+        /* Ensure mobile sidebar appears above all content */
+        .mobile-sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            z-index: 99999999 !important;
+        }
+        
+        /* Debug: Ensure mobile menu is visible when active */
+        .mobile-menu.active {
+            opacity: 1 !important;
+            visibility: visible !important;
+            display: block !important;
+        }
+        
+        /* Debug: Ensure mobile sidebar is visible when active */
+        .mobile-menu.active .mobile-sidebar {
+            transform: translateX(0) !important;
+            display: block !important;
+        }
+        
+        /* Additional debugging styles */
+        .mobile-menu {
+            pointer-events: none;
+        }
+        
+        .mobile-menu.active {
+            pointer-events: auto;
+        }
+        
+        .mobile-sidebar {
+            pointer-events: auto;
+        }
+        
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            background: white;
+            color: #475569;
+            font-weight: 600;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #0ea5e9;
+            color: #0ea5e9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.2);
+        }
+        
+        .btn-success {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.6);
+        }
+        
+        .user-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .user-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            line-height: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        
+        .status-super-admin {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.2);
+        }
+        
+        .status-admin {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.2);
+        }
+        
+        .status-owner {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
+        }
+        
+        .status-player {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: white;
+            box-shadow: 0 2px 10px rgba(107, 114, 128, 0.2);
+        }
+        
+        .message-card {
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-sidebar {
+                width: min(85vw, 350px);
+                min-width: 280px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .mobile-sidebar {
+                width: min(90vw, 320px);
+                min-width: 260px;
+            }
+        }
+        
+        /* Ensure no horizontal overflow on mobile */
+        @media (max-width: 768px) {
+            .container, .container-fluid {
+                padding-left: 1rem;
+                padding-right: 1rem;
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+            
+            /* Fix any elements that might extend beyond viewport */
+            .row {
+                margin-left: 0;
+                margin-right: 0;
+                max-width: 100%;
+            }
+            
+            .col, [class*="col-"] {
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+                max-width: 100%;
+            }
+        }
+    </style>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <!-- Navigation Bar -->
+    <nav id="navbar" class="bg-white shadow-lg border-b border-gray-200 sticky top-0 z-[9999999] transition-transform duration-300 ease-in-out">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo and Brand -->
+                <div class="flex items-center">
+                    <a href="{% url 'booking:home' %}" class="group">
+                        <div class="w-40 h-20 group-hover:scale-110 transition-transform duration-300">
+                            <img src="{% static 'booking/images/cricket-logo.png' %}" alt="{{ BRAND_NAME }} Logo" class="w-full h-full object-contain">
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button - Moved to right side -->
+                <div class="lg:hidden relative z-[99999999]">
+                    <button id="mobileMenuBtn" class="p-3 rounded-xl text-gray-700 hover:text-blue-600 hover:bg-blue-50 transition-all duration-300 relative z-[99999999]">
+                        <i class="bi bi-list text-2xl"></i>
+                    </button>
+                </div>
+
+                <!-- Desktop Navigation - Centered -->
+                <div class="hidden lg:flex items-center space-x-2 flex-1 justify-center">
+                    <a href="{% url 'booking:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                        <i class="bi bi-house-door mr-2"></i>Home
+                    </a>
+                    <a href="{% url 'booking:page_about' %}" class="nav-link {% if request.resolver_match.url_name == 'page_about' %}active{% endif %}">
+                        <i class="bi bi-info-circle mr-2"></i>About
+                    </a>
+                    <a href="{% url 'booking:page_contact' %}" class="nav-link {% if request.resolver_match.url_name == 'page_contact' %}active{% endif %}">
+                        <i class="bi bi-envelope mr-2"></i>Contact
+                    </a>
+                    <a href="{% url 'tournaments:browse' %}" class="nav-link {% if request.resolver_match.url_name == 'browse' %}active{% endif %}">
+                        <i class="bi bi-trophy mr-2"></i>Tournaments
+                    </a>
+                </div>
+
+                <!-- Right Side - Profile Button or Login/Signup -->
+                <div class="hidden lg:flex items-center">
+                    {% if user.is_authenticated %}
+                        <!-- Profile Button -->
+                        <div class="relative group">
+                            <button class="flex items-center space-x-3 p-2 rounded-xl hover:bg-gray-50 transition-all duration-300">
+                                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                    <span class="text-white text-sm font-bold">{{ user.username|first|upper }}</span>
+                                </div>
+                                <div class="text-left">
+                                    <div class="text-sm font-semibold text-gray-900">{{ user.get_full_name|default:user.username }}</div>
+                                    <div class="text-xs text-gray-500">
+                                        {% if user.is_superuser %}
+                                            Super Admin
+                                        {% elif user.is_staff %}
+                                            Admin
+                                        {% elif user.profile and user.profile.role == 'owner' or 'owner' in user.email|lower or 'owner' in user.username|lower %}
+                                            Turf Owner
+                                        {% else %}
+                                            Player
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-down text-gray-400 text-xs transition-transform duration-200 group-hover:rotate-180"></i>
+                            </button>
+                            
+                            <!-- Profile Dropdown -->
+                            <div class="absolute right-0 top-full mt-2 w-64 bg-white rounded-xl shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+                                <div class="p-4 border-b border-gray-100">
+                                    <div class="flex items-center space-x-3">
+                                        <div>
+                                            <div class="font-semibold text-gray-900">{{ user.get_full_name|default:user.username }}</div>
+                                            <div class="text-sm text-gray-500">{{ user.email }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="py-2">
+                                    <a href="{% url 'booking:my_bookings' %}" class="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                        <i class="bi bi-calendar-check mr-3 text-blue-600"></i>
+                                        My Bookings
+                                    </a>
+                                    {% if user.is_staff or user.is_superuser or user.profile.role == 'admin' %}
+                                    <a href="{% url 'booking:admin_home' %}" class="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                        <i class="bi bi-speedometer2 mr-3 text-green-600"></i>
+                                        Admin Dashboard
+                                    </a>
+                                    {% endif %}
+                                    {% if user.profile.role == 'owner' %}
+                                    <a href="{% url 'booking:owner_dashboard_enhanced' %}" class="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                        <i class="bi bi-building mr-3 text-purple-600"></i>
+                                        Owner Dashboard
+                                    </a>
+                                    {% endif %}
+                                    <div class="border-t border-gray-100 my-2"></div>
+                                    <a href="{% url 'booking:logout' %}" class="flex items-center px-4 py-2 text-red-600 hover:bg-red-50 transition-colors duration-200">
+                                        <i class="bi bi-box-arrow-right mr-3"></i>
+                                        Logout
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- Login/Signup Buttons for non-authenticated users -->
+                        <a href="{% url 'login' %}" class="btn-secondary mr-3">
+                            <i class="bi bi-box-arrow-in-right mr-2"></i>Login
+                        </a>
+                        <a href="{% url 'booking:signup' %}" class="btn-primary">
+                            <i class="bi bi-person-plus mr-2"></i>Sign Up
+                        </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu">
+        <div class="mobile-sidebar">
+            <!-- Mobile Menu Header -->
+            <div class="flex items-center justify-between p-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-purple-50">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i class="bi bi-geo-alt text-white text-sm"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-900">Menu</h3>
+                </div>
+                <button id="mobileMenuClose" class="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors duration-200">
+                    <i class="bi bi-x-lg text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile User Info -->
+            {% if user.is_authenticated %}
+            <div class="p-4 border-b border-gray-200">
+                <div class="user-card">
+                    <div class="flex items-center">
+                        <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+                            <span class="text-white text-xl font-bold">{{ user.username|first|upper }}</span>
+                        </div>
+                        <div class="ml-4">
+                            <div class="font-bold text-gray-900 text-lg">{{ user.get_full_name|default:user.username }}</div>
+                            <div class="mt-2">
+                                {% if user.is_superuser %}
+                                    <span class="status-badge status-super-admin">Super Admin</span>
+                                {% elif user.is_staff %}
+                                    <span class="status-badge status-admin">Admin</span>
+                                {% elif user.profile and user.profile.role == 'owner' or 'owner' in user.email|lower or 'owner' in user.username|lower %}
+                                    <span class="status-badge status-owner">Turf Owner</span>
+                                {% else %}
+                                    <span class="status-badge status-player">Player</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Mobile Navigation Links -->
+            <div class="p-4">
+                <div class="space-y-2">
+                    <a href="{% url 'booking:home' %}" class="flex items-center px-3 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 hover:text-blue-700 rounded-xl transition-all duration-300 group">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-100 to-purple-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                            <i class="bi bi-house-door text-blue-600 text-sm"></i>
+                        </div>
+                        <span class="font-semibold text-base">Home</span>
+                    </a>
+                    
+                    <a href="{% url 'booking:page_about' %}" class="flex items-center px-3 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 hover:text-green-700 rounded-xl transition-all duration-300 group">
+                        <div class="w-8 h-8 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                            <i class="bi bi-info-circle text-green-600 text-sm"></i>
+                        </div>
+                        <span class="font-semibold text-base">About</span>
+                    </a>
+                    
+                    <a href="{% url 'booking:page_contact' %}" class="flex items-center px-3 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-purple-50 hover:to-indigo-50 hover:text-purple-700 rounded-xl transition-all duration-300 group">
+                        <div class="w-8 h-8 bg-gradient-to-br from-purple-100 to-indigo-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                            <i class="bi bi-envelope text-purple-600 text-sm"></i>
+                        </div>
+                        <span class="font-semibold text-base">Contact</span>
+                    </a>
+                    
+                    <a href="{% url 'booking:page_terms' %}" class="flex items-center px-3 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-orange-50 hover:to-yellow-50 hover:text-orange-700 rounded-xl transition-all duration-300 group">
+                        <div class="w-8 h-8 bg-gradient-to-br from-orange-100 to-yellow-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                            <i class="bi bi-file-text text-orange-600 text-sm"></i>
+                        </div>
+                        <span class="font-semibold text-base">Terms</span>
+                    </a>
+                    
+                    <a href="{% url 'booking:page_privacy' %}" class="flex items-center px-3 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-teal-50 hover:to-cyan-50 hover:text-teal-700 rounded-xl transition-all duration-300 group">
+                        <div class="w-8 h-8 bg-gradient-to-br from-teal-100 to-cyan-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                            <i class="bi bi-shield-check text-teal-600 text-sm"></i>
+                        </div>
+                        <span class="font-semibold text-base">Privacy</span>
+                    </a>
+                    
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'booking:my_bookings' %}" class="flex items-center px-4 py-4 text-gray-700 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 hover:text-green-700 rounded-xl transition-all duration-300 group">
+                            <div class="w-10 h-10 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-300">
+                                <i class="bi bi-calendar-check text-green-600 text-lg"></i>
+                            </div>
+                            <span class="font-semibold text-lg">My Bookings</span>
+                        </a>
+                        {% if user.is_staff or user.is_superuser or user.profile.role == 'admin' or user.profile.role == 'owner' %}
+                        <a href="{% url 'booking:customer_offline_bookings' %}" class="flex items-center px-4 py-4 text-gray-700 hover:bg-gradient-to-r hover:from-purple-50 hover:to-purple-100 hover:text-purple-700 rounded-xl transition-all duration-300 group">
+                            <div class="w-10 h-10 bg-gradient-to-br from-purple-100 to-purple-200 rounded-lg flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-300">
+                                <i class="bi bi-calendar-plus text-purple-600 text-lg"></i>
+                            </div>
+                            <span class="font-semibold text-lg">Offline Bookings</span>
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Admin Links -->
+                        {% if user.is_staff or user.is_superuser %}
+                        <div class="border-t border-gray-200 pt-6 mt-6">
+                            <div class="px-4 py-3 text-sm font-bold text-gray-500 uppercase tracking-wider bg-gradient-to-r from-red-50 to-pink-50 rounded-lg mb-4">Admin Panel</div>
+                            <div class="space-y-3">
+                                <a href="{% url 'booking:admin_home' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 hover:text-red-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-red-100 to-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-speedometer2 text-red-600"></i>
+                                    </div>
+                                    <span class="font-medium">Dashboard</span>
+                                </a>
+                                <a href="{% url 'booking:admin_turf_list' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 hover:text-red-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-red-100 to-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-geo-alt text-red-600"></i>
+                                    </div>
+                                    <span class="font-medium">Manage Turfs</span>
+                                </a>
+                                <a href="{% url 'booking:admin_booking_list' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 hover:text-red-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-red-100 to-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-calendar2-check text-red-600"></i>
+                                    </div>
+                                    <span class="font-medium">All Bookings</span>
+                                </a>
+                                <a href="{% url 'booking:admin_contact_requests' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 hover:text-red-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-red-100 to-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-envelope text-red-600"></i>
+                                    </div>
+                                    <span class="font-medium">Contact Requests</span>
+                                </a>
+                                <a href="{% url 'booking:admin_owner_requests' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 hover:text-red-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-red-100 to-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-person-check text-red-600"></i>
+                                    </div>
+                                    <span class="font-medium">Owner Requests</span>
+                                </a>
+                                <a href="{% url 'booking:admin_category_list' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 hover:text-red-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-red-100 to-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-tags text-red-600"></i>
+                                    </div>
+                                    <span class="font-medium">Categories</span>
+                                </a>
+                                <a href="{% url 'booking:admin_slots_management' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 hover:text-red-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-red-100 to-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-calendar3 text-red-600"></i>
+                                    </div>
+                                    <span class="font-medium">Slots Management</span>
+                                </a>
+                                <a href="{% url 'booking:admin_bulk_slots' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 hover:text-red-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-red-100 to-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-plus-circle text-red-600"></i>
+                                    </div>
+                                    <span class="font-medium">Bulk Create Slots</span>
+                                </a>
+                                <a href="{% url 'promotions:admin_dashboard' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 hover:text-red-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-red-100 to-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-ticket-perforated text-red-600"></i>
+                                    </div>
+                                    <span class="font-medium">Promo Codes</span>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Owner Links -->
+                        {% if user.is_authenticated and user.profile and user.profile.role == 'owner' or user.is_authenticated and user.email and 'owner' in user.email|lower or user.is_authenticated and user.username and 'owner' in user.username|lower %}
+                        <div class="border-t border-gray-200 pt-6 mt-6">
+                            <div class="px-4 py-3 text-sm font-bold text-gray-500 uppercase tracking-wider bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg mb-4">Owner Panel</div>
+                            <div class="space-y-3">
+                                <a href="{% url 'booking:owner_dashboard_enhanced' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 hover:text-green-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-speedometer2 text-green-600"></i>
+                                    </div>
+                                    <span class="font-medium">Dashboard</span>
+                                </a>
+                                <a href="{% url 'booking:owner_turf_management' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 hover:text-green-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-geo-alt text-green-600"></i>
+                                    </div>
+                                    <span class="font-medium">My Turfs</span>
+                                </a>
+                                <a href="{% url 'booking:owner_booking_management' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 hover:text-green-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-calendar3 text-green-600"></i>
+                                    </div>
+                                    <span class="font-medium">Bookings</span>
+                                </a>
+                                <a href="{% url 'booking:owner_bulk_slots' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 hover:text-green-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-calendar-plus text-green-600"></i>
+                                    </div>
+                                    <span class="font-medium">Bulk Slots</span>
+                                </a>
+                                <a href="{% url 'booking:customer_offline_bookings' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 hover:text-green-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-calendar-plus text-green-600"></i>
+                                    </div>
+                                    <span class="font-medium">View Offline Bookings</span>
+                                </a>
+                                <a href="{% url 'booking:owner_offline_booking_creation' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 hover:text-green-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-plus-circle text-green-600"></i>
+                                    </div>
+                                    <span class="font-medium">Create Offline Booking</span>
+                                </a>
+                                <a href="{% url 'booking:owner_analytics' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-green-50 hover:to-emerald-50 hover:text-green-700 rounded-xl transition-all duration-300 group">
+                                    <div class="w-9 h-9 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-300">
+                                        <i class="bi bi-graph-up text-green-600"></i>
+                                    </div>
+                                    <span class="font-medium">Analytics</span>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="border-t border-gray-200 pt-6 mt-6">
+                            <a href="{% url 'booking:logout' %}" class="flex items-center px-4 py-4 text-red-600 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 hover:text-red-700 rounded-xl transition-all duration-300 group">
+                                <div class="w-10 h-10 bg-gradient-to-br from-red-100 to-pink-100 rounded-lg flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-300">
+                                    <i class="bi bi-box-arrow-right text-red-600 text-lg"></i>
+                                </div>
+                                <span class="font-semibold text-lg">Logout</span>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="space-y-4 pt-6">
+                            <a href="{% url 'login' %}" class="btn-secondary w-full justify-center text-lg py-4">
+                                <i class="bi bi-box-arrow-in-right mr-3"></i>Login
+                            </a>
+                            <a href="{% url 'booking:signup' %}" class="btn-primary w-full justify-center text-lg py-4">
+                                <i class="bi bi-person-plus mr-3"></i>Sign Up
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="min-h-screen">
+        <!-- Messages -->
+        {% if messages %}
+        <div class="fixed top-24 right-4 z-50 space-y-2">
+            {% for message in messages %}
+            <div class="message-card p-3 rounded-lg border-l-4 max-w-sm shadow-lg transform transition-all duration-300 translate-x-full opacity-0 {% if message.tags == 'success' %}bg-gradient-to-r from-green-50 to-emerald-50 border-green-400 text-green-700{% elif message.tags == 'error' %}bg-gradient-to-r from-red-50 to-pink-50 border-red-400 text-red-700{% else %}bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-400 text-blue-700{% endif %}">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        {% if message.tags == 'success' %}
+                            <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="bi bi-check-circle text-green-600 text-sm"></i>
+                            </div>
+                        {% elif message.tags == 'error' %}
+                            <div class="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center">
+                                <i class="bi bi-exclamation-circle text-red-600 text-sm"></i>
+                            </div>
+                        {% else %}
+                            <div class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="bi bi-info-circle text-blue-600 text-sm"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-xs font-semibold">{{ message }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <script>
+        // Animate notifications in
+        document.addEventListener('DOMContentLoaded', function() {
+            const notifications = document.querySelectorAll('.message-card');
+            notifications.forEach((notification, index) => {
+                setTimeout(() => {
+                    notification.classList.remove('translate-x-full', 'opacity-0');
+                    notification.classList.add('translate-x-0', 'opacity-100');
+                }, index * 100);
+                
+                // Auto remove after 4 seconds
+                setTimeout(() => {
+                    notification.classList.add('translate-x-full', 'opacity-0');
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }, 4000 + (index * 100));
+            });
+        });
+        </script>
+        {% endif %}
+        
+        {% block hero %}{% endblock %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white relative overflow-hidden">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute inset-0" style="background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+        </div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-6 sm:mb-8">
+                    <div class="w-48 h-24 sm:w-64 sm:h-32">
+                        <img src="{% static 'booking/images/cricket-logo.png' %}" alt="{{ BRAND_NAME }} Footer Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjU2IiBoZWlnaHQ9IjEyOCIgdmlld0JveD0iMCAwIDI1NiAxMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyNTYiIGhlaWdodD0iMTI4IiBmaWxsPSIjRkZGRkZGIi8+Cjx0ZXh0IHg9IjEyOCIgeT0iNjgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNCIgZmlsbD0iIzMzMzMzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Rm9vdGVyIExvZ288L3RleHQ+Cjwvc3ZnPg==';">
+                    </div>
+                </div>
+                <p class="text-lg sm:text-xl text-gray-300 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed px-4">The fastest and most reliable way to discover and book premium turfs in your area. Experience seamless booking with our cutting-edge platform.</p>
+                
+                <!-- Social Media Links -->
+                <div class="mb-6 sm:mb-8">
+                    <div class="flex justify-center space-x-6">
+                        <a href="https://www.instagram.com/booknjoy2025?igsh=MWZwMjAzNXB3OXEzcw==" target="_blank" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-110 transform">
+                            <i class="fab fa-instagram text-2xl"></i>
+                        </a>
+                        <a href="mailto:booknjoyhelp9@gmail.com" target="_blank" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-110 transform">
+                            <i class="fas fa-envelope text-2xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Footer Links - Responsive Grid Layout -->
+                <div class="mb-6 sm:mb-8">
+                    <!-- Desktop & Tablet Grid Layout -->
+                    <div class="hidden sm:block max-w-4xl mx-auto">
+                        {% if user.is_authenticated %}
+                            <!-- For logged-in users: Different layout without Support -->
+                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 text-center">
+                                <!-- Row 1: Main Pages -->
+                                <div class="flex flex-col space-y-2">
+                                    <a href="{% url 'booking:home' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform font-medium">Home</a>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <a href="{% url 'booking:page_about' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform font-medium">About</a>
+                                    <a href="{% url 'booking:page_privacy' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform font-medium">Privacy Policy</a>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <a href="{% url 'booking:page_contact' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform font-medium">Contact</a>
+                                    <a href="{% url 'booking:page_terms' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform font-medium">Terms of Service</a>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <a href="{% url 'tournaments:browse' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform font-medium">Tournaments</a>
+                                </div>
+                            </div>
+                        {% else %}
+                            <!-- For non-logged-in users: Original layout with Support -->
+                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 text-center">
+                                <!-- Row 1: Main Pages -->
+                                <div class="flex flex-col space-y-2">
+                                    <a href="{% url 'booking:home' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform font-medium">Home</a>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <a href="{% url 'booking:page_about' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform font-medium">About</a>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <a href="{% url 'booking:page_contact' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform font-medium">Contact</a>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <a href="{% url 'tournaments:browse' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform font-medium">Tournaments</a>
+                                </div>
+                                
+                                <!-- Row 2: Additional Pages & Legal - Aligned under gaps -->
+                                <div class="flex flex-col space-y-2">
+                                    <a href="{% url 'booking:page_privacy' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform">Privacy Policy</a>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <a href="{% url 'booking:page_terms' %}" class="text-gray-400 hover:text-white transition-colors duration-300 hover:scale-105 transform">Terms of Service</a>
+                                </div>
+                                <!-- Empty div to maintain grid alignment -->
+                                <div class="flex flex-col space-y-2">
+                                    <!-- Empty space to align with the 4-column grid -->
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Mobile Layout - 3x2 Grid -->
+                    <div class="sm:hidden max-w-sm mx-auto">
+                        {% if user.is_authenticated %}
+                            <!-- For logged-in users: 3x2 grid layout without Support -->
+                            <div class="grid grid-cols-3 gap-4 text-center">
+                                <!-- Row 1 -->
+                                <div class="py-2">
+                                    <a href="{% url 'booking:home' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 font-medium text-sm">Home</a>
+                                </div>
+                                <div class="py-2">
+                                    <a href="{% url 'booking:page_about' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 text-sm">About</a>
+                                </div>
+                                <div class="py-2">
+                                    <a href="{% url 'booking:page_contact' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 text-sm">Contact</a>
+                                </div>
+                                
+                                <!-- Row 2 -->
+                                <div class="py-2">
+                                    <a href="{% url 'tournaments:browse' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 text-sm">Tournaments</a>
+                                </div>
+                                <div class="py-2">
+                                    <a href="{% url 'booking:page_privacy' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 text-sm">Privacy</a>
+                                </div>
+                                <div class="py-2">
+                                    <a href="{% url 'booking:page_terms' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 text-sm">Terms</a>
+                                </div>
+                            </div>
+                        {% else %}
+                            <!-- For non-logged-in users: 3x2 grid layout with Support -->
+                            <div class="grid grid-cols-3 gap-4 text-center">
+                                <!-- Row 1 -->
+                                <div class="py-2">
+                                    <a href="{% url 'booking:home' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 font-medium text-sm">Home</a>
+                                </div>
+                                <div class="py-2">
+                                    <a href="{% url 'booking:page_about' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 text-sm">About</a>
+                                </div>
+                                <div class="py-2">
+                                    <a href="{% url 'booking:page_contact' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 text-sm">Contact</a>
+                                </div>
+                                
+                                <!-- Row 2 -->
+                                <div class="py-2">
+                                    <a href="{% url 'tournaments:browse' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 text-sm">Tournaments</a>
+                                </div>
+                                <div class="py-2">
+                                    <a href="{% url 'booking:page_privacy' %}" class="block text-gray-400 hover:text-white transition-colors duration-300 text-sm">Privacy</a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-gray-700">
+                    <p class="text-sm sm:text-base text-gray-400 px-4">&copy; 2025 {{ BRAND_NAME }}. All rights reserved. Made with ❤️ for sports enthusiasts.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Menu Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuClose = document.getElementById('mobileMenuClose');
+            
+            console.log('Mobile menu elements found:', {
+                mobileMenuBtn: !!mobileMenuBtn,
+                mobileMenu: !!mobileMenu,
+                mobileMenuClose: !!mobileMenuClose
+            });
+            
+            if (mobileMenu) {
+                console.log('Mobile menu initial state:', {
+                    classList: mobileMenu.classList.toString(),
+                    style: mobileMenu.style.cssText,
+                    computedStyle: window.getComputedStyle(mobileMenu).zIndex
+                });
+            }
+            
+            mobileMenuBtn.addEventListener('click', function() {
+                console.log('Mobile menu button clicked');
+                mobileMenu.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                console.log('Mobile menu should be active now');
+                
+                // Debug: Check mobile menu state after activation
+                setTimeout(() => {
+                    const mobileSidebar = mobileMenu.querySelector('.mobile-sidebar');
+                    console.log('Mobile menu state after activation:', {
+                        classList: mobileMenu.classList.toString(),
+                        computedStyle: window.getComputedStyle(mobileMenu).zIndex,
+                        opacity: window.getComputedStyle(mobileMenu).opacity,
+                        visibility: window.getComputedStyle(mobileMenu).visibility,
+                        sidebarTransform: mobileSidebar ? window.getComputedStyle(mobileSidebar).transform : 'N/A'
+                    });
+                }, 100);
+            });
+            
+            mobileMenuClose.addEventListener('click', function() {
+                console.log('Mobile menu close button clicked');
+                mobileMenu.classList.remove('active');
+                document.body.style.overflow = '';
+                console.log('Mobile menu should be closed now');
+            });
+            
+            mobileMenu.addEventListener('click', function(e) {
+                if (e.target === mobileMenu) {
+                    console.log('Mobile menu background clicked - closing menu');
+                    mobileMenu.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+            
+            // Close mobile menu on window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 1024) {
+                    console.log('Window resized to desktop size - closing mobile menu');
+                    mobileMenu.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+            
+            // Add smooth scroll behavior
+            document.documentElement.style.scrollBehavior = 'smooth';
+            
+            // Navbar smooth transition on scroll
+            let lastScrollTop = 0;
+            const navbar = document.getElementById('navbar');
+            let isScrolling = false;
+            
+            function handleNavbarScroll() {
+                if (isScrolling) return;
+                
+                isScrolling = true;
+                requestAnimationFrame(() => {
+                    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                    
+                    // Only hide navbar when scrolling down and past a certain threshold
+                    if (scrollTop > lastScrollTop && scrollTop > 100) {
+                        // Scrolling down - hide navbar
+                        navbar.style.transform = 'translateY(-100%)';
+                    } else {
+                        // Scrolling up - show navbar
+                        navbar.style.transform = 'translateY(0)';
+                    }
+                    
+                    lastScrollTop = scrollTop;
+                    isScrolling = false;
+                });
+            }
+            
+            // Throttled scroll event listener
+            let scrollTimeout;
+            window.addEventListener('scroll', () => {
+                if (scrollTimeout) {
+                    clearTimeout(scrollTimeout);
+                }
+                scrollTimeout = setTimeout(handleNavbarScroll, 10);
+            });
+            
+            // Add intersection observer for animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe all cards and sections
+            document.querySelectorAll('.card-hover, .message-card').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(el);
+            });
+        });
+        
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('{% static "sw.js" %}')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(function(err) {
+                        console.log('ServiceWorker registration failed');
+                    });
+            });
+        }
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

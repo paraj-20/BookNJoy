@@ -1,0 +1,161 @@
+<!-- booking/templates/booking/payment_phonepe_mock.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhonePe Payment - Mock</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full space-y-8">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <!-- PhonePe Logo -->
+                <div class="text-center mb-8">
+                    <div class="mx-auto h-16 w-16 bg-purple-600 rounded-full flex items-center justify-center mb-4">
+                        <svg class="h-8 w-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">PhonePe Payment</h2>
+                    <p class="text-sm text-gray-500 mt-2">Mock Payment Gateway</p>
+                </div>
+
+                <!-- Payment Details -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">Amount</span>
+                        <span class="text-lg font-semibold text-gray-900">₹{{ payment.amount }}</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">Transaction ID</span>
+                        <span class="text-sm font-mono text-gray-700">{{ payment.reference }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Status</span>
+                        <span class="text-sm text-yellow-600 font-medium">Pending</span>
+                    </div>
+                </div>
+
+                <!-- Payment Options -->
+                <div class="space-y-4 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900">Choose Payment Method</h3>
+                    
+                    <!-- UPI Payment -->
+                    <div class="border border-gray-200 rounded-lg p-4 hover:border-purple-300 transition-colors cursor-pointer" onclick="simulatePayment('upi')">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900">UPI Payment</h4>
+                                <p class="text-sm text-gray-500">Pay using UPI ID</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Payment -->
+                    <div class="border border-gray-200 rounded-lg p-4 hover:border-purple-300 transition-colors cursor-pointer" onclick="simulatePayment('card')">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"></path>
+                                    <path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900">Credit/Debit Card</h4>
+                                <p class="text-sm text-gray-500">Pay using card</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Net Banking -->
+                    <div class="border border-gray-200 rounded-lg p-4 hover:border-purple-300 transition-colors cursor-pointer" onclick="simulatePayment('netbanking')">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                                <svg class="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900">Net Banking</h4>
+                                <p class="text-sm text-gray-500">Pay using net banking</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success/Error Messages -->
+                <div id="payment-status" class="hidden mb-6">
+                    <div id="success-message" class="hidden bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+                        <strong>Payment Successful!</strong> Your payment has been processed successfully.
+                    </div>
+                    <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+                        <strong>Payment Failed!</strong> Your payment could not be processed.
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex space-x-4">
+                    <button id="success-btn" class="hidden flex-1 bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 transition-colors" onclick="completePayment('success')">
+                        Complete Payment
+                    </button>
+                    <button id="cancel-btn" class="flex-1 bg-gray-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-gray-700 transition-colors" onclick="cancelPayment()">
+                        Cancel Payment
+                    </button>
+                </div>
+
+                <!-- Demo Notice -->
+                <div class="mt-6 p-3 bg-yellow-100 border border-yellow-400 rounded-lg">
+                    <p class="text-sm text-yellow-800">
+                        <strong>Demo Mode:</strong> This is a mock PhonePe payment page for testing purposes. No real money will be charged.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function simulatePayment(method) {
+            // Show payment status
+            document.getElementById('payment-status').classList.remove('hidden');
+            document.getElementById('success-message').classList.remove('hidden');
+            document.getElementById('error-message').classList.add('hidden');
+            
+            // Show success button
+            document.getElementById('success-btn').classList.remove('hidden');
+            
+            // Update status
+            const statusElement = document.querySelector('.text-yellow-600');
+            if (statusElement) {
+                statusElement.textContent = 'Processing...';
+                statusElement.className = 'text-sm text-blue-600 font-medium';
+            }
+        }
+
+        function completePayment(status) {
+            if (status === 'success') {
+                // Redirect to success page
+                window.location.href = '{% url "booking:phonepe_callback" %}?transactionId={{ payment.reference }}&status=SUCCESS';
+            }
+        }
+
+        function cancelPayment() {
+            // Redirect to cancel page
+            window.location.href = '{% url "booking:phonepe_callback" %}?transactionId={{ payment.reference }}&status=CANCELLED';
+        }
+
+        // Auto-redirect after 30 seconds if no action taken
+        setTimeout(() => {
+            if (!document.getElementById('success-btn').classList.contains('hidden')) {
+                completePayment('success');
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

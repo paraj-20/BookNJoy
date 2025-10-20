@@ -1,0 +1,164 @@
+BOOKNJOY - BOOKING RECEIPT
+==========================
+www.booknjoy.co.in
+
+RECEIPT NUMBER: {{ payment.reference|default:"BNJ-"|add:booking.id|stringformat:"06d" }}
+DATE: {{ booking.created_at|date:"F j, Y" }}
+TIME: {{ booking.created_at|time:"g:i A" }}
+
+{% if email_type == 'owner_notification' %}
+🏟️ NEW BOOKING RECEIVED!
+========================
+
+Hello {{ turf.owner.first_name|default:turf.owner.username }}!
+
+A new booking has been confirmed for your turf. Here are the details:
+
+{% else %}
+✅ BOOKING CONFIRMED!
+====================
+
+Hello {{ user.first_name|default:user.username }}!
+
+Your turf booking has been successfully confirmed. We're excited to have you!
+
+{% endif %}
+
+CUSTOMER INFORMATION:
+====================
+
+{% if email_type == 'owner_notification' %}
+Name: {{ user.first_name|default:user.username }}
+Email: {{ user.email }}
+Turf Owner: {{ turf.owner.first_name|default:turf.owner.username }}
+Turf Name: {{ turf.name }}
+{% else %}
+Name: {{ user.first_name|default:user.username }}
+Email: {{ user.email }}
+{% endif %}
+
+SERVICE DETAILS:
+================
+
+{% if bookings and bookings.count > 1 %}
+SERVICE                    DATE         TIME              DURATION    AMOUNT
+------------------------------------------------------------------------
+{% for booking in bookings %}
+{{ turf.name|truncatechars:20 }}    {{ booking.slot.date|date:"M j, Y" }}    {{ booking.slot.start_time|time:"g:i A" }}-{{ booking.slot.end_time|time:"g:i A" }}    {{ booking.slot.duration }}h      ₹{{ booking.price }}
+{% endfor %}
+------------------------------------------------------------------------
+TOTAL AMOUNT                                                      ₹{{ total_amount|default:payment.amount }}
+{% else %}
+SERVICE                    DATE         TIME              DURATION    AMOUNT
+------------------------------------------------------------------------
+{{ turf.name|truncatechars:20 }}    {{ slot.date|date:"M j, Y" }}    {{ slot.start_time|time:"g:i A" }}-{{ slot.end_time|time:"g:i A" }}    {{ slot.duration }}h      ₹{{ booking.price }}
+------------------------------------------------------------------------
+TOTAL AMOUNT                                                      ₹{{ booking.price }}
+{% endif %}
+
+{% if payment %}
+PAYMENT SUMMARY:
+================
+
+Service Amount: ₹{{ payment.original_amount|default:payment.amount }}
+
+{% if payment.payment_type == 'advance' %}
+Advance Payment ({{ payment.advance_percentage|default:"30" }}%): ₹{{ payment.advance_amount|floatformat:0 }}
+{% if payment.promo_code %}Promo Discount ({{ payment.promo_code }}): -₹{{ payment.promo_discount_amount|floatformat:0 }}{% endif %}
+
+Amount Paid Online: ₹{{ payment.amount|floatformat:0 }}
+Balance Due at Venue: ₹{{ payment.venue_amount|default:0|floatformat:0 }}
+
+📝 PAYMENT INSTRUCTIONS:
+Customer needs to pay ₹{{ payment.venue_amount|default:0|floatformat:0 }} at the venue
+
+{% elif payment.payment_type == 'offline' %}
+Payment Method: Cash at Venue
+Amount Due at Venue: ₹{{ payment.amount|floatformat:0 }}
+
+📝 PAYMENT INSTRUCTIONS:
+Customer will pay ₹{{ payment.amount|floatformat:0 }} in cash at the venue
+
+{% else %}
+{% if payment.promo_code %}Promo Discount ({{ payment.promo_code }}): -₹{{ payment.promo_discount_amount|floatformat:0 }}{% endif %}
+Amount Paid: ₹{{ payment.amount|floatformat:0 }}
+
+✅ PAYMENT CONFIRMED:
+Your payment has been successfully processed.
+
+{% endif %}
+
+Transaction Reference: {{ payment.reference }}
+Payment Status: CONFIRMED
+{% endif %}
+
+{% if email_type == 'owner_notification' %}
+CUSTOMER INFORMATION:
+====================
+
+Name: {{ user.first_name|default:user.username }}
+Email: {{ user.email }}
+
+TURF OWNER RESPONSIBILITIES:
+============================
+
+✓ Ensure the facility is clean and ready for use
+✓ Provide access to the turf at the scheduled time
+✓ Maintain all equipment in working condition
+✓ Follow safety protocols and guidelines
+✓ Be available for any customer queries or issues
+✓ Collect remaining payment (if advance payment) at venue
+✓ Provide basic amenities like water and seating
+✓ Ensure proper lighting and security
+
+ACTION REQUIRED:
+===============
+
+A new booking has been confirmed for your turf. Please ensure:
+- The facility is ready and clean
+- Staff are prepared for the customer's arrival
+- All equipment is in working condition
+- The venue follows safety protocols
+
+{% else %}
+IMPORTANT INFORMATION:
+=====================
+
+⚠️ Please arrive 10 minutes before your scheduled time
+⚠️ Bring your own sports equipment (balls, rackets, etc.)
+⚠️ Wear appropriate sports shoes
+⚠️ Follow venue rules and regulations
+⚠️ Keep the venue clean and tidy
+⚠️ Bring water and stay hydrated
+⚠️ Show this confirmation email at the venue
+⚠️ Contact the turf owner for any queries
+
+{% endif %}
+
+📱 SHOW THIS AT THE VENUE:
+===========================
+
+A QR code will be generated and sent separately for venue entry.
+Please keep this confirmation email handy.
+
+{% if email_type == 'owner_notification' %}
+🎯 NEW BOOKING RECEIVED!
+=========================
+
+A new booking has been confirmed for your turf. Please prepare accordingly!
+
+{% else %}
+🎯 READY TO PLAY!
+==================
+
+Your booking is confirmed and you're all set for a great game!
+
+{% endif %}
+
+---
+BookNJoy - Premium Turf Booking Platform
+Website: www.booknjoy.co.in
+Email: booknjoyhelp9@gmail.com
+
+© 2024 BookNJoy. All rights reserved.
+This is an automated email. Please do not reply to this email.

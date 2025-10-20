@@ -1,0 +1,338 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - BookNJoy{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ user.get_full_name|default:user.username }}! Here's your comprehensive business analytics dashboard.{% endblock %}
+
+{% block content %}
+<div>
+    <!-- Welcome Banner -->
+    <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 rounded-2xl shadow-2xl overflow-hidden mb-8 relative">
+        <div class="p-8 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h2 class="text-4xl lg:text-5xl font-bold text-white mb-4">Welcome back, {{ user.get_full_name|default:user.username }}!</h2>
+                    <p class="text-xl text-blue-100 mb-6">Here's your comprehensive business analytics dashboard.</p>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="bg-white/20 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center space-x-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-sm font-medium">Last Login: Today</span>
+                        </div>
+                        <div class="bg-white/20 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span class="text-sm font-medium">System Status: Online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8 lg:mt-0">
+                    <div class="w-32 h-32 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
+                        <svg class="w-16 h-16 text-white opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Background elements removed for static styling -->
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-2xl shadow-xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-500 mb-1">Total Turfs</p>
+                    <p class="text-3xl font-bold text-gray-900">{{ total_turfs|default:0 }}</p>
+                </div>
+                <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                    <i class="bi bi-building text-2xl text-white"></i>
+                </div>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-green-600 font-medium">+12% from last month</span>
+                <a href="{% url 'booking:admin_turf_list' %}" class="text-sm text-blue-600 font-medium">
+                    View all <i class="bi bi-arrow-right ml-1"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl p-6 hover-lift animate-scale-in transition-all duration-300" style="animation-delay: 0.2s;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-500 mb-1">Total Bookings</p>
+                    <p class="text-3xl font-bold text-gray-900">{{ total_bookings|default:0 }}</p>
+                </div>
+                <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center">
+                    <i class="bi bi-calendar-check text-2xl text-white"></i>
+                </div>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-green-600 font-medium">+8% from last month</span>
+                <a href="{% url 'booking:admin_booking_list' %}" class="text-sm text-blue-600 font-medium">
+                    View all <i class="bi bi-arrow-right ml-1"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-500 mb-1">Total Revenue</p>
+                    <p class="text-3xl font-bold text-gray-900">₹{{ total_revenue|floatformat:0|default:0 }}</p>
+                </div>
+                <div class="w-12 h-12 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
+                    <i class="bi bi-currency-rupee text-2xl text-white"></i>
+                </div>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-green-600 font-medium">+{{ revenue_growth|floatformat:0 }}% from last month</span>
+                <a href="{% url 'booking:admin_analytics' %}" class="text-sm text-blue-600 font-medium">
+                    View reports <i class="bi bi-arrow-right ml-1"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl p-6 hover-lift animate-scale-in transition-all duration-300" style="animation-delay: 0.4s;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-500 mb-1">Active Users</p>
+                    <p class="text-3xl font-bold text-gray-900">{{ total_users|default:0 }}</p>
+                </div>
+                <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                    <i class="bi bi-people text-2xl text-white"></i>
+                </div>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-green-600 font-medium">+15% from last month</span>
+                <a href="{% url 'booking:admin_crud_user' %}" class="text-sm text-blue-600 font-medium">
+                    View all <i class="bi bi-arrow-right ml-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Promo Code Management Section -->
+    <div class="bg-white rounded-2xl shadow-xl mb-8">
+        <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-slate-50 to-gray-50">
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Promo Code Management</h3>
+            <p class="text-gray-600">Manage promotional codes and discounts</p>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <a href="{% url 'booking:admin_promo_codes' %}" class="bg-white border border-gray-200 rounded-xl p-6 text-center no-underline">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i class="bi bi-graph-up text-2xl text-white"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">Promo Dashboard</h4>
+                    <p class="text-gray-500 text-sm">Complete management</p>
+                </a>
+
+                <a href="{% url 'booking:admin_promo_codes' %}" class="bg-white border border-gray-200 rounded-xl p-6 text-center hover:border-green-300 hover:shadow-lg transition-all duration-200 hover-glow no-underline">
+                    <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i class="bi bi-plus-circle text-2xl text-white"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">Create Code</h4>
+                    <p class="text-gray-500 text-sm">Add new codes</p>
+                </a>
+
+                <a href="{% url 'booking:admin_promo_codes' %}" class="bg-white border border-gray-200 rounded-xl p-6 text-center hover:border-purple-300 hover:shadow-lg transition-all duration-200 hover-glow no-underline">
+                    <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i class="bi bi-gear text-2xl text-white"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">Manage Codes</h4>
+                    <p class="text-gray-500 text-sm">View & edit all</p>
+                </a>
+            </div>
+
+            <div class="flex items-center justify-between p-6 bg-gray-50 rounded-xl">
+                <div class="flex gap-8">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-600">{{ active_promo_codes|default:0 }}</div>
+                        <div class="text-sm text-gray-500">Active</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600">{{ total_promo_usage|default:0 }}</div>
+                        <div class="text-sm text-gray-500">Usage</div>
+                    </div>
+                </div>
+                <a href="{% url 'booking:admin_promo_codes' %}" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-xl shadow-lg">
+                    <i class="bi bi-gear mr-2"></i>Manage Promo Codes
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Analytics Section -->
+    <div class="bg-white rounded-2xl shadow-xl mb-8">
+        <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-slate-50 to-gray-50">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Revenue Analytics</h3>
+                    <p class="text-gray-600">Track your revenue performance and trends</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <option>Last 7 days</option>
+                        <option>Last 30 days</option>
+                        <option>Last 3 months</option>
+                        <option>Last year</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="p-6">
+            <div class="h-80 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl flex items-center justify-center text-gray-500 border-2 border-dashed border-blue-200 relative overflow-hidden">
+                <div class="text-center relative z-10">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="bi bi-graph-up text-2xl text-white"></i>
+                    </div>
+                    <p class="text-lg font-semibold mb-2 text-gray-700">Advanced Analytics Dashboard</p>
+                    <p class="text-sm text-gray-600 mb-6">Comprehensive system-wide analytics with interactive charts</p>
+                    
+                    <!-- Advanced Analytics Button -->
+                    <a href="/analytics/admin/advanced-analytics/" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-xl shadow-lg mb-4">
+                        <i class="bi bi-bar-chart-line mr-2"></i>
+                        View Advanced Analytics
+                    </a>
+                    
+                    <div class="flex items-center justify-center space-x-4 text-xs text-gray-500">
+                        <div class="flex items-center">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                            <span>System Revenue</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                            <span>Turf Performance</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
+                            <span>Owner Analytics</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Background elements removed for static styling -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-2xl shadow-xl mb-8">
+        <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-slate-50 to-gray-50">
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Quick Actions</h3>
+            <p class="text-gray-600">Frequently used administrative functions</p>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <a href="{% url 'booking:admin_turf_create' %}" class="inline-flex items-center justify-center px-6 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-xl shadow-lg">
+                    <i class="bi bi-plus-circle mr-2"></i>
+                    Add New Turf
+                </a>
+
+                <a href="{% url 'booking:admin_bulk_slots' %}" class="inline-flex items-center justify-center px-6 py-4 bg-white border border-gray-300 text-gray-700 font-semibold rounded-xl shadow-md">
+                    <i class="bi bi-calendar-plus mr-2"></i>
+                    Bulk Create Slots
+                </a>
+
+                <a href="{% url 'booking:admin_owner_requests' %}" class="inline-flex items-center justify-center px-6 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl shadow-lg">
+                    <i class="bi bi-person-check mr-2"></i>
+                    Owner Requests
+                </a>
+
+                <a href="/analytics/admin/advanced-analytics/" class="inline-flex items-center justify-center px-6 py-4 bg-gradient-to-r from-yellow-500 to-orange-500 text-white font-semibold rounded-xl shadow-lg">
+                    <i class="bi bi-graph-up mr-2"></i>
+                    Advanced Analytics
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-white rounded-2xl shadow-xl">
+        <div class="p-6 border-b border-gray-200 bg-gradient-to-r from-slate-50 to-gray-50">
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Recent Activity</h3>
+            <p class="text-gray-600">Latest platform activities and updates</p>
+        </div>
+        <div class="p-6">
+            {% if recent_activities %}
+                <div class="space-y-4">
+                    {% for activity in recent_activities %}
+                    <div class="flex items-center p-4 bg-gray-50 rounded-xl">
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center mr-4">
+                            <i class="bi bi-check-circle text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-900 mb-1">{{ activity.description }}</p>
+                            <p class="text-sm text-gray-500">{{ activity.timestamp }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12 text-gray-500">
+                    <i class="bi bi-clock-history text-5xl mb-4 opacity-50"></i>
+                    <p class="text-lg font-medium mb-2">No recent activity</p>
+                    <p class="text-sm">Activity will appear here as users interact with the platform</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Enhanced dashboard interactions with error handling
+document.addEventListener('DOMContentLoaded', function() {
+    // Global error handler
+    window.addEventListener('error', function(e) {
+        console.error('Dashboard Error:', e.error);
+        showNotification('An error occurred. Please refresh the page.', 'error');
+    });
+    
+    // Show notification function
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg ${
+            type === 'error' ? 'bg-red-500 text-white' : 
+            type === 'success' ? 'bg-green-500 text-white' : 
+            'bg-blue-500 text-white'
+        }`;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+    // Button loading animations removed for static styling
+
+    // Metric card hover effects removed for static styling
+
+    // Real-time updates simulation removed for static styling
+
+    // Smooth scrolling effects removed for static styling
+
+    // Add keyboard navigation support
+    document.addEventListener('keydown', function(e) {
+        if (e.altKey) {
+            switch(e.key) {
+                case '1':
+                    window.location.href = '{% url "booking:admin_home" %}';
+                    break;
+                case '2':
+                    window.location.href = '{% url "booking:admin_turf_list" %}';
+                    break;
+                case '3':
+                    window.location.href = '{% url "booking:admin_booking_list" %}';
+                    break;
+                case '4':
+                    window.location.href = '{% url "booking:admin_analytics" %}';
+                    break;
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

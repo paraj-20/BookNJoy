@@ -1,0 +1,551 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}PhonePe Payment - BookNjoy{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hide navbar and footer for payment page */
+    #navbar {
+        display: none !important;
+    }
+    
+    footer {
+        display: none !important;
+    }
+    
+    /* Custom animations */
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+        40% { transform: translateY(-15px); }
+        60% { transform: translateY(-8px); }
+    }
+    
+    .animate-spin {
+        animation: spin 1s linear infinite;
+    }
+    
+    .animate-bounce {
+        animation: bounce 0.8s ease-in-out;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="p-4">
+    <div class="max-w-md mx-auto bg-slate-900 rounded-xl overflow-hidden">
+        <!-- Header with Progress Steps -->
+        <div class="p-6 bg-gradient-to-r from-purple-500 to-indigo-600">
+            <h2 class="text-xl font-semibold text-white">PhonePe Payment</h2>
+            <div class="flex items-center mt-4">
+                <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-purple-600 text-sm font-medium transition-all duration-500 ease-in-out shadow-lg" id="step1">
+                    <span>1</span>
+                </div>
+                <div class="h-px w-12 bg-white/30 mx-2 transition-all duration-500 ease-in-out" id="line1"></div>
+                <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white/60 text-sm font-medium transition-all duration-500 ease-in-out" id="step2">
+                    <span>2</span>
+                </div>
+                <div class="h-px w-12 bg-white/30 mx-2 transition-all duration-500 ease-in-out" id="line2"></div>
+                <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white/60 text-sm font-medium transition-all duration-500 ease-in-out" id="step3">
+                    <span>3</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6">
+            <!-- Payment Summary -->
+            <div class="mb-6 p-4 bg-slate-800 rounded-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-[15px] text-slate-300 font-medium">Booking Payment</h3>
+                    <span class="text-lg font-semibold text-white">₹{{ payment.amount|floatformat:2 }}</span>
+                </div>
+                <ul class="space-y-3">
+                    <li class="flex items-center text-slate-400 text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 fill-indigo-400 mr-2 -rotate-90" viewBox="0 0 24 24">
+                            <path fill-rule="evenodd" d="M12 18.167a2.38 2.38 0 0 1-1.683-.697L.797 7.95a2.38 2.38 0 1 1 3.366-3.366L12 12.422l7.837-7.838a2.38 2.38 0 1 1 3.366 3.366l-9.52 9.52a2.38 2.38 0 0 1-1.683.697z" clip-rule="evenodd" data-original="#000000" />
+                        </svg>
+                        Secure payment processing
+                    </li>
+                    <li class="flex items-center text-slate-400 text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 fill-indigo-400 mr-2 -rotate-90" viewBox="0 0 24 24">
+                            <path fill-rule="evenodd" d="M12 18.167a2.38 2.38 0 0 1-1.683-.697L.797 7.95a2.38 2.38 0 1 1 3.366-3.366L12 12.422l7.837-7.838a2.38 2.38 0 1 1 3.366 3.366l-9.52 9.52a2.38 2.38 0 0 1-1.683.697z" clip-rule="evenodd" data-original="#000000" />
+                        </svg>
+                        Instant booking confirmation
+                    </li>
+                    <li class="flex items-center text-slate-400 text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 fill-indigo-400 mr-2 -rotate-90" viewBox="0 0 24 24">
+                            <path fill-rule="evenodd" d="M12 18.167a2.38 2.38 0 0 1-1.683-.697L.797 7.95a2.38 2.38 0 1 1 3.366-3.366L12 12.422l7.837-7.838a2.38 2.38 0 1 1 3.366 3.366l-9.52 9.52a2.38 2.38 0 0 1-1.683.697z" clip-rule="evenodd" data-original="#000000" />
+                        </svg>
+                        Email receipt & SMS confirmation
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Payment Method Selection -->
+            <div class="flex mb-6 bg-slate-800 rounded-md overflow-hidden" id="paymentMethods">
+                <button class="cursor-pointer flex-1 py-3 px-1 text-sm text-center bg-indigo-600 text-white font-medium" data-method="upi" onclick="selectMethod('upi')">
+                    UPI
+                </button>
+                <button class="cursor-pointer flex-1 py-3 px-1 text-sm text-center text-slate-400 font-medium" data-method="card" onclick="selectMethod('card')">
+                    Credit Card
+                </button>
+                <button class="cursor-pointer flex-1 py-3 px-1 text-sm text-center text-slate-400 font-medium" data-method="netbanking" onclick="selectMethod('netbanking')">
+                    Net Banking
+                </button>
+            </div>
+
+            <!-- UPI Form -->
+            <div id="upiForm">
+                <form>
+                    <div class="mb-4">
+                        <label class="block text-slate-300 text-sm mb-2" for="upiId">
+                            UPI ID
+                        </label>
+                        <input
+                            type="text"
+                            id="upiId"
+                            class="px-4 py-2.5 bg-slate-800 border border-slate-600 text-slate-300 w-full text-sm rounded-md outline-0"
+                            placeholder="example@paytm"
+                            value="test@phonepe"
+                            required
+                        />
+                    </div>
+                    <div class="mb-6">
+                        <div class="flex items-center">
+                            <input
+                                type="checkbox"
+                                id="saveUpi"
+                                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-slate-300 rounded"
+                            />
+                            <label for="saveUpi" class="ml-2 block text-sm text-slate-400">
+                                Save UPI ID for future payments
+                            </label>
+                        </div>
+                    </div>
+                    <div class="flex flex-col space-y-4">
+                        <button
+                            type="button"
+                            onclick="proceedToOTP()"
+                            class="cursor-pointer w-full py-2.5 px-4 rounded-md flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-sm text-white font-medium transition-colors"
+                            id="upiSubmitBtn"
+                        >
+                            <span id="upiBtnText">Pay ₹{{ payment.amount|floatformat:2 }}</span>
+                            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2 hidden" id="upiLoading"></div>
+                        </button>
+                        <div class="flex items-center justify-center text-center text-slate-400 text-sm">
+                            <span>Secure payment powered by PhonePe</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Card Form -->
+            <div id="cardForm" class="hidden">
+                <form>
+                    <div class="mb-4">
+                        <label class="block text-slate-300 text-sm mb-2" for="cardName">
+                            Cardholder Name
+                        </label>
+                        <input
+                            type="text"
+                            id="cardName"
+                            class="px-4 py-2.5 bg-slate-800 border border-slate-600 text-slate-300 w-full text-sm rounded-md outline-0"
+                            placeholder="John Smith"
+                            value="Test User"
+                            required
+                        />
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-slate-300 text-sm mb-2" for="cardNumber">
+                            Card Number
+                        </label>
+                        <div class="relative">
+                            <input
+                                type="text"
+                                id="cardNumber"
+                                class="px-4 py-2.5 bg-slate-800 border border-slate-600 text-slate-300 w-full text-sm rounded-md outline-0"
+                                placeholder="1234 5678 9012 3456"
+                                value="4111 1111 1111 1111"
+                                required
+                            />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-slate-300 text-sm mb-2" for="expiryDate">
+                                Expiry Date
+                            </label>
+                            <input
+                                type="text"
+                                id="expiryDate"
+                                class="px-4 py-2.5 bg-slate-800 border border-slate-600 text-slate-300 w-full text-sm rounded-md outline-0"
+                                placeholder="MM/YY"
+                                value="12/25"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 text-sm mb-2" for="cvv">
+                                CVV
+                            </label>
+                            <input
+                                type="text"
+                                id="cvv"
+                                class="px-4 py-2.5 bg-slate-800 border border-slate-600 text-slate-300 w-full text-sm rounded-md outline-0"
+                                placeholder="123"
+                                value="123"
+                                required
+                            />
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <div class="flex items-center">
+                            <input
+                                type="checkbox"
+                                id="saveCard"
+                                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-slate-300 rounded"
+                            />
+                            <label for="saveCard" class="ml-2 block text-sm text-slate-400">
+                                I agree to the <a href="javascript:void(0)" class="text-indigo-600 hover:text-indigo-500">Terms and Conditions</a>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="flex flex-col space-y-4">
+                        <button
+                            type="button"
+                            onclick="proceedToOTP()"
+                            class="cursor-pointer w-full py-2.5 px-4 rounded-md flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-sm text-white font-medium transition-colors"
+                            id="cardSubmitBtn"
+                        >
+                            <span id="cardBtnText">Pay ₹{{ payment.amount|floatformat:2 }}</span>
+                            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2 hidden" id="cardLoading"></div>
+                        </button>
+                        <div class="flex items-center justify-center text-center text-slate-400 text-sm">
+                            <span>Secure payment powered by PhonePe</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Net Banking Form -->
+            <div id="netbankingForm" class="hidden">
+                <form>
+                    <div class="mb-4">
+                        <label class="block text-slate-300 text-sm mb-2" for="bankSelect">
+                            Select Bank
+                        </label>
+                        <select class="px-4 py-2.5 bg-slate-800 border border-slate-600 text-slate-300 w-full text-sm rounded-md outline-0" id="bankSelect">
+                            <option value="sbi">State Bank of India</option>
+                            <option value="hdfc">HDFC Bank</option>
+                            <option value="icici">ICICI Bank</option>
+                            <option value="axis">Axis Bank</option>
+                        </select>
+                    </div>
+                    <div class="mb-6">
+                        <div class="flex items-center">
+                            <input
+                                type="checkbox"
+                                id="saveBank"
+                                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-slate-300 rounded"
+                            />
+                            <label for="saveBank" class="ml-2 block text-sm text-slate-400">
+                                I agree to the <a href="javascript:void(0)" class="text-indigo-600 hover:text-indigo-500">Terms and Conditions</a>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="flex flex-col space-y-4">
+                        <button
+                            type="button"
+                            onclick="proceedToOTP()"
+                            class="cursor-pointer w-full py-2.5 px-4 rounded-md flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-sm text-white font-medium transition-colors"
+                            id="bankSubmitBtn"
+                        >
+                            <span id="bankBtnText">Pay ₹{{ payment.amount|floatformat:2 }}</span>
+                            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2 hidden" id="bankLoading"></div>
+                        </button>
+                        <div class="flex items-center justify-center text-center text-slate-400 text-sm">
+                            <span>Secure payment powered by PhonePe</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- OTP Section -->
+            <div id="otpSection" class="hidden">
+                <div class="text-center mb-6">
+                    <h3 class="text-lg font-semibold text-white mb-2">Enter OTP</h3>
+                    <p class="text-sm text-slate-400">We've sent a 6-digit OTP to your registered mobile number</p>
+                </div>
+                <div class="flex justify-center gap-2 mb-6">
+                    <input type="text" class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-slate-600 bg-slate-800 rounded-lg text-center text-lg sm:text-xl font-bold text-white transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500" maxlength="1" oninput="moveToNext(this)" onkeydown="moveToPrev(this)">
+                    <input type="text" class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-slate-600 bg-slate-800 rounded-lg text-center text-lg sm:text-xl font-bold text-white transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500" maxlength="1" oninput="moveToNext(this)" onkeydown="moveToPrev(this)">
+                    <input type="text" class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-slate-600 bg-slate-800 rounded-lg text-center text-lg sm:text-xl font-bold text-white transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500" maxlength="1" oninput="moveToNext(this)" onkeydown="moveToPrev(this)">
+                    <input type="text" class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-slate-600 bg-slate-800 rounded-lg text-center text-lg sm:text-xl font-bold text-white transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500" maxlength="1" oninput="moveToNext(this)" onkeydown="moveToPrev(this)">
+                    <input type="text" class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-slate-600 bg-slate-800 rounded-lg text-center text-lg sm:text-xl font-bold text-white transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500" maxlength="1" oninput="moveToNext(this)" onkeydown="moveToPrev(this)">
+                    <input type="text" class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-slate-600 bg-slate-800 rounded-lg text-center text-lg sm:text-xl font-bold text-white transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500" maxlength="1" oninput="moveToNext(this)" onkeydown="moveToPrev(this)">
+                </div>
+                <button
+                    type="button"
+                    onclick="verifyOTP()"
+                    class="cursor-pointer w-full py-2.5 px-4 rounded-md flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-sm text-white font-medium transition-colors"
+                    id="otpSubmitBtn"
+                >
+                    <span id="otpBtnText">Verify & Pay</span>
+                    <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2 hidden" id="otpLoading"></div>
+                </button>
+                <div class="bg-blue-900/20 border border-blue-700 rounded-lg p-3 mt-4">
+                    <div class="text-xs font-semibold text-blue-300">Demo OTP: <span class="font-mono text-sm font-bold text-blue-200">123456</span></div>
+                </div>
+            </div>
+
+            <!-- Success Section -->
+            <div id="successSection" class="hidden text-center">
+                <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-4xl animate-bounce">✓</div>
+                <h3 class="text-xl font-bold text-white mb-2">Payment Successful!</h3>
+                <p class="text-sm text-slate-400 mb-6">Your booking has been confirmed</p>
+                <button
+                    type="button"
+                    onclick="redirectToReceipt()"
+                    class="cursor-pointer w-full py-2.5 px-4 rounded-md flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-sm text-white font-medium transition-colors"
+                    id="receiptBtn"
+                >
+                    <span id="receiptBtnText">View Receipt</span>
+                    <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2 hidden" id="receiptLoading"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedMethod = 'upi'; // Initialize with UPI as default
+let otpValue = '123456';
+
+// Initialize the page with UPI selected
+document.addEventListener('DOMContentLoaded', function() {
+    selectMethod('upi');
+    updateProgress(1); // Start at step 1
+});
+
+// Progress bar functions
+function updateProgress(step) {
+    // Reset all steps to inactive state
+    document.getElementById('step1').className = 'w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white/60 text-sm font-medium transition-all duration-500 ease-in-out';
+    document.getElementById('step2').className = 'w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white/60 text-sm font-medium transition-all duration-500 ease-in-out';
+    document.getElementById('step3').className = 'w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white/60 text-sm font-medium transition-all duration-500 ease-in-out';
+    document.getElementById('line1').className = 'h-px w-12 bg-white/30 mx-2 transition-all duration-500 ease-in-out';
+    document.getElementById('line2').className = 'h-px w-12 bg-white/30 mx-2 transition-all duration-500 ease-in-out';
+    
+    // Animate progress based on step
+    setTimeout(() => {
+        if (step >= 1) {
+            document.getElementById('step1').className = 'w-8 h-8 rounded-full bg-white flex items-center justify-center text-purple-600 text-sm font-medium transition-all duration-500 ease-in-out shadow-lg animate-pulse';
+        }
+        if (step >= 2) {
+            document.getElementById('line1').className = 'h-px w-12 bg-white mx-2 transition-all duration-500 ease-in-out';
+            document.getElementById('step2').className = 'w-8 h-8 rounded-full bg-white flex items-center justify-center text-purple-600 text-sm font-medium transition-all duration-500 ease-in-out shadow-lg animate-pulse';
+        }
+        if (step >= 3) {
+            document.getElementById('line2').className = 'h-px w-12 bg-white mx-2 transition-all duration-500 ease-in-out';
+            document.getElementById('step3').className = 'w-8 h-8 rounded-full bg-white flex items-center justify-center text-purple-600 text-sm font-medium transition-all duration-500 ease-in-out shadow-lg animate-pulse';
+        }
+    }, 100);
+}
+
+function selectMethod(method) {
+    selectedMethod = method;
+    
+    // Remove selected styling from all buttons
+    document.querySelectorAll('#paymentMethods button').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white');
+        btn.classList.add('text-slate-400');
+    });
+    
+    // Add selected styling to clicked button
+    const selectedBtn = document.querySelector(`[data-method="${method}"]`);
+    selectedBtn.classList.remove('text-slate-400');
+    selectedBtn.classList.add('bg-indigo-600', 'text-white');
+    
+    // Hide all forms
+    document.querySelectorAll('[id$="Form"]').forEach(form => {
+        form.classList.add('hidden');
+    });
+    
+    // Show selected form
+    document.getElementById(`${method}Form`).classList.remove('hidden');
+}
+
+function proceedToOTP() {
+    // Check if a method is selected
+    if (!selectedMethod) {
+        console.error('No payment method selected');
+        alert('Please select a payment method first');
+        return;
+    }
+    
+    // Show loading state
+    const btn = document.getElementById(`${selectedMethod}SubmitBtn`);
+    const btnText = document.getElementById(`${selectedMethod}BtnText`);
+    const loading = document.getElementById(`${selectedMethod}Loading`);
+    
+    if (!btn || !btnText || !loading) {
+        console.error('Button elements not found for method:', selectedMethod);
+        return;
+    }
+    
+    btn.disabled = true;
+    btnText.classList.add('hidden');
+    loading.classList.remove('hidden');
+    
+    // Simulate processing delay
+    setTimeout(() => {
+        // Update progress to step 2 (OTP)
+        updateProgress(2);
+        
+        // Hide payment methods and forms
+        document.getElementById('paymentMethods').classList.add('hidden');
+        document.querySelectorAll('[id$="Form"]').forEach(form => {
+            form.classList.add('hidden');
+        });
+        
+        // Show OTP section
+        document.getElementById('otpSection').classList.remove('hidden');
+        
+        // Auto-fill OTP for demo
+        setTimeout(() => {
+            const otpInputs = document.querySelectorAll('#otpSection input[type="text"]');
+            otpInputs.forEach((input, index) => {
+                if (index < 6) {
+                    input.value = otpValue[index];
+                }
+            });
+        }, 500);
+        
+        // Reset button state
+        btn.disabled = false;
+        btnText.classList.remove('hidden');
+        loading.classList.add('hidden');
+    }, 1500);
+}
+
+function moveToNext(input) {
+    if (input.value.length === 1) {
+        const nextInput = input.nextElementSibling;
+        if (nextInput && nextInput.tagName === 'INPUT') {
+            nextInput.focus();
+        }
+    }
+}
+
+function moveToPrev(input) {
+    if (event.key === 'Backspace' && input.value === '') {
+        const prevInput = input.previousElementSibling;
+        if (prevInput && prevInput.tagName === 'INPUT') {
+            prevInput.focus();
+        }
+    }
+}
+
+function verifyOTP() {
+    const otpInputs = document.querySelectorAll('#otpSection input[type="text"]');
+    let enteredOTP = '';
+    otpInputs.forEach(input => {
+        enteredOTP += input.value;
+    });
+    
+    if (enteredOTP === otpValue) {
+        // Show loading state
+        const btn = document.getElementById('otpSubmitBtn');
+        const btnText = document.getElementById('otpBtnText');
+        const loading = document.getElementById('otpLoading');
+        
+        btn.disabled = true;
+        btnText.classList.add('hidden');
+        loading.classList.remove('hidden');
+        
+        // Simulate processing delay
+        setTimeout(() => {
+            // Update progress to step 3 (Success)
+            updateProgress(3);
+            
+            // Show success section
+            document.getElementById('otpSection').classList.add('hidden');
+            document.getElementById('successSection').classList.remove('hidden');
+            
+            // Complete the payment after animation
+            setTimeout(() => {
+                completePayment();
+            }, 2000);
+            
+            // Reset button state
+            btn.disabled = false;
+            btnText.classList.remove('hidden');
+            loading.classList.add('hidden');
+        }, 1500);
+    } else {
+        alert('Invalid OTP. Please try again.');
+    }
+}
+
+function completePayment() {
+    // Send payment completion to backend
+    fetch('/api/complete-phonepe-payment/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            payment_id: '{{ payment.id }}',
+            method: selectedMethod,
+            amount: '{{ payment.amount }}',
+            transaction_id: 'PP_' + Math.random().toString(36).substr(2, 9).toUpperCase()
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log('Payment completed successfully');
+        } else {
+            console.error('Payment completion failed:', data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+
+function redirectToReceipt() {
+    // Show loading state
+    const btn = document.getElementById('receiptBtn');
+    const btnText = document.getElementById('receiptBtnText');
+    const loading = document.getElementById('receiptLoading');
+    
+    btn.disabled = true;
+    btnText.classList.add('hidden');
+    loading.classList.remove('hidden');
+    
+    // Get payment reference from the payment object
+    const paymentReference = '{{ payment.reference|default:"undefined" }}';
+    
+    // Check if payment reference is valid
+    if (paymentReference && paymentReference !== 'undefined') {
+        // Redirect to the receipt page
+        setTimeout(() => {
+            window.location.href = '/checkout/success/' + paymentReference + '/';
+        }, 1000);
+    } else {
+        // Fallback: redirect to my bookings if no valid reference
+        console.error('Payment reference is undefined, redirecting to my bookings');
+        setTimeout(() => {
+            window.location.href = '/my-bookings/';
+        }, 1000);
+    }
+}
+</script>
+{% endblock %}

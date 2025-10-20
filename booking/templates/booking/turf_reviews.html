@@ -1,0 +1,485 @@
+{% extends "booking/base.html" %}
+{% load static %}
+
+{% block title %}{{ turf.name }} - Reviews{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-hidden">
+  <div class="absolute inset-0">
+    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.05"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-30"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-pink-600/20"></div>
+  </div>
+  
+  <div class="relative z-10 container mx-auto px-4 py-12 sm:py-16 lg:py-20">
+    <div class="text-center text-white">
+      <!-- Breadcrumb -->
+      <nav class="mb-6 sm:mb-8">
+        <ol class="flex items-center justify-center space-x-1 sm:space-x-2 text-xs sm:text-sm">
+          <li><a href="{% url 'booking:home' %}" class="text-gray-300 hover:text-white transition-colors">Home</a></li>
+          <li class="text-gray-400">/</li>
+          <li><a href="{% url 'booking:turf_info' turf.id %}" class="text-gray-300 hover:text-white transition-colors truncate max-w-20 sm:max-w-none">{{ turf.name }}</a></li>
+          <li class="text-gray-400">/</li>
+          <li class="text-white font-semibold">Reviews</li>
+        </ol>
+      </nav>
+      
+      <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-black mb-6 sm:mb-8 leading-tight sm:leading-none tracking-tight px-2">
+        {{ turf.name }} Reviews
+      </h1>
+      <p class="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 mb-6 sm:mb-8 max-w-4xl mx-auto leading-relaxed px-4">
+        {{ turf.get_formatted_location }}
+      </p>
+      
+      <!-- Rating Summary -->
+      {% if avg_rating %}
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mb-6 sm:mb-8">
+        <div class="flex items-center">
+          <div class="flex">
+            {% for i in "12345" %}
+              {% if forloop.counter <= avg_rating %}
+                <svg class="w-6 h-6 sm:w-8 sm:h-8 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                </svg>
+              {% else %}
+                <svg class="w-6 h-6 sm:w-8 sm:h-8 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                </svg>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <span class="ml-3 sm:ml-4 text-white font-bold text-2xl sm:text-3xl">{{ avg_rating }}</span>
+        </div>
+        <div class="text-gray-300">
+          <span class="text-lg sm:text-xl">{{ review_count }} review{{ review_count|pluralize }}</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="text-gray-300 text-lg sm:text-xl mb-6 sm:mb-8">No reviews yet</div>
+      {% endif %}
+      
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center px-4">
+        {% if can_review %}
+        <a href="{% url 'booking:submit_review' turf.id %}" class="group relative inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-base sm:text-lg font-bold rounded-2xl hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-4 focus:ring-cyan-500/50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+          <span class="relative z-10 flex items-center">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path>
+            </svg>
+            Write Review
+          </span>
+        </a>
+        {% endif %}
+        
+        <a href="{% url 'booking:turf_info' turf.id %}" class="group inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-4 bg-white/10 backdrop-blur-md border-2 border-white/30 text-white text-base sm:text-lg font-bold rounded-2xl hover:bg-white/20 hover:border-white/50 focus:outline-none focus:ring-4 focus:ring-white/30 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+          <span class="relative z-10 flex items-center">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 group-hover:scale-110 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-2.293 2.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+            Back to Turf
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Content -->
+<section class="py-12 sm:py-16 lg:py-24 bg-gray-50">
+  <div class="container mx-auto px-4">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-12">
+      
+      <!-- Sidebar -->
+      <div class="lg:col-span-1 order-2 lg:order-1">
+        <!-- Rating Distribution -->
+        {% if rating_distribution %}
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xl border border-gray-200 mb-6 sm:mb-8">
+          <h3 class="text-xl sm:text-2xl font-black text-gray-900 mb-4 sm:mb-6">Rating Distribution</h3>
+          <div class="space-y-3 sm:space-y-4">
+            {% for rating, count in rating_distribution.items %}
+            <div class="flex items-center gap-2 sm:gap-3">
+              <div class="flex items-center gap-1 w-12 sm:w-16">
+                <span class="text-xs sm:text-sm font-semibold text-gray-700">{{ rating }}</span>
+                <svg class="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                </svg>
+              </div>
+              <div class="flex-grow">
+                <div class="bg-gray-200 rounded-full h-2 sm:h-3 overflow-hidden">
+                  <div class="bg-gradient-to-r from-yellow-400 to-yellow-500 h-full rounded-full transition-all duration-500" 
+                       style="width: {% widthratio count review_count 100 %}%"></div>
+                </div>
+              </div>
+              <span class="text-xs sm:text-sm font-semibold text-gray-700 w-6 sm:w-8 text-right">{{ count }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        
+        <!-- Quick Stats -->
+        <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-6 sm:p-8 border border-gray-200">
+          <h3 class="text-xl sm:text-2xl font-black text-gray-900 mb-4 sm:mb-6">Quick Stats</h3>
+          <div class="space-y-3 sm:space-y-4">
+            <div class="flex items-center gap-2 sm:gap-3">
+              <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm text-gray-600">Average Rating</div>
+                <div class="font-bold text-gray-900 text-sm sm:text-base">{{ avg_rating|default:"N/A" }}</div>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-2 sm:gap-3">
+              <div class="w-8 h-8 sm:w-10 sm:h-10 bg-green-100 rounded-full flex items-center justify-center">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm text-gray-600">Total Reviews</div>
+                <div class="font-bold text-gray-900 text-sm sm:text-base">{{ review_count }}</div>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-2 sm:gap-3">
+              <div class="w-8 h-8 sm:w-10 sm:h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm text-gray-600">Verified Reviews</div>
+                <div class="font-bold text-gray-900 text-sm sm:text-base">{{ reviews|length }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Main Content -->
+      <div class="lg:col-span-3 order-1 lg:order-2">
+        
+        <!-- Search and Filter -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xl border border-gray-200 mb-6 sm:mb-8">
+          <h3 class="text-xl sm:text-2xl font-black text-gray-900 mb-4 sm:mb-6">Search & Filter Reviews</h3>
+          <form method="get" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div class="sm:col-span-2 lg:col-span-1">
+              <label for="id_search_query" class="block text-sm font-semibold text-gray-700 mb-2">Search Reviews</label>
+              {{ search_form.search_query }}
+            </div>
+            <div>
+              <label for="id_rating_filter" class="block text-sm font-semibold text-gray-700 mb-2">Filter by Rating</label>
+              {{ search_form.rating_filter }}
+            </div>
+            <div>
+              <label for="id_sort_by" class="block text-sm font-semibold text-gray-700 mb-2">Sort by</label>
+              {{ search_form.sort_by }}
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
+              <button type="submit" class="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-3 px-4 sm:px-6 rounded-xl hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-lg">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"></path>
+                </svg>
+                Filter
+              </button>
+              <a href="{% url 'booking:turf_reviews' turf.id %}" class="flex-1 bg-gray-100 text-gray-700 font-bold py-3 px-4 sm:px-6 rounded-xl hover:bg-gray-200 focus:outline-none focus:ring-4 focus:ring-gray-500/50 transition-all duration-300 text-center">
+                Clear
+              </a>
+            </div>
+          </form>
+        </div>
+        
+        <!-- Reviews List -->
+        {% if reviews %}
+          <div class="space-y-6 sm:space-y-8">
+            {% for review in reviews %}
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xl border border-gray-200 hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-1">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between mb-4 sm:mb-6">
+                <div class="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-0">
+                  <div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-base sm:text-lg">
+                    {{ review.user.username|first|upper }}
+                  </div>
+                  <div>
+                    <div class="font-bold text-gray-900 text-base sm:text-lg">{{ review.user.username }}</div>
+                    <div class="text-xs sm:text-sm text-gray-500">{{ review.created_at|date:"M d, Y" }}</div>
+                  </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
+                  <div class="flex">
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= review.rating %}
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                      {% else %}
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                  
+                  <div class="flex flex-wrap gap-2">
+                    {% if review.is_verified %}
+                      <span class="inline-flex items-center px-2 sm:px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        <svg class="w-2 h-2 sm:w-3 sm:h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        Verified
+                      </span>
+                    {% endif %}
+                    
+                    {% if review.is_featured %}
+                      <span class="inline-flex items-center px-2 sm:px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        <svg class="w-2 h-2 sm:w-3 sm:h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                        Featured
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mb-4 sm:mb-6">
+                <p class="text-gray-700 text-base sm:text-lg leading-relaxed">{{ review.comment }}</p>
+              </div>
+              
+              <!-- Detailed Ratings -->
+              {% if review.has_detailed_ratings %}
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 mb-4 sm:mb-6 p-4 sm:p-6 bg-gray-50 rounded-xl">
+                {% if review.facility_rating %}
+                <div class="text-center">
+                  <div class="text-xs sm:text-sm text-gray-600 mb-2">Facility</div>
+                  <div class="flex justify-center">
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= review.facility_rating %}
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                      {% else %}
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+                
+                {% if review.cleanliness_rating %}
+                <div class="text-center">
+                  <div class="text-xs sm:text-sm text-gray-600 mb-2">Cleanliness</div>
+                  <div class="flex justify-center">
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= review.cleanliness_rating %}
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                      {% else %}
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+                
+                {% if review.staff_rating %}
+                <div class="text-center">
+                  <div class="text-xs sm:text-sm text-gray-600 mb-2">Staff</div>
+                  <div class="flex justify-center">
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= review.staff_rating %}
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                      {% else %}
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+                
+                {% if review.value_rating %}
+                <div class="text-center">
+                  <div class="text-xs sm:text-sm text-gray-600 mb-2">Value</div>
+                  <div class="flex justify-center">
+                    {% for i in "12345" %}
+                      {% if forloop.counter <= review.value_rating %}
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                      {% else %}
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                        </svg>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+              {% endif %}
+              
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
+                <button class="vote-helpful flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-4 focus:ring-gray-500/50 transition-all duration-300" 
+                        data-review-id="{{ review.id }}">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.994a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z"></path>
+                  </svg>
+                  <span class="helpful-count">{{ review.helpful_votes }}</span>
+                  <span class="text-xs sm:text-sm">Helpful</span>
+                </button>
+                
+                {% if user == review.user %}
+                <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
+                  <a href="{% url 'booking:edit_review' review.id %}" 
+                     class="px-3 sm:px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 focus:outline-none focus:ring-4 focus:ring-blue-500/50 transition-all duration-300 text-center">
+                    Edit
+                  </a>
+                  <button class="delete-review px-3 sm:px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 focus:outline-none focus:ring-4 focus:ring-red-500/50 transition-all duration-300" 
+                          data-review-id="{{ review.id }}">
+                    Delete
+                  </button>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          
+          <!-- Pagination -->
+          {% if reviews.has_other_pages %}
+          <div class="mt-8 sm:mt-12">
+            <nav class="flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-2">
+              {% if reviews.has_previous %}
+              <a href="?page=1{% if request.GET.rating_filter %}&rating_filter={{ request.GET.rating_filter }}{% endif %}{% if request.GET.search_query %}&search_query={{ request.GET.search_query }}{% endif %}{% if request.GET.sort_by %}&sort_by={{ request.GET.sort_by }}{% endif %}" 
+                 class="px-3 sm:px-4 py-2 bg-white text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-500/50 transition-all duration-300 border border-gray-200 text-sm sm:text-base">
+                First
+              </a>
+              <a href="?page={{ reviews.previous_page_number }}{% if request.GET.rating_filter %}&rating_filter={{ request.GET.rating_filter }}{% endif %}{% if request.GET.search_query %}&search_query={{ request.GET.search_query }}{% endif %}{% if request.GET.sort_by %}&sort_by={{ request.GET.sort_by }}{% endif %}" 
+                 class="px-3 sm:px-4 py-2 bg-white text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-500/50 transition-all duration-300 border border-gray-200 text-sm sm:text-base">
+                Previous
+              </a>
+              {% endif %}
+              
+              <span class="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-bold text-sm sm:text-base">
+                Page {{ reviews.number }} of {{ reviews.paginator.num_pages }}
+              </span>
+              
+              {% if reviews.has_next %}
+              <a href="?page={{ reviews.next_page_number }}{% if request.GET.rating_filter %}&rating_filter={{ request.GET.rating_filter }}{% endif %}{% if request.GET.search_query %}&search_query={{ request.GET.search_query }}{% endif %}{% if request.GET.sort_by %}&sort_by={{ request.GET.sort_by }}{% endif %}" 
+                 class="px-3 sm:px-4 py-2 bg-white text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-500/50 transition-all duration-300 border border-gray-200 text-sm sm:text-base">
+                Next
+              </a>
+              <a href="?page={{ reviews.paginator.num_pages }}{% if request.GET.rating_filter %}&rating_filter={{ request.GET.rating_filter }}{% endif %}{% if request.GET.search_query %}&search_query={{ request.GET.search_query }}{% endif %}{% if request.GET.sort_by %}&sort_by={{ request.GET.sort_by }}{% endif %}" 
+                 class="px-3 sm:px-4 py-2 bg-white text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-500/50 transition-all duration-300 border border-gray-200 text-sm sm:text-base">
+                Last
+              </a>
+              {% endif %}
+            </nav>
+          </div>
+          {% endif %}
+          
+        {% else %}
+        <div class="bg-white rounded-2xl p-8 sm:p-16 shadow-xl border border-gray-200 text-center">
+          <div class="w-16 h-16 sm:w-24 sm:h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6 sm:mb-8">
+            <svg class="w-8 h-8 sm:w-12 sm:h-12 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">No reviews found</h3>
+          <p class="text-gray-600 mb-6 sm:mb-8 text-sm sm:text-base">Be the first to review this turf!</p>
+          {% if can_review %}
+          <a href="{% url 'booking:submit_review' turf.id %}" class="inline-flex items-center px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-base sm:text-lg font-bold rounded-2xl hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-4 focus:ring-cyan-500/50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path>
+            </svg>
+            Write First Review
+          </a>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Delete Review Modal -->
+<div class="modal fade" id="deleteReviewModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Delete Review</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete this review? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form id="deleteReviewForm" method="post" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Delete Review</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Vote helpful functionality
+    document.querySelectorAll('.vote-helpful').forEach(button => {
+        button.addEventListener('click', function() {
+            const reviewId = this.dataset.reviewId;
+            const countSpan = this.querySelector('.helpful-count');
+            
+            fetch(`{% url 'booking:vote_helpful' 0 %}`.replace('0', reviewId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                countSpan.textContent = data.helpful_votes;
+                if (data.voted) {
+                    this.classList.add('bg-blue-100', 'text-blue-700');
+                    this.classList.remove('bg-gray-100', 'text-gray-700');
+                } else {
+                    this.classList.remove('bg-blue-100', 'text-blue-700');
+                    this.classList.add('bg-gray-100', 'text-gray-700');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    });
+    
+    // Delete review functionality
+    document.querySelectorAll('.delete-review').forEach(button => {
+        button.addEventListener('click', function() {
+            const reviewId = this.dataset.reviewId;
+            const form = document.getElementById('deleteReviewForm');
+            form.action = `{% url 'booking:delete_review' 0 %}`.replace('0', reviewId);
+            
+            const modal = new bootstrap.Modal(document.getElementById('deleteReviewModal'));
+            modal.show();
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "booking/base.html" %}
+{% load static %}
+
+{% block title %}Recent Reviews{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-comments"></i> Recent Reviews</h2>
+                <a href="{% url 'booking:top_rated_turfs' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-star"></i> Top Rated Turfs
+                </a>
+            </div>
+
+            {% if reviews %}
+                <div class="row">
+                    {% for review in reviews %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="me-3">
+                                            {% if review.turf.main_image %}
+                                                <img src="{{ review.turf.main_image.url }}" 
+                                                     class="rounded" 
+                                                     style="width: 50px; height: 50px; object-fit: cover;" 
+                                                     alt="{{ review.turf.name }}">
+                                            {% else %}
+                                                <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                                     style="width: 50px; height: 50px;">
+                                                    <i class="fas fa-image text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">
+                                                <a href="{% url 'booking:turf_detail' review.turf.id %}" 
+                                                   class="text-decoration-none">
+                                                    {{ review.turf.name }}
+                                                </a>
+                                            </h6>
+                                            <small class="text-muted">{{ review.turf.city }}</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="d-flex me-2">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= review.rating %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="far fa-star text-warning"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        {% if review.is_verified %}
+                                            <span class="badge bg-success badge-sm">Verified</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <p class="text-muted mb-2">
+                                        by <strong>{{ review.user.username }}</strong> 
+                                        on {{ review.created_at|date:"M d, Y" }}
+                                    </p>
+                                    
+                                    <p class="mb-3">{{ review.comment|truncatewords:20 }}</p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <a href="{% url 'booking:turf_reviews' review.turf.id %}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-comments"></i> View All Reviews
+                                        </a>
+                                        <small class="text-muted">
+                                            <i class="fas fa-thumbs-up"></i> {{ review.helpful_votes }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No reviews yet</h5>
+                        <p class="text-muted">Reviews will appear here once users start sharing their experiences.</p>
+                        <a href="{% url 'booking:home' %}" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Browse Turfs
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

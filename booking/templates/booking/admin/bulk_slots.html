@@ -1,0 +1,458 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Bulk Slot Creation - Admin{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+  <!-- Header -->
+  <div class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center">
+          <a href="{% url 'booking:admin_home' %}" class="flex items-center text-gray-500 hover:text-gray-700">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Back to Admin Dashboard
+          </a>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900">Bulk Slot Creation - Admin</h1>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+      <div class="px-8 py-6 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-indigo-100">
+        <h2 class="text-xl font-bold text-gray-900">Create Multiple Slots</h2>
+        <p class="mt-1 text-gray-600">Create multiple time slots for any turf facility at once.</p>
+      </div>
+      
+      <form method="post" class="p-8">
+        {% csrf_token %}
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Turf Selection -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Select Turf *
+            </label>
+            {{ form.turf }}
+          </div>
+          
+          <!-- Unit Selection -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Select Units (Optional)
+            </label>
+            {{ form.units }}
+          </div>
+          
+          <!-- Start Date -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Start Date *
+            </label>
+            {{ form.start_date }}
+          </div>
+          
+          <!-- End Date -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              End Date *
+            </label>
+            {{ form.end_date }}
+          </div>
+          
+          <!-- Start Time -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Start Time *
+            </label>
+            {{ form.start_time }}
+          </div>
+          
+          <!-- End Time -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              End Time *
+            </label>
+            {{ form.end_time }}
+          </div>
+          
+          <!-- Duration -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Slot Duration (hours) *
+            </label>
+            {{ form.slot_duration }}
+          </div>
+          
+          <!-- Days of Week -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Days of Week *
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center">
+                {{ form.include_weekdays }}
+                <span class="ml-2 text-sm text-gray-700">Weekdays (Mon-Fri)</span>
+              </label>
+              <label class="flex items-center">
+                {{ form.include_weekends }}
+                <span class="ml-2 text-sm text-gray-700">Weekends (Sat-Sun)</span>
+              </label>
+            </div>
+          </div>
+          
+          <!-- Pricing Mode -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Pricing Mode *
+            </label>
+            {{ form.pricing_mode }}
+          </div>
+          
+          
+          <!-- Options -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Options
+            </label>
+            <div class="space-y-2">
+              <label class="flex items-center">
+                {{ form.skip_existing }}
+                <span class="ml-2 text-sm text-gray-700">Skip existing slots</span>
+              </label>
+              <label class="flex items-center">
+                {{ form.create_holiday_slots }}
+                <span class="ml-2 text-sm text-gray-700">Create holiday slots</span>
+              </label>
+              <label class="flex items-center">
+                {{ form.create_all_new }}
+                <span class="ml-2 text-sm text-red-700 font-medium">⚠️ Create All New (Remove existing slots)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Preview Section -->
+        <div class="mt-8 p-6 bg-gray-50 rounded-lg">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Preview</h3>
+          <div id="preview-slots" class="text-sm text-gray-600">
+            Select your options above to see a preview of the slots that will be created.
+          </div>
+        </div>
+        
+        <!-- Progress Bar (Hidden by default) -->
+        <div id="progress-container" class="mt-8 p-4 sm:p-6 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg border border-purple-200 hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-2">
+            <h3 class="text-base sm:text-lg font-semibold text-purple-900">Creating Slots...</h3>
+            <span id="progress-percentage" class="text-sm font-medium text-purple-700 bg-purple-100 px-3 py-1 rounded-full self-start sm:self-auto">0%</span>
+          </div>
+          <div class="w-full bg-purple-100 rounded-full h-3 sm:h-4 mb-3 shadow-inner">
+            <div id="progress-bar" class="bg-gradient-to-r from-purple-500 to-indigo-500 h-3 sm:h-4 rounded-full transition-all duration-100 ease-out shadow-sm" style="width: 0%"></div>
+          </div>
+          <div id="progress-status" class="text-xs sm:text-sm text-purple-700 font-medium">
+            Initializing slot creation...
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex items-center justify-end space-x-4 mt-8 pt-6 border-t border-gray-200">
+          <a href="{% url 'booking:admin_home' %}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors duration-200">
+            Cancel
+          </a>
+          <button type="submit" id="create-slots-btn" class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200 relative">
+            <span id="btn-text">Create Slots</span>
+            <svg id="btn-spinner" class="w-4 h-4 ml-2 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// AJAX functionality to load units when turf is selected
+document.querySelector('#id_turf').addEventListener('change', function() {
+    const turfId = this.value;
+    const unitsContainer = document.querySelector('#id_units');
+    
+    if (!turfId) {
+        // Clear units if no turf selected
+        unitsContainer.innerHTML = '<p class="text-sm text-gray-500">Select a turf first to see available units</p>';
+        return;
+    }
+    
+    // Show loading state
+    unitsContainer.innerHTML = '<p class="text-sm text-gray-500">Loading units...</p>';
+    
+    // Fetch units for selected turf
+    fetch(`/api/turf/${turfId}/units/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.units && data.units.length > 0) {
+                unitsContainer.innerHTML = '';
+                data.units.forEach(unit => {
+                    const label = document.createElement('label');
+                    label.className = 'flex items-center space-x-2';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.name = 'units';
+                    checkbox.value = unit.id;
+                    checkbox.className = 'w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500';
+                    
+                    const span = document.createElement('span');
+                    span.textContent = unit.name;
+                    span.className = 'text-sm text-gray-700';
+                    
+                    label.appendChild(checkbox);
+                    label.appendChild(span);
+                    unitsContainer.appendChild(label);
+                });
+            } else {
+                unitsContainer.innerHTML = '<p class="text-sm text-gray-500">No units found for this turf</p>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading units:', error);
+            unitsContainer.innerHTML = '<p class="text-sm text-red-500">Error loading units</p>';
+        });
+});
+
+
+// Preview functionality - FIXED CALCULATION
+function updatePreview() {
+  const turf = document.querySelector('#id_turf').value;
+  const startDate = document.querySelector('#id_start_date').value;
+  const endDate = document.querySelector('#id_end_date').value;
+  const startTime = document.querySelector('#id_start_time').value;
+  const endTime = document.querySelector('#id_end_time').value;
+  const duration = document.querySelector('#id_slot_duration').value;
+  const includeWeekdays = document.querySelector('#id_include_weekdays').checked;
+  const includeWeekends = document.querySelector('#id_include_weekends').checked;
+  const selectedUnits = document.querySelectorAll('input[name="units"]:checked');
+  
+  const preview = document.getElementById('preview-slots');
+  
+  if (!turf || !startDate || !endDate || !startTime || !endTime || !duration || (!includeWeekdays && !includeWeekends)) {
+    preview.textContent = 'Select your options above to see a preview of the slots that will be created.';
+    return;
+  }
+  
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  
+  // Calculate slots per day based on time range and duration
+  const startTimeParts = startTime.split(':');
+  const endTimeParts = endTime.split(':');
+  const startMinutes = parseInt(startTimeParts[0]) * 60 + parseInt(startTimeParts[1]);
+  const endMinutes = parseInt(endTimeParts[0]) * 60 + parseInt(endTimeParts[1]);
+  const durationMinutes = parseInt(duration) * 60; // Convert hours to minutes
+  
+  // Check if it's 24-hour slots (00:00 to 23:59)
+  const is24Hour = (startTime === '00:00' && endTime === '23:59');
+  
+  let slotsPerDay;
+  if (is24Hour) {
+    slotsPerDay = 24; // 24 slots for 24-hour mode
+  } else {
+    slotsPerDay = Math.floor((endMinutes - startMinutes) / durationMinutes);
+  }
+  
+  let totalDays = 0;
+  let current = new Date(start);
+  
+  while (current <= end) {
+    const dayOfWeek = current.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+    const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5; // Monday to Friday
+    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6; // Saturday or Sunday
+    
+    if ((isWeekday && includeWeekdays) || (isWeekend && includeWeekends)) {
+      totalDays++;
+    }
+    current.setDate(current.getDate() + 1);
+  }
+  
+  const unitsCount = selectedUnits.length || 1; // Default to 1 if no units selected
+  const totalSlots = totalDays * slotsPerDay * unitsCount;
+  
+  preview.innerHTML = `
+    <div class="space-y-2">
+      <p><strong>Estimated slots to be created:</strong> ${totalSlots}</p>
+      <p><strong>Time range:</strong> ${startTime} - ${endTime}${is24Hour ? ' (24-hour mode)' : ''}</p>
+      <p><strong>Duration:</strong> ${is24Hour ? '1 hour (24 slots)' : duration + ' hour(s)'}</p>
+      <p><strong>Slots per day:</strong> ${slotsPerDay}</p>
+      <p><strong>Total days:</strong> ${totalDays}</p>
+      <p><strong>Selected units:</strong> ${unitsCount}</p>
+      <p><strong>Days:</strong> ${includeWeekdays ? 'Weekdays' : ''}${includeWeekdays && includeWeekends ? ', ' : ''}${includeWeekends ? 'Weekends' : ''}</p>
+    </div>
+  `;
+}
+
+// Add event listeners
+document.querySelector('#id_turf').addEventListener('change', updatePreview);
+document.querySelector('#id_start_date').addEventListener('change', updatePreview);
+document.querySelector('#id_end_date').addEventListener('change', updatePreview);
+document.querySelector('#id_start_time').addEventListener('change', updatePreview);
+document.querySelector('#id_end_time').addEventListener('change', updatePreview);
+document.querySelector('#id_slot_duration').addEventListener('change', updatePreview);
+document.querySelector('#id_include_weekdays').addEventListener('change', updatePreview);
+document.querySelector('#id_include_weekends').addEventListener('change', updatePreview);
+
+// Add event listener for unit selection changes
+document.addEventListener('change', function(e) {
+  if (e.target.name === 'units') {
+    updatePreview();
+  }
+});
+
+// Handle "Create All New" option
+document.getElementById('create_all_new').addEventListener('change', function() {
+  if (this.checked) {
+    // Uncheck skip_existing when create_all_new is checked
+    document.getElementById('id_skip_existing').checked = false;
+    
+    // Show warning
+    const warning = document.createElement('div');
+    warning.id = 'create-all-new-warning';
+    warning.className = 'mt-4 p-4 bg-red-50 border border-red-200 rounded-lg';
+    warning.innerHTML = `
+      <div class="flex items-start">
+        <svg class="w-5 h-5 text-red-400 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+        </svg>
+        <div>
+          <h4 class="text-sm font-medium text-red-800">⚠️ Warning: Create All New Mode</h4>
+          <p class="text-sm text-red-700 mt-1">
+            This will <strong>DELETE ALL EXISTING SLOTS</strong> for the selected turf and date range, 
+            then create completely new slots. <strong>Note:</strong> Slots with existing bookings cannot be deleted and will be skipped.
+          </p>
+        </div>
+      </div>
+    `;
+    
+    // Insert warning after the options section
+    const optionsDiv = document.querySelector('div:has(#create_all_new)').parentElement;
+    optionsDiv.parentNode.insertBefore(warning, optionsDiv.nextSibling);
+  } else {
+    // Remove warning when unchecked
+    const warning = document.getElementById('create-all-new-warning');
+    if (warning) {
+      warning.remove();
+    }
+  }
+});
+
+// Form submission with warning for "Create All New"
+document.querySelector('form').addEventListener('submit', function(e) {
+  e.preventDefault(); // Always prevent default submission
+  
+  const createAllNew = document.getElementById('create_all_new').checked;
+  
+  if (createAllNew) {
+    const turf = document.querySelector('#id_turf option:checked').textContent;
+    const startDate = document.querySelector('#id_start_date').value;
+    const endDate = document.querySelector('#id_end_date').value;
+    
+    const confirmMessage = `⚠️ WARNING: You are about to DELETE ALL EXISTING SLOTS for "${turf}" from ${startDate} to ${endDate} and create new ones.\n\nNote: Slots with existing bookings cannot be deleted and will be skipped.\n\nAre you absolutely sure you want to continue?`;
+    
+    if (!confirm(confirmMessage)) {
+      return false;
+    }
+  }
+  
+  // Show progress bar and handle submission
+  showProgressBar();
+});
+
+// Progress bar functionality
+function showProgressBar() {
+    const createBtn = document.getElementById('create-slots-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const progressContainer = document.getElementById('progress-container');
+    const progressBar = document.getElementById('progress-bar');
+    const progressPercentage = document.getElementById('progress-percentage');
+    const progressStatus = document.getElementById('progress-status');
+    
+    if (createBtn && progressContainer) {
+        // Disable button immediately
+        createBtn.disabled = true;
+        btnText.textContent = 'Creating...';
+        btnSpinner.classList.remove('hidden');
+        createBtn.classList.add('opacity-75', 'cursor-not-allowed');
+        
+        // Show progress bar
+        progressContainer.classList.remove('hidden');
+        
+        // Start 3-second progress animation
+        startProgressAnimation();
+        
+        // Scroll to progress bar
+        progressContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        
+        // After 3 seconds, submit the form
+        setTimeout(() => {
+            // Submit the form
+            document.querySelector('form').submit();
+        }, 3000);
+    }
+}
+
+function startProgressAnimation() {
+    const progressBar = document.getElementById('progress-bar');
+    const progressPercentage = document.getElementById('progress-percentage');
+    const progressStatus = document.getElementById('progress-status');
+    
+    let progress = 0;
+    const duration = 3000; // 3 seconds
+    const updateInterval = 50; // Update every 50ms for smooth animation
+    const totalSteps = duration / updateInterval;
+    const progressIncrement = 100 / totalSteps;
+    
+    const progressSteps = [
+        'Initializing slot creation...',
+        'Validating form data...',
+        'Calculating slot requirements...',
+        'Preparing slot creation...',
+        'Setting up pricing...',
+        'Finalizing slot creation...',
+        'Completing process...'
+    ];
+    
+    const interval = setInterval(() => {
+        progress += progressIncrement;
+        
+        if (progress >= 100) {
+            progress = 100;
+            clearInterval(interval);
+            
+            // Final status
+            progressStatus.textContent = 'Ready to create slots!';
+            progressBar.style.width = '100%';
+            progressPercentage.textContent = '100%';
+            
+            return;
+        }
+        
+        // Update progress bar
+        progressBar.style.width = progress + '%';
+        progressPercentage.textContent = Math.round(progress) + '%';
+        
+        // Update status text
+        const stepIndex = Math.floor((progress / 100) * progressSteps.length);
+        if (stepIndex < progressSteps.length) {
+            progressStatus.textContent = progressSteps[stepIndex];
+        }
+        
+    }, updateInterval);
+}
+</script>
+{% endblock %}

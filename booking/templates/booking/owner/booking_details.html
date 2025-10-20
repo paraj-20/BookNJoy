@@ -1,0 +1,553 @@
+{% extends 'booking/owner/owner_base.html' %}
+{% load static %}
+
+{% block title %}Booking Details - BookNJoy{% endblock %}
+
+{% block page_title %}Booking Details{% endblock %}
+{% block page_subtitle %}Comprehensive booking information and analytics{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Enhanced UI Styles */
+  .gradient-bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  
+  .card-hover {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+  }
+  
+  .card-hover:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+  
+  .status-badge {
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+  }
+  
+  .booking-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  }
+  
+  .amount-card {
+    background: linear-gradient(135deg, rgba(240, 249, 255, 0.95) 0%, rgba(224, 242, 254, 0.95) 100%);
+    border: 1px solid rgba(186, 230, 253, 0.8);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(59, 130, 246, 0.15);
+  }
+  
+  .analytics-card {
+    background: linear-gradient(135deg, rgba(254, 252, 232, 0.95) 0%, rgba(254, 243, 199, 0.95) 100%);
+    border: 1px solid rgba(253, 230, 138, 0.8);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(245, 158, 11, 0.15);
+  }
+  
+  /* Enhanced Header */
+  .header-gradient {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #8b5cf6 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .header-gradient::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+  }
+  
+  /* Enhanced Typography */
+  .text-gradient {
+    background: linear-gradient(135deg, #1e40af 0%, #8b5cf6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  /* Enhanced Status Badges */
+  .status-paid {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+  }
+  
+  .status-pending {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+  }
+  
+  .status-cancelled {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+  }
+  
+  /* Enhanced Info Cards */
+  .info-item {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(226, 232, 240, 0.5);
+    transition: all 0.3s ease;
+  }
+  
+  .info-item:hover {
+    background: rgba(255, 255, 255, 0.9);
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Enhanced Background */
+  .page-background {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 25%, #cbd5e1 50%, #94a3b8 75%, #64748b 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+  }
+  
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  
+  /* Enhanced Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: rgba(226, 232, 240, 0.3);
+    border-radius: 10px;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    border-radius: 10px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%);
+  }
+  
+  /* Mobile Responsive Styles */
+  @media (max-width: 768px) {
+    .page-background {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+    }
+    
+    .booking-card, .amount-card, .analytics-card {
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-4px) scale(1.01);
+    }
+    
+    .text-gradient {
+      font-size: 1.5rem;
+    }
+    
+    .info-item {
+      padding: 12px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+    }
+    
+    .status-paid, .status-pending, .status-cancelled {
+      padding: 6px 12px;
+      font-size: 14px;
+    }
+    
+    /* Mobile Grid Adjustments */
+    .grid-cols-1.md\\:grid-cols-2 {
+      grid-template-columns: 1fr;
+    }
+    
+    /* Mobile Typography */
+    h1, h2, h3 {
+      font-size: 1.25rem;
+    }
+    
+    .text-3xl {
+      font-size: 1.5rem;
+    }
+    
+    .text-2xl {
+      font-size: 1.25rem;
+    }
+    
+    .text-xl {
+      font-size: 1.125rem;
+    }
+    
+    /* Mobile Spacing */
+    .space-y-6 > * + * {
+      margin-top: 1rem;
+    }
+    
+    .space-y-4 > * + * {
+      margin-top: 0.75rem;
+    }
+    
+    .mb-8 {
+      margin-bottom: 1rem;
+    }
+    
+    .mb-6 {
+      margin-bottom: 0.75rem;
+    }
+    
+    /* Mobile Padding */
+    .p-8 {
+      padding: 1rem;
+    }
+    
+    .py-8 {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+    }
+    
+    .px-4 {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+    
+    /* Mobile Customer Info */
+    .flex.items-center.space-x-6 {
+      flex-direction: column;
+      text-align: center;
+      space-x: 0;
+    }
+    
+    .w-20.h-20 {
+      width: 4rem;
+      height: 4rem;
+    }
+    
+    /* Mobile Status Badges */
+    .status-paid, .status-pending, .status-cancelled {
+      display: inline-block;
+      margin-top: 0.5rem;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .booking-card, .amount-card, .analytics-card {
+      padding: 16px;
+      border-radius: 12px;
+    }
+    
+    .text-gradient {
+      font-size: 1.25rem;
+    }
+    
+    .info-item {
+      padding: 10px;
+    }
+    
+    .flex.justify-between.items-center {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+    
+    .flex.justify-between.items-center span:last-child {
+      font-size: 0.875rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen page-background">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+      <!-- Main Booking Information -->
+      <div class="lg:col-span-2 space-y-4 sm:space-y-6">
+        <!-- Booking Overview -->
+        <div class="booking-card rounded-3xl p-8 card-hover">
+          <div class="flex items-center justify-between mb-8">
+            <h2 class="text-3xl font-bold text-gradient">📋 Booking Overview</h2>
+            <div class="flex items-center space-x-2">
+              {% if booking.status == 'paid' %}
+                <span class="status-paid">
+                  <div class="w-3 h-3 bg-white rounded-full mr-2 inline-block"></div>
+                  Paid
+                </span>
+              {% elif booking.status == 'pending' %}
+                <span class="status-pending">
+                  <div class="w-3 h-3 bg-white rounded-full mr-2 inline-block"></div>
+                  Pending
+                </span>
+              {% else %}
+                <span class="status-cancelled">
+                  <div class="w-3 h-3 bg-white rounded-full mr-2 inline-block"></div>
+                  Cancelled
+                </span>
+              {% endif %}
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                <span class="bg-blue-100 text-blue-600 p-2 rounded-lg mr-3">ℹ️</span>
+                Booking Information
+              </h3>
+              <div class="space-y-4">
+                <div class="info-item">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Booking ID:</span>
+                    <span class="font-bold text-gray-900 text-lg">#{{ booking.id }}</span>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Booking Date:</span>
+                    <span class="font-bold text-gray-900">{{ booking.created_at|date:"M d, Y H:i" }}</span>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Slot Date:</span>
+                    <span class="font-bold text-gray-900">{{ slot.date|date:"M d, Y" }}</span>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Time:</span>
+                    <span class="font-bold text-gray-900">{{ slot.start_time }} - {{ slot.end_time }}</span>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Duration:</span>
+                    <span class="font-bold text-gray-900">{{ booking_analytics.booking_duration_hours|floatformat:1 }} hours</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                <span class="bg-green-100 text-green-600 p-2 rounded-lg mr-3">🏟️</span>
+                Turf & Unit Details
+              </h3>
+              <div class="space-y-4">
+                <div class="info-item">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Turf:</span>
+                    <span class="font-bold text-gray-900">{{ slot.turf.name }}</span>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Location:</span>
+                    <span class="font-bold text-gray-900">{{ slot.turf.location }}</span>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Unit:</span>
+                    <span class="font-bold text-gray-900">{{ slot.unit.name|default:"No Unit" }}</span>
+                  </div>
+                </div>
+                <div class="info-item">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Price per Hour:</span>
+                    <span class="font-bold text-gray-900">₹{{ booking_analytics.price_per_hour|floatformat:0 }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Information -->
+        <div class="booking-card rounded-3xl p-8 card-hover">
+          <h2 class="text-3xl font-bold text-gradient mb-8 flex items-center">
+            <span class="bg-purple-100 text-purple-600 p-2 rounded-lg mr-3">👤</span>
+            Customer Information
+          </h2>
+          <div class="flex items-center space-x-6">
+            <div class="w-20 h-20 bg-gradient-to-r from-blue-500 via-purple-600 to-indigo-700 rounded-2xl flex items-center justify-center shadow-lg">
+              <span class="text-white font-bold text-2xl">{{ booking.user.username|first|upper }}</span>
+            </div>
+            <div class="flex-1">
+              <h3 class="text-2xl font-bold text-gray-900 mb-2">{{ booking.user.username }}</h3>
+              <p class="text-gray-600 text-lg mb-1">{{ booking.user.email }}</p>
+              <p class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full inline-block">Customer since {{ booking.user.date_joined|date:"M Y" }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Analytics -->
+        <div class="analytics-card rounded-3xl p-8 card-hover">
+          <h2 class="text-3xl font-bold text-gradient mb-8 flex items-center">
+            <span class="bg-yellow-100 text-yellow-600 p-2 rounded-lg mr-3">📊</span>
+            Payment Analytics
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">Payment Breakdown</h3>
+              <div class="space-y-3">
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Original Amount:</span>
+                  <span class="font-medium">₹{{ original_amount|floatformat:0 }}</span>
+                </div>
+                {% if discount_amount > 0 %}
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Discount ({{ promo_code|default:"Promo" }}):</span>
+                  <span class="font-medium text-green-600">-₹{{ discount_amount|floatformat:0 }}</span>
+                </div>
+                {% endif %}
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Final Amount:</span>
+                  <span class="font-medium">₹{{ final_amount|floatformat:0 }}</span>
+                </div>
+                {% if venue_amount > 0 %}
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Collect at Venue:</span>
+                  <span class="font-medium text-orange-600">₹{{ venue_amount|floatformat:0 }}</span>
+                </div>
+                {% endif %}
+                <div class="flex justify-between border-t pt-3">
+                  <span class="text-gray-900 font-semibold">Total Amount:</span>
+                  <span class="font-bold text-lg">₹{{ total_amount|floatformat:0 }}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900 mb-4">Payment Statistics</h3>
+              <div class="space-y-3">
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Payment Type:</span>
+                  <span class="font-medium capitalize">{{ payment_type }}</span>
+                </div>
+                {% if advance_percentage > 0 %}
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Advance Percentage:</span>
+                  <span class="font-medium">{{ advance_percentage }}%</span>
+                </div>
+                {% endif %}
+                {% if discount_amount > 0 %}
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Discount Percentage:</span>
+                  <span class="font-medium">{{ booking_analytics.discount_percentage|floatformat:1 }}%</span>
+                </div>
+                {% endif %}
+                {% if venue_amount > 0 %}
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Venue Collection:</span>
+                  <span class="font-medium">{{ booking_analytics.venue_collection_percentage|floatformat:1 }}%</span>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="space-y-4 sm:space-y-6">
+        <!-- Booking Summary -->
+        <div class="amount-card rounded-3xl p-8 card-hover">
+          <h3 class="text-2xl font-bold text-gradient mb-6 flex items-center">
+            <span class="bg-blue-100 text-blue-600 p-2 rounded-lg mr-3">💰</span>
+            Booking Summary
+          </h3>
+          <div class="space-y-4">
+            <div class="info-item">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-600 font-medium">Base Price:</span>
+                <span class="font-bold text-gray-900 text-lg">₹{{ original_amount|floatformat:0 }}</span>
+              </div>
+            </div>
+            {% if discount_amount > 0 %}
+            <div class="info-item bg-green-50 border-green-200">
+              <div class="flex justify-between items-center">
+                <span class="text-green-700 font-medium">Discount:</span>
+                <span class="font-bold text-green-600 text-lg">-₹{{ discount_amount|floatformat:0 }}</span>
+              </div>
+            </div>
+            {% endif %}
+            <div class="info-item bg-blue-50 border-blue-200">
+              <div class="flex justify-between items-center">
+                <span class="text-blue-700 font-medium">Online Payment:</span>
+                <span class="font-bold text-blue-600 text-lg">₹{{ final_amount|floatformat:0 }}</span>
+              </div>
+            </div>
+            {% if venue_amount > 0 %}
+            <div class="info-item bg-orange-50 border-orange-200">
+              <div class="flex justify-between items-center">
+                <span class="text-orange-700 font-medium">At Venue:</span>
+                <span class="font-bold text-orange-600 text-lg">₹{{ venue_amount|floatformat:0 }}</span>
+              </div>
+            </div>
+            {% endif %}
+            <div class="info-item bg-gray-100 border-gray-300 border-2">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-900 font-bold text-lg">Total:</span>
+                <span class="font-bold text-2xl text-gray-900">₹{{ total_amount|floatformat:0 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Promo Code Information -->
+        {% if promo_code %}
+        <div class="booking-card rounded-2xl p-6 card-hover">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Promo Code Details</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Code:</span>
+              <span class="font-medium">{{ promo_code }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Discount:</span>
+              <span class="font-medium text-green-600">₹{{ discount_amount|floatformat:0 }}</span>
+            </div>
+            {% if promo_code_obj %}
+            <div class="flex justify-between">
+              <span class="text-gray-600">Type:</span>
+              <span class="font-medium capitalize">{{ promo_code_obj.discount_type }}</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

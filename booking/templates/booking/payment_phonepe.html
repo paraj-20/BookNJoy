@@ -1,0 +1,471 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}Complete Payment · {{ BRAND_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .payment-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+    
+    .payment-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        border: none;
+        animation: slideUp 0.6s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .payment-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .payment-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: float 6s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(180deg); }
+    }
+    
+    .payment-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .payment-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin: 0.5rem 0 0 0;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .payment-content {
+        padding: 3rem;
+    }
+    
+    .booking-summary {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border-left: 5px solid #667eea;
+    }
+    
+    .summary-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .summary-item:last-child {
+        border-bottom: none;
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #667eea;
+    }
+    
+    .summary-label {
+        color: #666;
+        font-weight: 500;
+    }
+    
+    .summary-value {
+        color: #333;
+        font-weight: 600;
+    }
+    
+    .payment-methods {
+        margin-bottom: 2rem;
+    }
+    
+    .payment-method {
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .payment-method:hover {
+        border-color: #667eea;
+        background: #f0f2ff;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+    }
+    
+    .payment-method.selected {
+        border-color: #667eea;
+        background: #f0f2ff;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+    }
+    
+    .payment-method-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .payment-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+    }
+    
+    .payment-name {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .payment-description {
+        color: #666;
+        font-size: 0.95rem;
+        margin-left: 3rem;
+    }
+    
+    .phonepe-button {
+        background: linear-gradient(135deg, #5f259f 0%, #7c3aed 100%);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .phonepe-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(95, 37, 159, 0.3);
+    }
+    
+    .phonepe-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .demo-button {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .demo-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    }
+    
+    .loading-spinner {
+        display: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #ffffff;
+        border-top: 2px solid transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .security-badge {
+        background: #e8f5e8;
+        border: 1px solid #c3e6c3;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-top: 2rem;
+        text-align: center;
+    }
+    
+    .security-text {
+        color: #2d5a2d;
+        font-size: 0.9rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .error-message {
+        background: #fee;
+        border: 1px solid #fcc;
+        color: #c33;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+    
+    @media (max-width: 768px) {
+        .payment-container {
+            margin: 1rem auto;
+            padding: 0 0.5rem;
+        }
+        
+        .payment-content {
+            padding: 2rem 1.5rem;
+        }
+        
+        .payment-title {
+            font-size: 2rem;
+        }
+        
+        .booking-summary {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-card">
+        <div class="payment-header">
+            <h1 class="payment-title">Complete Payment</h1>
+            <p class="payment-subtitle">Secure payment for your turf booking</p>
+        </div>
+        
+        <div class="payment-content">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="error-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Booking Summary -->
+            <div class="booking-summary">
+                <h3 class="summary-title">
+                    <i class="fas fa-receipt"></i>
+                    Booking Summary
+                </h3>
+                
+                <div class="summary-item">
+                    <span class="summary-label">Turf Name:</span>
+                    <span class="summary-value">{{ booking.slot.turf.name }}</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span class="summary-label">Date:</span>
+                    <span class="summary-value">{{ booking.slot.date|date:"F j, Y" }}</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span class="summary-label">Time:</span>
+                    <span class="summary-value">{{ booking.slot.start_time }} - {{ booking.slot.end_time }}</span>
+                </div>
+                
+                {% if booking.slot.unit %}
+                <div class="summary-item">
+                    <span class="summary-label">Unit:</span>
+                    <span class="summary-value">{{ booking.slot.unit.name }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="summary-item">
+                    <span class="summary-label">Total Amount:</span>
+                    <span class="summary-value">₹{{ booking.price }}</span>
+                </div>
+            </div>
+            
+            <!-- Payment Methods -->
+            <div class="payment-methods">
+                <h3 style="margin-bottom: 1.5rem; color: #333; font-size: 1.3rem;">Choose Payment Method</h3>
+                
+                <!-- PhonePe Payment -->
+                <div class="payment-method" id="phonepe-method">
+                    <div class="payment-method-header">
+                        <div class="payment-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="payment-name">PhonePe</div>
+                    </div>
+                    <div class="payment-description">
+                        Pay securely with PhonePe - UPI, Cards, Net Banking
+                    </div>
+                    
+                    {% if phonepe_merchant_id %}
+                    <button class="phonepe-button" onclick="initiatePhonePePayment()">
+                        <span class="loading-spinner" id="phonepe-spinner"></span>
+                        <span id="phonepe-text">Pay with PhonePe</span>
+                    </button>
+                    {% else %}
+                    <button class="phonepe-button" disabled>
+                        PhonePe not configured
+                    </button>
+                    {% endif %}
+                </div>
+                
+                <!-- Demo Payment -->
+                <div class="payment-method" id="demo-method">
+                    <div class="payment-method-header">
+                        <div class="payment-icon">
+                            <i class="fas fa-flask"></i>
+                        </div>
+                        <div class="payment-name">Demo Payment</div>
+                    </div>
+                    <div class="payment-description">
+                        Complete payment instantly for testing purposes
+                    </div>
+                    
+                    <form method="post" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" name="complete_demo_payment" class="demo-button">
+                            <i class="fas fa-check"></i>
+                            Complete Demo Payment
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Security Badge -->
+            <div class="security-badge">
+                <p class="security-text">
+                    <i class="fas fa-shield-alt"></i>
+                    Your payment is secured with industry-standard encryption
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// PhonePe Payment Integration
+function initiatePhonePePayment() {
+    const button = document.querySelector('.phonepe-button');
+    const spinner = document.getElementById('phonepe-spinner');
+    const text = document.getElementById('phonepe-text');
+    
+    // Show loading state
+    button.disabled = true;
+    spinner.style.display = 'inline-block';
+    text.textContent = 'Processing...';
+    
+    // Create payment request
+    fetch('{% url "booking:payment" booking.id %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({
+            action: 'create_phonepe_payment'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.payment_url) {
+            // Redirect to PhonePe payment page
+            window.location.href = data.payment_url;
+        } else {
+            // Show error
+            alert('Payment initiation failed: ' + (data.error || 'Unknown error'));
+            resetButton();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while initiating payment');
+        resetButton();
+    });
+}
+
+function resetButton() {
+    const button = document.querySelector('.phonepe-button');
+    const spinner = document.getElementById('phonepe-spinner');
+    const text = document.getElementById('phonepe-text');
+    
+    button.disabled = false;
+    spinner.style.display = 'none';
+    text.textContent = 'Pay with PhonePe';
+}
+
+// Auto-select PhonePe method
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('phonepe-method').classList.add('selected');
+});
+</script>
+{% endblock %}

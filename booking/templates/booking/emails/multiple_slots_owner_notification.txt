@@ -1,0 +1,66 @@
+BookNJoy - Multiple Slots Booked!
+==================================
+
+🏟️ MULTIPLE SLOTS BOOKED!
+
+Hello {{ turf.owner.first_name|default:turf.owner.username }}!
+
+Multiple slots have been confirmed for your turf. Here are the details:
+
+BOOKING SUMMARY:
+================
+
+Total Slots: {{ bookings.count }}
+Total Revenue: ₹{{ total_amount }}
+Payment Status: ✅ Confirmed
+
+🏟️ TURF: {{ turf.name }}
+
+SLOT DETAILS:
+=============
+
+{% for booking in bookings %}
+📅 Date: {{ booking.slot.date|date:"F j, Y" }}
+⏰ Time: {{ booking.slot.start_time|time:"g:i A" }} - {{ booking.slot.end_time|time:"g:i A" }}
+💰 Price: ₹{{ booking.price }}
+
+{% endfor %}
+
+CUSTOMER INFORMATION:
+====================
+
+Name: {{ user.first_name|default:user.username }}
+Email: {{ user.email }}
+
+REVENUE DETAILS:
+================
+
+Total Amount: ₹{{ total_amount }}
+Payment Reference: {{ payment.reference }}
+
+ACTION REQUIRED:
+===============
+
+Multiple slots have been confirmed for your turf. Please ensure:
+- The facility is ready and clean
+- Staff are prepared for the customer's arrival
+- All equipment is in working condition
+- The venue follows safety protocols
+
+IMPORTANT REMINDERS:
+===================
+
+- Customer should arrive 10 minutes before the first scheduled time
+- Ensure proper lighting and ventilation
+- Have emergency contact numbers readily available
+- Keep the venue clean and well-maintained
+- Prepare for multiple time slots on the same day
+
+Thank you for being part of BookNJoy!
+We're here to help you grow your business!
+
+Need help? Contact us at booknjoyhelp9@gmail.com
+Visit your dashboard at dashboard.booknjoy.com
+
+---
+This is an automated message. Please do not reply to this email.

@@ -1,0 +1,738 @@
+{% extends 'booking/admin/admin_base.html' %}
+{% load static %}
+
+{% block title %}Booking Receipts - Admin{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<style>
+  /* Enhanced grid layout for receipt cards */
+  #receipts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  
+  @media (min-width: 640px) {
+    #receipts-grid {
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    #receipts-grid {
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+  }
+  
+  @media (min-width: 1280px) {
+    #receipts-grid {
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+  }
+  
+  @media (min-width: 1536px) {
+    #receipts-grid {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+  }
+  
+  /* Ensure cards have consistent height */
+  .receipt-card {
+    display: flex;
+    flex-direction: column;
+    height: fit-content;
+    min-height: 400px;
+  }
+  
+  .receipt-card .admin-card-body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+  
+  /* Responsive text sizing */
+  @media (max-width: 640px) {
+    .receipt-card h3 {
+      font-size: 0.875rem;
+    }
+    .receipt-card .text-xs {
+      font-size: 0.75rem;
+    }
+  }
+</style>
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-100">
+  <!-- Header -->
+  <header class="bg-white/80 backdrop-blur-xl shadow-xl border-b border-white/20 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-6">
+        <div>
+          <h1 class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
+            Booking Receipts
+          </h1>
+          <p class="mt-2 text-lg text-gray-600">Monitor and manage all booking activities with detailed receipts</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Filters -->
+    <div class="admin-card mb-8">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title">Filter Receipts</h3>
+        <p class="admin-card-subtitle">Search and filter booking receipts by various criteria</p>
+      </div>
+      <div class="admin-card-body">
+        <form method="get" id="filter-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
+          <div>
+            <label class="form-label">Search</label>
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Search bookings..." 
+                   class="form-input" id="search-input">
+          </div>
+          <div>
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select" id="status-filter">
+              <option value="">All Status</option>
+              <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>Paid</option>
+              <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+              <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Date From</label>
+            <input type="date" name="date_from" value="{{ date_from }}" 
+                   class="form-input" id="date-from">
+          </div>
+          <div>
+            <label class="form-label">Date To</label>
+            <input type="date" name="date_to" value="{{ date_to }}" 
+                   class="form-input" id="date-to">
+          </div>
+          <div>
+            <label class="form-label">Select Turf</label>
+            <select name="turf" class="form-select" id="turf-filter">
+              <option value="">All Turfs</option>
+              {% for turf in all_turfs %}
+                <option value="{{ turf.id }}" {% if selected_turf == turf.id|stringformat:"s" %}selected{% endif %}>{{ turf.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </form>
+        <div class="flex flex-col sm:flex-row gap-3 justify-end">
+          <button type="submit" form="filter-form" class="btn btn-primary hover-lift" id="apply-filters-btn">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+            </svg>
+            Apply Filters
+          </button>
+          <a href="{% url 'booking:admin_booking_receipts' %}" class="btn btn-secondary hover-lift" id="clear-filters-btn">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+            Clear Filters
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="admin-card hover-lift">
+        <div class="admin-card-body">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-medium text-gray-600">Total Bookings</h3>
+              <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.total|default:0 }}</p>
+            </div>
+            <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card hover-lift">
+        <div class="admin-card-body">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-medium text-gray-600">Paid</h3>
+              <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.paid|default:0 }}</p>
+            </div>
+            <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card hover-lift">
+        <div class="admin-card-body">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-medium text-gray-600">Pending</h3>
+              <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.pending|default:0 }}</p>
+            </div>
+            <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card hover-lift">
+        <div class="admin-card-body">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-medium text-gray-600">Total Revenue</h3>
+              <p class="text-2xl font-bold text-gray-900 mt-1">₹{{ stats.revenue|floatformat:0 }}</p>
+            </div>
+            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Receipts Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 lg:gap-6" id="receipts-grid">
+      {% for receipt in booking_receipts %}
+      <div class="admin-card hover-lift receipt-card h-fit" data-receipt-id="{% if receipt.type == 'offline' %}{{ receipt.offline_booking.id|default:'N/A' }}{% elif receipt.type == 'individual' %}{{ receipt.booking.id|default:'N/A' }}{% elif receipt.type == 'consolidated' %}{{ receipt.bookings.0.id|default:'N/A' }}{% else %}N/A{% endif %}" data-status="{{ receipt.status }}" data-turf="{{ receipt.turf.name|default:'N/A' }}">
+        <div class="admin-card-body p-4">
+        <!-- Header -->
+        <div class="flex items-start justify-between mb-3">
+          <div class="flex items-start">
+            <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center mr-3 shadow-lg flex-shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm font-bold text-gray-900 truncate">
+                {% if receipt.turf %}
+                  {{ receipt.turf.name }}
+                {% else %}
+                  N/A
+                {% endif %}
+              </h3>
+              <p class="text-xs text-gray-600">{{ receipt.slots|length }} Slot{{ receipt.slots|length|pluralize }}</p>
+              <p class="text-xs text-gray-500">
+                {% if receipt.type == 'offline' %}
+                  Offline
+                {% elif receipt.type == 'individual' %}
+                  Individual
+                {% else %}
+                  Consolidated
+                {% endif %}
+              </p>
+            </div>
+          </div>
+          <div class="text-right">
+            {% if receipt.status == 'paid' or receipt.status == 'confirmed' %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 shadow-sm">
+              <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+              </svg>
+              Confirmed
+            </span>
+            {% elif receipt.status == 'pending' %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 shadow-sm">
+              <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+              </svg>
+              Pending
+            </span>
+            {% else %}
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 shadow-sm">
+              <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+              </svg>
+              Cancelled
+            </span>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Selected Slots -->
+        <div class="mb-3">
+          <h4 class="text-xs font-medium text-gray-700 mb-2 flex items-center">
+            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            Slots ({{ receipt.slots|length }})
+          </h4>
+          <div class="space-y-1 max-h-24 overflow-y-auto">
+            {% for slot in receipt.slots %}
+            <div class="flex justify-between items-center p-2 bg-gradient-to-r from-gray-50 to-gray-100 rounded border border-gray-200 hover:shadow-sm transition-shadow">
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-medium text-gray-900 truncate">{{ slot.date|date:"M d" }}</p>
+                <p class="text-xs text-gray-600">{{ slot.start_time|time:"H:i" }}-{{ slot.end_time|time:"H:i" }}</p>
+              </div>
+              <div class="text-right ml-2">
+                <p class="text-xs font-bold text-gray-900">₹{{ slot.price|floatformat:0 }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="border-t border-gray-200 pt-3">
+          <div class="space-y-2">
+            {% if receipt.promo_discount > 0 %}
+            <div class="flex justify-between text-xs">
+              <span class="text-gray-600">Subtotal:</span>
+              <span class="font-medium">₹{{ receipt.subtotal|floatformat:0 }}</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-gray-600">Discount:</span>
+              <span class="font-medium text-green-600">-₹{{ receipt.promo_discount|floatformat:0 }}</span>
+            </div>
+            {% endif %}
+            <div class="flex justify-between text-sm font-bold border-t border-gray-200 pt-2">
+              <span class="text-gray-900">Total:</span>
+              <span class="text-blue-600">₹{{ receipt.total_amount|floatformat:0 }}</span>
+            </div>
+            {% if receipt.payment_type %}
+            <div class="flex justify-between text-xs text-gray-500">
+              <span>Type:</span>
+              <span class="capitalize">{{ receipt.payment_type }}</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-3 pt-3 border-t border-gray-200">
+          <div class="space-y-1 mb-3">
+            <div class="flex items-center text-xs text-gray-600">
+              <svg class="w-3 h-3 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <span class="truncate">{{ receipt.booked_on|date:"M d, H:i" }}</span>
+            </div>
+            <div class="flex items-center text-xs text-gray-600">
+              <svg class="w-3 h-3 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+              </svg>
+              <span class="truncate">
+                {% if receipt.user %}
+                  {{ receipt.user.username }}
+                {% elif receipt.customer_name %}
+                  {{ receipt.customer_name }}
+                {% else %}
+                  N/A
+                {% endif %}
+              </span>
+            </div>
+          </div>
+          <div class="text-center">
+              {% if receipt.type == 'individual' and receipt.booking and receipt.booking.id %}
+                <a href="{% url 'booking:booking_receipt' receipt.booking.id %}" class="btn btn-xs btn-primary hover-lift receipt-btn" target="_blank">
+                  <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                  Receipt
+                </a>
+              {% elif receipt.type == 'consolidated' and receipt.bookings and receipt.bookings.0 and receipt.bookings.0.id %}
+                <a href="{% url 'booking:booking_receipt' receipt.bookings.0.id %}" class="btn btn-xs btn-primary hover-lift receipt-btn" target="_blank">
+                  <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                  Receipt
+                </a>
+              {% elif receipt.type == 'offline' and receipt.offline_booking and receipt.offline_booking.id %}
+                <a href="{% url 'booking:offline_booking_receipt' receipt.offline_booking.id %}" class="btn btn-xs btn-primary hover-lift receipt-btn" target="_blank">
+                  <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                  Receipt
+                </a>
+              {% else %}
+                <span class="btn btn-xs btn-secondary opacity-50 cursor-not-allowed">
+                  <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                  No Receipt
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-span-full text-center py-16">
+        <div class="w-32 h-32 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+          <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+          </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-3">No booking receipts found</h3>
+        <p class="text-gray-600 mb-6 max-w-md mx-auto">No booking receipts match your current filters. Try adjusting your search criteria or check back later for new bookings.</p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <a href="{% url 'booking:admin_booking_receipts' %}" class="btn btn-primary hover-lift">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            Clear All Filters
+          </a>
+          <a href="{% url 'booking:admin_booking_list' %}" class="btn btn-secondary hover-lift">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            View All Bookings
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add loading states to all buttons
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(button => {
+        if (button.href && !button.href.includes('#')) {
+            button.addEventListener('click', function() {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Loading...';
+                this.disabled = true;
+                
+                // Reset after a short delay (in case of navigation)
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                }, 2000);
+            });
+        }
+    });
+
+    // Add hover effects to cards
+    const cards = document.querySelectorAll('.admin-card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.transition = 'transform 0.2s ease-in-out';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+
+    // Enhanced search functionality
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+        let searchTimeout;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const searchTerm = this.value.toLowerCase().trim();
+                const receiptCards = document.querySelectorAll('.receipt-card');
+                
+                receiptCards.forEach(card => {
+                    const text = card.textContent.toLowerCase();
+                    const receiptId = card.getAttribute('data-receipt-id');
+                    const turf = card.getAttribute('data-turf');
+                    const status = card.getAttribute('data-status');
+                    
+                    if (searchTerm === '' || 
+                        text.includes(searchTerm) || 
+                        receiptId.includes(searchTerm) ||
+                        turf.toLowerCase().includes(searchTerm) ||
+                        status.toLowerCase().includes(searchTerm)) {
+                        card.style.display = '';
+                        card.style.opacity = '1';
+                    } else {
+                        card.style.display = 'none';
+                        card.style.opacity = '0';
+                    }
+                });
+                
+                // Update results count
+                const visibleCards = document.querySelectorAll('.receipt-card[style*="display: none"]');
+                const totalCards = document.querySelectorAll('.receipt-card');
+                const visibleCount = totalCards.length - visibleCards.length;
+                
+                // Show search results info
+                if (searchTerm && visibleCount === 0) {
+                    showSearchResults('No receipts found matching your search.');
+                } else if (searchTerm) {
+                    showSearchResults(`${visibleCount} receipt${visibleCount !== 1 ? 's' : ''} found.`);
+                } else {
+                    hideSearchResults();
+                }
+            }, 300);
+        });
+    }
+
+    // Enhanced filter functionality with auto-submit
+    const filterSelects = document.querySelectorAll('#status-filter, #turf-filter');
+    const dateInputs = document.querySelectorAll('#date-from, #date-to');
+    
+    filterSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            autoSubmitForm();
+        });
+    });
+    
+    dateInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            autoSubmitForm();
+        });
+    });
+
+    // Auto-submit form function
+    function autoSubmitForm() {
+        const form = document.getElementById('filter-form');
+        if (form) {
+            // Add loading state to apply button
+            const applyBtn = document.getElementById('apply-filters-btn');
+            if (applyBtn) {
+                const originalText = applyBtn.innerHTML;
+                applyBtn.innerHTML = '<svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Applying...';
+                applyBtn.disabled = true;
+            }
+            
+            setTimeout(() => {
+                form.submit();
+            }, 500);
+        }
+    }
+
+    // Enhanced receipt button functionality
+    const receiptButtons = document.querySelectorAll('.receipt-btn');
+    receiptButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            // Add visual feedback
+            this.style.transform = 'scale(0.95)';
+            this.style.transition = 'transform 0.1s ease-in-out';
+            
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 150);
+            
+            // Add loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Opening...';
+            this.disabled = true;
+            
+            // Reset after navigation
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }, 2000);
+        });
+    });
+
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl/Cmd + K to focus search
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.focus();
+                searchInput.select();
+            }
+        }
+        
+        // Ctrl/Cmd + F to focus search (alternative)
+        if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+            e.preventDefault();
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.focus();
+                searchInput.select();
+            }
+        }
+        
+        // Escape to clear search
+        if (e.key === 'Escape') {
+            const searchInput = document.getElementById('search-input');
+            if (searchInput && searchInput.value) {
+                searchInput.value = '';
+                searchInput.dispatchEvent(new Event('input'));
+                searchInput.blur();
+            }
+        }
+    });
+
+    // Add tooltips for better user guidance
+    const tooltipElements = document.querySelectorAll('[title]');
+    tooltipElements.forEach(element => {
+        element.addEventListener('mouseenter', function() {
+            this.style.cursor = 'help';
+        });
+    });
+
+    // Enhanced form validation feedback
+    const formInputs = document.querySelectorAll('.form-input, .form-select');
+    formInputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            if (this.checkValidity()) {
+                this.classList.remove('border-red-500', 'ring-red-500');
+                this.classList.add('border-green-500', 'ring-green-500');
+            } else {
+                this.classList.remove('border-green-500', 'ring-green-500');
+                this.classList.add('border-red-500', 'ring-red-500');
+            }
+        });
+        
+        input.addEventListener('input', function() {
+            if (this.classList.contains('border-red-500')) {
+                this.classList.remove('border-red-500', 'ring-red-500');
+            }
+        });
+    });
+
+    // Add smooth scrolling for better UX
+    const links = document.querySelectorAll('a[href^="#"]');
+    links.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+
+    // Add status filter functionality
+    const statusFilter = document.getElementById('status-filter');
+    if (statusFilter) {
+        statusFilter.addEventListener('change', function() {
+            const selectedStatus = this.value;
+            const receiptCards = document.querySelectorAll('.receipt-card');
+            
+            receiptCards.forEach(card => {
+                const cardStatus = card.getAttribute('data-status');
+                if (selectedStatus === '' || cardStatus === selectedStatus) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Add turf filter functionality
+    const turfFilter = document.getElementById('turf-filter');
+    if (turfFilter) {
+        turfFilter.addEventListener('change', function() {
+            const selectedTurf = this.value;
+            const receiptCards = document.querySelectorAll('.receipt-card');
+            
+            receiptCards.forEach(card => {
+                const cardTurf = card.getAttribute('data-turf');
+                if (selectedTurf === '' || cardTurf.toLowerCase().includes(selectedTurf.toLowerCase())) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Search results display functions
+    function showSearchResults(message) {
+        let resultsDiv = document.getElementById('search-results');
+        if (!resultsDiv) {
+            resultsDiv = document.createElement('div');
+            resultsDiv.id = 'search-results';
+            resultsDiv.className = 'bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 text-sm text-blue-800';
+            const filterCard = document.querySelector('.admin-card');
+            if (filterCard) {
+                filterCard.parentNode.insertBefore(resultsDiv, filterCard.nextSibling);
+            }
+        }
+        resultsDiv.textContent = message;
+        resultsDiv.style.display = 'block';
+    }
+
+    function hideSearchResults() {
+        const resultsDiv = document.getElementById('search-results');
+        if (resultsDiv) {
+            resultsDiv.style.display = 'none';
+        }
+    }
+
+    // Note: Receipt button functionality is already handled above in the enhanced receipt button functionality section
+
+    // Add export functionality (placeholder)
+    const exportButton = document.getElementById('export-btn');
+    if (exportButton) {
+        exportButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Export functionality would be implemented here. This could export receipts to PDF or CSV format.');
+        });
+    }
+
+    // Initialize tooltips and enhance user experience
+    initializeTooltips();
+    addSmoothAnimations();
+});
+
+// Additional utility functions
+function initializeTooltips() {
+    // Add tooltip functionality for better user guidance
+    const elementsWithTooltips = document.querySelectorAll('[data-tooltip]');
+    elementsWithTooltips.forEach(element => {
+        element.addEventListener('mouseenter', function() {
+            showTooltip(this, this.getAttribute('data-tooltip'));
+        });
+        
+        element.addEventListener('mouseleave', function() {
+            hideTooltip();
+        });
+    });
+}
+
+function showTooltip(element, text) {
+    const tooltip = document.createElement('div');
+    tooltip.className = 'absolute z-50 px-2 py-1 text-xs text-white bg-gray-800 rounded shadow-lg';
+    tooltip.textContent = text;
+    tooltip.id = 'tooltip';
+    
+    document.body.appendChild(tooltip);
+    
+    const rect = element.getBoundingClientRect();
+    tooltip.style.left = rect.left + (rect.width / 2) - (tooltip.offsetWidth / 2) + 'px';
+    tooltip.style.top = rect.top - tooltip.offsetHeight - 5 + 'px';
+}
+
+function hideTooltip() {
+    const tooltip = document.getElementById('tooltip');
+    if (tooltip) {
+        tooltip.remove();
+    }
+}
+
+function addSmoothAnimations() {
+    // Add smooth animations to cards
+    const cards = document.querySelectorAll('.admin-card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,448 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}My Wallet - BookNJoy{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wallet-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 20px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .wallet-balance {
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .wallet-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+    
+    .stat-item {
+        text-align: center;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+    }
+    
+    .stat-number {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        font-size: 14px;
+        opacity: 0.9;
+    }
+    
+    .transaction-card {
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        background: white;
+        transition: all 0.3s ease;
+    }
+    
+    .transaction-card:hover {
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        transform: translateY(-2px);
+    }
+    
+    .transaction-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .transaction-type {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .transaction-type.credit {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .transaction-type.debit {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .transaction-amount {
+        font-size: 18px;
+        font-weight: 700;
+    }
+    
+    .transaction-amount.credit {
+        color: #28a745;
+    }
+    
+    .transaction-amount.debit {
+        color: #dc3545;
+    }
+    
+    .transaction-details {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .transaction-date {
+        color: #999;
+        font-size: 12px;
+    }
+    
+    .top-up-form {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .form-title {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #333;
+    }
+    
+    .amount-input {
+        font-size: 24px;
+        font-weight: 600;
+        text-align: center;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .amount-input:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .quick-amounts {
+        display: flex;
+        gap: 10px;
+        margin: 20px 0;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .quick-amount {
+        padding: 10px 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 25px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+    }
+    
+    .quick-amount:hover {
+        border-color: #667eea;
+        background: #667eea;
+        color: white;
+    }
+    
+    .quick-amount.active {
+        border-color: #667eea;
+        background: #667eea;
+        color: white;
+    }
+    
+    .section-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #333;
+        margin: 40px 0 20px;
+        text-align: center;
+        position: relative;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 2px;
+    }
+    
+    .promo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .promo-item {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .promo-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .promo-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 10px;
+    }
+    
+    .promo-description {
+        color: #666;
+        margin-bottom: 15px;
+        line-height: 1.5;
+    }
+    
+    .promo-code {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 8px;
+        text-align: center;
+        font-family: monospace;
+        font-size: 16px;
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 15px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+    
+    .empty-state i {
+        font-size: 48px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Wallet Header -->
+    <div class="wallet-header">
+        <h1 class="mb-3">💰 My Wallet</h1>
+        <div class="wallet-balance">₹{{ wallet.balance|floatformat:2 }}</div>
+        <p class="mb-0">Available Balance</p>
+        
+        <div class="wallet-stats">
+            <div class="stat-item">
+                <div class="stat-number">₹{{ wallet.total_earned|floatformat:2 }}</div>
+                <div class="stat-label">Total Earned</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">₹{{ wallet.total_spent|floatformat:2 }}</div>
+                <div class="stat-label">Total Spent</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Up Form -->
+    <div class="top-up-form">
+        <h3 class="form-title">💳 Add Money to Wallet</h3>
+        <form method="post" action="{% url 'promotions:top_up_wallet' %}">
+            {% csrf_token %}
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="amount" class="form-label">Amount (₹)</label>
+                        <input type="number" 
+                               class="form-control amount-input" 
+                               id="amount" 
+                               name="amount" 
+                               min="1" 
+                               step="0.01" 
+                               placeholder="0.00"
+                               required>
+                    </div>
+                    
+                    <div class="quick-amounts">
+                        <div class="quick-amount" onclick="setAmount(100)">₹100</div>
+                        <div class="quick-amount" onclick="setAmount(200)">₹200</div>
+                        <div class="quick-amount" onclick="setAmount(500)">₹500</div>
+                        <div class="quick-amount" onclick="setAmount(1000)">₹1000</div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-plus"></i> Add Money
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Recent Transactions -->
+    <h2 class="section-title">📊 Recent Transactions</h2>
+    
+    {% if transactions %}
+        <div class="row">
+            <div class="col-12">
+                {% for transaction in transactions %}
+                <div class="transaction-card">
+                    <div class="transaction-header">
+                        <div>
+                            <span class="transaction-type {{ transaction.transaction_type }}">
+                                {{ transaction.transaction_type|title }}
+                            </span>
+                            <span class="transaction-amount {{ transaction.transaction_type }}">
+                                {% if transaction.transaction_type == 'credit' %}+{% else %}-{% endif %}₹{{ transaction.amount|floatformat:2 }}
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <div class="transaction-date">{{ transaction.created_at|date:"M d, Y H:i" }}</div>
+                        </div>
+                    </div>
+                    <div class="transaction-details">
+                        <strong>Source:</strong> {{ transaction.source|title }}
+                        {% if transaction.reference %}
+                            <br><strong>Reference:</strong> {{ transaction.reference }}
+                        {% endif %}
+                    </div>
+                    <div class="transaction-date mt-2">
+                        Balance after: ₹{{ transaction.balance_after|floatformat:2 }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="#" class="btn btn-outline-primary">View All Transactions</a>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-receipt"></i>
+            <h4>No transactions yet</h4>
+            <p>Your transaction history will appear here once you start using your wallet.</p>
+        </div>
+    {% endif %}
+
+    <!-- Available Promo Codes -->
+    {% if available_promos %}
+    <h2 class="section-title">🎯 Available Promo Codes</h2>
+    <div class="promo-grid">
+        {% for promo in available_promos %}
+        <div class="promo-item">
+            <h4 class="promo-title">{{ promo.title }}</h4>
+            <p class="promo-description">{{ promo.description }}</p>
+            <div class="promo-code">{{ promo.code }}</div>
+            <div class="text-center">
+                <button class="btn btn-outline-primary" onclick="copyPromoCode('{{ promo.code }}')">
+                    <i class="fas fa-copy"></i> Copy Code
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Special Offers -->
+    {% if special_offers %}
+    <h2 class="section-title">🌟 Special Offers</h2>
+    <div class="promo-grid">
+        {% for offer in special_offers %}
+        <div class="promo-item">
+            <h4 class="promo-title">{{ offer.title }}</h4>
+            <p class="promo-description">{{ offer.description }}</p>
+            <div class="text-center">
+                <span class="badge badge-success">{{ offer.get_offer_type_display }}</span>
+                <span class="badge badge-info">{{ offer.discount_value }}{% if offer.discount_type == 'percentage' %}%{% else %}₹{% endif %}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Wallet Usage Tips -->
+    <div class="card bg-light mt-5">
+        <div class="card-body">
+            <h4 class="card-title">💡 Wallet Usage Tips</h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> Use wallet balance for instant bookings</li>
+                        <li><i class="fas fa-check text-success"></i> Earn rewards through referrals</li>
+                        <li><i class="fas fa-check text-success"></i> Get cashback on special promotions</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> No transaction fees</li>
+                        <li><i class="fas fa-check text-success"></i> Instant balance updates</li>
+                        <li><i class="fas fa-check text-success"></i> Secure payment processing</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function setAmount(amount) {
+    document.getElementById('amount').value = amount;
+    
+    // Update active state
+    document.querySelectorAll('.quick-amount').forEach(el => el.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+function copyPromoCode(code) {
+    navigator.clipboard.writeText(code).then(function() {
+        const button = event.target.closest('button');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        button.classList.remove('btn-outline-primary');
+        button.classList.add('btn-success');
+        
+        setTimeout(function() {
+            button.innerHTML = originalText;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-outline-primary');
+        }, 2000);
+    }).catch(function(err) {
+        console.error('Could not copy text: ', err);
+        alert('Failed to copy promo code. Please copy manually: ' + code);
+    });
+}
+
+// Set initial amount
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('amount').addEventListener('input', function() {
+        // Remove active state from quick amounts when user types
+        document.querySelectorAll('.quick-amount').forEach(el => el.classList.remove('active'));
+    });
+});
+</script>
+{% endblock %}
