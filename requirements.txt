@@ -1,10 +1,47 @@
+# Django Framework
 Django>=5.0,<5.2
+
+# Environment and Configuration
 python-dotenv>=1.0
-geopy>=2.4.0
+
+# Database
+psycopg2-binary>=2.9.0
+dj-database-url>=2.0.0
+
+# Static Files and Media
+whitenoise>=6.0
+
+# Web Server
+gunicorn>=20.0
+
+# HTTP Requests
 requests>=2.31.0
+
+# Location Services
+geopy>=2.4.0
+
+# PDF Generation
 weasyprint>=60.0
 reportlab>=4.0.0
-whitenoise>=6.0
-gunicorn>=20.0
-django-crispy-forms>=2.0
+
+# Payment Processing
+stripe>=9.0
+
+# SMS and WhatsApp Services
 twilio>=8.0.0
+
+# Form Handling
+django-crispy-forms>=2.0
+
+# Image Processing (if needed for media handling)
+Pillow>=10.0.0
+
+# Development and Testing (optional)
+pytest>=7.0.0
+pytest-django>=4.0.0
+
+# Security
+django-cors-headers>=4.0.0
+
+# Additional utilities
+python-dateutil>=2.8.0
