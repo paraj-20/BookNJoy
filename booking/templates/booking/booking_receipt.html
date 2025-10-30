@@ -146,6 +146,7 @@
         opacity: 0.8;
     }
     
+    
     .receipt-meta {
         text-align: right;
         flex: 1;
@@ -752,7 +753,7 @@
                         <img src="{% static 'booking/images/cricket-logo.png' %}" alt="BookNJoy Logo" style="width: 180px; height: auto; border-radius: 15px;">
                     </div>
                     <div class="company-details">
-                        <div class="tagline">Premium Turf Booking Platform</div>
+                        <div class="tagline">Book, Play, Enjoy & Repeat</div>
                         <div class="website">www.booknjoy.co.in</div>
                     </div>
                 </div>
@@ -978,7 +979,7 @@
     <!-- Footer -->
     <div class="receipt-footer">
         <div class="company-footer">
-            <p>Premium Turf Booking Platform</p>
+            <p>Book, Play, Enjoy & Repeat</p>
             <p>Website: <a href="https://www.booknjoy.co.in" class="website">www.booknjoy.co.in</a></p>
             <p>Email: <a href="mailto:booknjoyhelp9@gmail.com" target="_blank">booknjoyhelp9@gmail.com</a></p>
         </div>
@@ -1008,7 +1009,7 @@
 
 <!-- Action Buttons -->
 <div class="action-buttons">
-    <a href="{% url 'booking:admin_booking_receipts' %}" class="btn btn-secondary">
+    <a href="#" id="goBackBtn" class="btn btn-secondary">
         <i class="fas fa-arrow-left"></i> Go Back
     </a>
     <button onclick="downloadPDF()" class="btn btn-primary" style="background-color: #10b981;">
@@ -1021,6 +1022,29 @@
 {% if is_owner_view %}
 document.body.classList.add('owner-receipt-view');
 {% endif %}
+
+// Dynamic Go Back handling
+document.addEventListener('DOMContentLoaded', function() {
+    const btn = document.getElementById('goBackBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        try {
+            const ref = document.referrer || '';
+            const sameOrigin = ref && ref.startsWith(window.location.origin);
+            if (sameOrigin) {
+                window.location.href = ref;
+                return;
+            }
+            if (window.history.length > 1) {
+                window.history.back();
+                return;
+            }
+        } catch (err) {}
+        // Fallback: go to My Bookings
+        window.location.href = "{% url 'booking:my_bookings' %}";
+    });
+});
 
 async function downloadPDF() {
     // Show loading state

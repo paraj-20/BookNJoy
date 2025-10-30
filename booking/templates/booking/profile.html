@@ -1,0 +1,376 @@
+{% extends 'booking/base.html' %}
+{% load static %}
+
+{% block title %}Profile · {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 py-4 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header Section -->
+        <div class="mb-4 lg:mb-8">
+            <div class="flex items-center justify-between mb-2 lg:mb-4">
+                <div>
+                    <h1 class="text-xl lg:text-3xl font-bold text-gray-900 mb-1 lg:mb-2">Profile Settings</h1>
+                    <p class="text-sm lg:text-base text-gray-600">Manage your account information and security</p>
+                </div>
+                <div class="w-12 h-12 lg:w-20 lg:h-20 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full flex items-center justify-center shadow-lg">
+                    <i class="bi bi-person-circle text-white text-2xl lg:text-4xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Information Card - At the Top -->
+        <div class="bg-white rounded-xl lg:rounded-2xl shadow-lg lg:shadow-xl border border-gray-200 overflow-hidden mb-4 lg:mb-6">
+            <div class="bg-gradient-to-r from-purple-50 to-indigo-50 px-4 py-3 lg:px-8 lg:py-6 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg lg:text-2xl font-bold text-gray-900">
+                        <i class="bi bi-info-circle mr-2 text-purple-600"></i>Account Information
+                    </h2>
+                </div>
+            </div>
+            
+            <div class="px-4 py-3 lg:px-8 lg:py-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-6">
+                    <div class="flex items-start space-x-3 lg:space-x-4">
+                        <div class="w-12 h-12 lg:w-16 lg:h-16 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+                            <span class="text-white text-xl lg:text-2xl font-bold">{{ user.username|first|upper }}</span>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-sm lg:text-lg font-bold text-gray-900">{{ user.get_full_name|default:user.username }}</h3>
+                            <p class="text-xs lg:text-sm text-gray-600">{{ user.email }}</p>
+                            <div class="mt-1 lg:mt-2">
+                                {% if user.is_superuser %}
+                                    <span class="inline-flex items-center px-2 py-0.5 lg:px-2.5 lg:py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        <i class="bi bi-shield-check mr-1"></i>Super Admin
+                                    </span>
+                                {% elif user.is_staff %}
+                                    <span class="inline-flex items-center px-2 py-0.5 lg:px-2.5 lg:py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        <i class="bi bi-shield-check mr-1"></i>Admin
+                                    </span>
+                                {% elif user.profile.role == 'owner' %}
+                                    <span class="inline-flex items-center px-2 py-0.5 lg:px-2.5 lg:py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        <i class="bi bi-building mr-1"></i>Turf Owner
+                                    </span>
+                                {% elif user.profile.role == 'admin' %}
+                                    <span class="inline-flex items-center px-2 py-0.5 lg:px-2.5 lg:py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        <i class="bi bi-shield-check mr-1"></i>Admin
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2 py-0.5 lg:px-2.5 lg:py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        <i class="bi bi-person mr-1"></i>User
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2 lg:space-y-3">
+                        <div class="flex items-center p-2 lg:p-3 bg-gray-50 rounded-lg">
+                            <i class="bi bi-person-badge mr-2 text-purple-600 text-sm lg:text-xl"></i>
+                            <div>
+                                <p class="text-xs text-gray-500">Username</p>
+                                <p class="text-xs lg:text-sm font-semibold text-gray-900">{{ user.username }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-2 lg:p-3 bg-gray-50 rounded-lg">
+                            <i class="bi bi-calendar3 mr-2 text-purple-600 text-sm lg:text-xl"></i>
+                            <div>
+                                <p class="text-xs text-gray-500">Member since</p>
+                                <p class="text-xs lg:text-sm font-semibold text-gray-900">{{ user.date_joined|date:"F Y" }}</p>
+                            </div>
+                        </div>
+                        {% if user.profile and user.profile.phone %}
+                        <div class="flex items-center p-2 lg:p-3 bg-gray-50 rounded-lg">
+                            <i class="bi bi-telephone mr-2 text-purple-600 text-sm lg:text-xl"></i>
+                            <div>
+                                <p class="text-xs text-gray-500">Phone</p>
+                                <p class="text-xs lg:text-sm font-semibold text-gray-900">{{ user.profile.phone }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Update Card -->
+        <div class="bg-white rounded-xl lg:rounded-2xl shadow-lg lg:shadow-xl border border-gray-200 overflow-hidden mb-4 lg:mb-6">
+
+            <!-- Form Section -->
+            <div class="bg-gradient-to-r from-purple-50 to-indigo-50 px-4 py-3 lg:px-8 lg:py-6 border-b border-gray-200">
+                <h2 class="text-lg lg:text-2xl font-bold text-gray-900">
+                    <i class="bi bi-pencil-square mr-2 text-purple-600"></i>Update Email & Password
+                </h2>
+                <p class="text-sm lg:text-base text-gray-600">Manage your account credentials</p>
+            </div>
+            
+            <div class="px-4 py-4 lg:px-8 lg:py-8">
+                <form method="post" class="space-y-3 lg:space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- Messages -->
+                    {% if messages %}
+                        <div class="space-y-1 lg:space-y-2 mb-3 lg:mb-6">
+                            {% for message in messages %}
+                            <div class="flex items-center p-2 lg:p-4 rounded-lg {% if message.tags == 'success' %}bg-green-50 border border-green-200 text-green-700{% elif message.tags == 'error' %}bg-red-50 border border-red-200 text-red-700{% else %}bg-blue-50 border border-blue-200 text-blue-700{% endif %}">
+                                {% if message.tags == 'success' %}
+                                    <i class="bi bi-check-circle mr-2 text-sm lg:text-xl"></i>
+                                {% elif message.tags == 'error' %}
+                                    <i class="bi bi-exclamation-circle mr-2 text-sm lg:text-xl"></i>
+                                {% else %}
+                                    <i class="bi bi-info-circle mr-2 text-sm lg:text-xl"></i>
+                                {% endif %}
+                                <span class="text-sm lg:text-base">{{ message }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Email Update Section -->
+                    <div class="bg-gradient-to-br from-blue-50 to-purple-50 p-3 lg:p-6 rounded-lg lg:rounded-xl border-2 border-purple-100">
+                        <h3 class="text-base lg:text-lg font-semibold text-gray-900 mb-2 lg:mb-4 flex items-center">
+                            <i class="bi bi-envelope-check mr-2 text-purple-600"></i>Update Email Address
+                        </h3>
+                        <div class="bg-white p-3 lg:p-5 rounded-lg border border-gray-200">
+                            <label for="{{ form.email.id_for_label }}" class="block text-xs lg:text-sm font-semibold text-gray-700 mb-1 lg:mb-3">
+                                <i class="bi bi-envelope mr-1 lg:mr-2 text-purple-600"></i>Email Address
+                            </label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <p class="mt-1 lg:mt-2 text-xs lg:text-sm text-red-600">{{ form.email.errors.0 }}</p>
+                            {% endif %}
+                            <p class="mt-1 lg:mt-2 text-xs lg:text-sm text-gray-500 mb-2 lg:mb-4">
+                                <i class="bi bi-info-circle mr-1"></i>Update your email address
+                            </p>
+                            
+                            <!-- Email Update Button -->
+                            <button type="button" id="updateEmailBtn" class="w-full px-3 py-2 lg:px-6 lg:py-3 text-sm lg:text-base bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg lg:rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-md hover:shadow-lg lg:shadow-xl transform hover:scale-[1.02] inline-flex items-center justify-center">
+                                <i class="bi bi-check-circle mr-1 lg:mr-2"></i>Update Email
+                            </button>
+                            <p class="mt-1 lg:mt-2 text-xs lg:text-sm text-center text-gray-500">Update only your email</p>
+                        </div>
+                    </div>
+
+                    <!-- Password Update Section -->
+                    <div class="bg-gradient-to-br from-purple-50 to-indigo-50 p-3 lg:p-6 rounded-lg lg:rounded-xl border-2 border-purple-200">
+                        <h3 class="text-base lg:text-lg font-semibold text-gray-900 mb-2 lg:mb-4 flex items-center">
+                            <i class="bi bi-shield-lock mr-2 text-purple-600"></i>Change Password
+                        </h3>
+                        <div class="space-y-2 lg:space-y-4">
+                            <!-- Current Password -->
+                            <div class="bg-white p-2 lg:p-5 rounded-lg border border-gray-200">
+                                <label for="{{ form.current_password.id_for_label }}" class="block text-xs lg:text-sm font-semibold text-gray-700 mb-1 lg:mb-3">
+                                    <i class="bi bi-key mr-1 lg:mr-2 text-purple-600"></i>Current Password
+                                </label>
+                                <div class="relative">
+                                    {{ form.current_password }}
+                                    <button type="button" id="toggleCurrentPassword" class="absolute right-2 lg:right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none transition-colors">
+                                        <i class="bi bi-eye" id="currentPasswordEyeIcon"></i>
+                                    </button>
+                                </div>
+                                {% if form.current_password.errors %}
+                                    <p class="mt-1 lg:mt-2 text-xs lg:text-sm text-red-600">{{ form.current_password.errors.0 }}</p>
+                                {% endif %}
+                                <p class="mt-1 lg:mt-2 text-xs lg:text-sm text-gray-500">Required when changing password</p>
+                                
+                                <!-- Forgot Password Link -->
+                                <div class="mt-2 lg:mt-3">
+                                    <a href="{% url 'booking:profile_forgot_password' %}" class="text-purple-600 hover:text-purple-800 font-semibold text-xs lg:text-sm inline-flex items-center transition-all duration-200 hover:underline">
+                                        <i class="bi bi-question-circle mr-1 text-sm lg:text-base"></i>Forgot password? Reset via OTP
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- New Password -->
+                            <div class="bg-white p-2 lg:p-5 rounded-lg border border-gray-200">
+                                <label for="{{ form.new_password.id_for_label }}" class="block text-xs lg:text-sm font-semibold text-gray-700 mb-1 lg:mb-3">
+                                    <i class="bi bi-key-fill mr-1 lg:mr-2 text-purple-600"></i>New Password
+                                </label>
+                                {{ form.new_password }}
+                                {% if form.new_password.errors %}
+                                    <p class="mt-1 lg:mt-2 text-xs lg:text-sm text-red-600">{{ form.new_password.errors.0 }}</p>
+                                {% endif %}
+                                <p class="mt-1 lg:mt-2 text-xs lg:text-sm text-gray-500">Must be at least 8 characters</p>
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="bg-white p-2 lg:p-5 rounded-lg border border-gray-200">
+                                <label for="{{ form.confirm_password.id_for_label }}" class="block text-xs lg:text-sm font-semibold text-gray-700 mb-1 lg:mb-3">
+                                    <i class="bi bi-key-fill mr-1 lg:mr-2 text-purple-600"></i>Confirm New Password
+                                </label>
+                                {{ form.confirm_password }}
+                                {% if form.confirm_password.errors %}
+                                    <p class="mt-1 lg:mt-2 text-xs lg:text-sm text-red-600">{{ form.confirm_password.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Errors (Non-field errors) -->
+                    {% if form.non_field_errors %}
+                        <div class="p-2 lg:p-4 bg-red-50 border border-red-200 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="bi bi-exclamation-triangle text-red-600 mr-1 lg:mr-2 text-sm"></i>
+                                <p class="text-xs lg:text-sm text-red-700">{{ form.non_field_errors.0 }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Form Actions -->
+                    <div class="flex items-center justify-between pt-3 lg:pt-6 border-t border-gray-200 mt-3 lg:mt-8">
+                        <a href="{% url 'booking:home' %}" class="inline-flex items-center text-sm lg:text-base text-gray-600 hover:text-gray-900 transition-colors duration-200 font-medium">
+                            <i class="bi bi-arrow-left mr-1 lg:mr-2"></i>Back to Home
+                        </a>
+                        <div class="flex space-x-2 lg:space-x-4">
+                            <button type="reset" class="inline-flex items-center px-3 py-1.5 lg:px-6 lg:py-3 text-sm lg:text-base bg-gray-100 text-gray-700 font-semibold rounded-lg lg:rounded-xl hover:bg-gray-200 transition-all duration-200">
+                                <i class="bi bi-arrow-counterclockwise mr-1 lg:mr-2"></i>Reset
+                            </button>
+                            <button type="submit" class="inline-flex items-center px-3 py-1.5 lg:px-6 lg:py-3 text-sm lg:text-base bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-lg lg:rounded-xl hover:from-purple-700 hover:to-indigo-700 transition-all duration-200 shadow-md lg:shadow-lg hover:shadow-xl">
+                                <i class="bi bi-save mr-1 lg:mr-2"></i>Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Ensure form inputs have proper styling */
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+        transition: all 0.3s ease;
+        font-size: 0.875rem; /* Mobile: 14px */
+        padding: 0.5rem 0.75rem; /* Mobile: compact */
+    }
+    
+    @media (min-width: 1024px) {
+        input[type="email"],
+        input[type="password"],
+        input[type="text"] {
+            font-size: 1rem; /* Desktop: 16px */
+            padding: 0.75rem 1rem; /* Desktop: larger padding */
+        }
+    }
+    
+    input[type="email"]:focus,
+    input[type="password"]:focus,
+    input[type="text"]:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.1);
+    }
+    
+    /* Style for password input with eye button */
+    .relative input {
+        padding-right: 2.75rem;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle email update button click
+    const updateEmailBtn = document.getElementById('updateEmailBtn');
+    // Get the email input by finding it in the form
+    const emailInput = document.querySelector('input[name="email"]');
+    
+    if (updateEmailBtn && emailInput) {
+        updateEmailBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const newEmail = emailInput.value.trim();
+            
+            if (!newEmail) {
+                alert('Please enter an email address');
+                return;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(newEmail)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+            
+            // Show loading state
+            const originalText = updateEmailBtn.innerHTML;
+            updateEmailBtn.disabled = true;
+            updateEmailBtn.innerHTML = '<i class="bi bi-hourglass-split mr-2 animate-spin"></i>Updating...';
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+            formData.append('email', newEmail);
+            formData.append('update_type', 'email_only'); // Flag to indicate email-only update
+            
+            // Submit via fetch
+            fetch('{% url "booking:profile_update" %}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                // Log response for debugging
+                console.log('Response status:', response.status, response.statusText);
+                
+                // Try to parse as JSON
+                return response.json().then(data => {
+                    return {status: response.status, data: data};
+                }).catch(() => {
+                    return {status: response.status, data: null};
+                });
+            })
+            .then(result => {
+                if (result.status === 200 || result.status === 201) {
+                    if (result.data && result.data.success) {
+                        // Show success message
+                        alert(result.data.message || 'Email updated successfully!');
+                        // Reload page to show message and refresh session
+                        window.location.reload();
+                    } else {
+                        alert(result.data ? result.data.message : 'Failed to update email');
+                        updateEmailBtn.disabled = false;
+                        updateEmailBtn.innerHTML = originalText;
+                    }
+                } else {
+                    // Handle error responses
+                    const errorMsg = result.data && result.data.message 
+                        ? result.data.message 
+                        : `Error: ${result.status} ${result.statusText || ''}`;
+                    alert(errorMsg);
+                    updateEmailBtn.disabled = false;
+                    updateEmailBtn.innerHTML = originalText;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while updating email. Please try again.');
+                updateEmailBtn.disabled = false;
+                updateEmailBtn.innerHTML = originalText;
+            });
+        });
+    }
+    // Toggle current password visibility
+    const toggleCurrentPassword = document.getElementById('toggleCurrentPassword');
+    const currentPasswordEyeIcon = document.getElementById('currentPasswordEyeIcon');
+    
+    if (toggleCurrentPassword && currentPasswordEyeIcon) {
+        toggleCurrentPassword.addEventListener('click', function() {
+            const currentPasswordField = document.querySelector('input[name="current_password"]');
+            if (currentPasswordField) {
+                if (currentPasswordField.type === 'password') {
+                    currentPasswordField.type = 'text';
+                    currentPasswordEyeIcon.classList.remove('bi-eye');
+                    currentPasswordEyeIcon.classList.add('bi-eye-slash');
+                } else {
+                    currentPasswordField.type = 'password';
+                    currentPasswordEyeIcon.classList.remove('bi-eye-slash');
+                    currentPasswordEyeIcon.classList.add('bi-eye');
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+

@@ -7,10 +7,27 @@ from booking import views
 from .admin_site import admin_site
 from booking.whatsapp_webhook import whatsapp_webhook
 
+class CustomLoginView(auth_views.LoginView):
+    """Custom login view that redirects based on user role"""
+    template_name = 'booking/login.html'
+    
+    def get_success_url(self):
+        """Override to redirect based on user role"""
+        user = self.request.user
+        try:
+            profile = user.profile
+            if profile.role == 'admin':
+                return '/dashboard/admin/'
+            elif profile.role == 'owner':
+                return '/owner/dashboard/enhanced/'
+        except Exception:
+            pass
+        return '/browse/'
+
 urlpatterns = [
     path('admin/', admin_site.urls),  # Custom admin dashboard
     path('dhruv/', admin.site.urls),  # Standard Django admin panel
-    path('accounts/login/', auth_views.LoginView.as_view(template_name='booking/login.html'), name='login'),                                                    
+    path('accounts/login/', CustomLoginView.as_view(), name='login'),                                                    
     path('', include('booking.urls', namespace='booking')),
     path('', include('booking.urls_analytics', namespace='analytics')),  # Add analytics URLs
     path('', include('tournaments.urls',namespace="tournaments")),

@@ -1,5 +1,6 @@
 # booking/views.py
 import random
+import re
 from datetime import date, datetime, timedelta, time
 from functools import reduce
 import operator
@@ -126,6 +127,7 @@ from .forms import (
     OTPVerifyForm,
     OwnerTurfForm,
     PricingMatrixForm,
+    ProfileUpdateForm,
     SignupForm,
     SportCategoryForm,
     TurfForm,
@@ -520,7 +522,7 @@ def signup_verify(request):
                 # Mark OTP as used and clear session
                 token.delete()  # Delete the used OTP token
                 del request.session["signup_data"]
-                login(request, user)
+                login(request, user, backend='django.contrib.auth.backends.ModelBackend')
                 messages.success(request, "Account created successfully! Welcome!")
                 
                 # Redirect based on user role
@@ -610,8 +612,10 @@ def check_email_availability(request):
             if user_exists:
                 return JsonResponse({'available': False, 'message': 'This email address is already registered. Please use a different email or try logging in.'})
             
-            # Check if email exists in OwnerSignupRequest model
-            owner_request_exists = OwnerSignupRequest.objects.filter(email=email).exists()
+            # Check if email exists in OwnerSignupRequest model (both email and business_email fields)
+            from .models import OwnerSignupRequest
+            owner_request_exists = OwnerSignupRequest.objects.filter(email=email).exists() or \
+                                  OwnerSignupRequest.objects.filter(business_email=email).exists()
             print(f"OwnerSignupRequest with email {email} exists: {owner_request_exists}")
             
             if owner_request_exists:
@@ -774,41 +778,6 @@ def admin_change_role(request, user_id):
         return JsonResponse({'success': False, 'error': str(e)})
 
 
-def custom_login(request):
-    """Custom login view that redirects based on user role"""
-    if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-        
-        user = authenticate(request, username=username, password=password)
-        if user is not None:
-            login(request, user)
-            messages.success(request, f'Welcome back, {user.username}!')
-            
-            # Redirect based on user role
-            try:
-                profile = user.profile
-                print(f"DEBUG: User {user.username} has role: {profile.role}")  # Debug line
-                
-                if profile.role == 'admin':
-                    print("DEBUG: Redirecting to admin dashboard")  # Debug line
-                    return redirect('booking:admin_home')
-                elif profile.role == 'owner':
-                    print("DEBUG: Redirecting to owner dashboard")  # Debug line
-                    return redirect('booking:owner_dashboard_enhanced')
-                else:
-                    print("DEBUG: Redirecting to home page")  # Debug line
-                    return redirect('booking:home')
-            except Exception as e:
-                print(f"DEBUG: Error getting profile: {e}")  # Debug line
-                # If no profile exists, redirect to home
-                return redirect('booking:home')
-        else:
-            messages.error(request, 'Invalid username or password.')
-    
-    return render(request, 'booking/login.html')
-
-
 def resend_otp(request):
     """Resend OTP for signup verification"""
     data = request.session.get("signup_data")
@@ -867,25 +836,52 @@ def owner_signup(request):
     if request.method == "POST":
         form = OwnerSignupForm(request.POST)
         if form.is_valid():
-            # Username and email validation is now handled in the form's clean methods
-            username = form.cleaned_data["username"]
-            email = form.cleaned_data["email"]
+            # Generate username from business name
+            from django.contrib.auth.models import User
+            from .models import OwnerSignupRequest
+            
+            business_name = form.cleaned_data["business_name"]
+            business_email = form.cleaned_data["business_email"]
+            full_name = form.cleaned_data["full_name"]
+            
+            # Generate username from business name
+            base_username = re.sub(r'[^a-z0-9]', '', business_name.lower())[:100]
+            username = base_username
+            counter = 1
+            
+            # Ensure unique username
+            while User.objects.filter(username=username).exists() or OwnerSignupRequest.objects.filter(username=username).exists():
+                username = f"{base_username}_{counter}"
+                counter += 1
+                if counter > 1000:  # Safety limit
+                    username = f"owner_{random.randint(1000, 9999)}"
+                    break
+            
+            # Use business_email as email
+            email = business_email
+            
+            # Construct address from location fields
+            area = form.cleaned_data["area"]
+            city = form.cleaned_data["city"]
+            country = form.cleaned_data["country"]
+            pincode = form.cleaned_data["pincode"]
+            business_address = f"{area}, {city}, {country} - {pincode}"
             
             # Store signup data in session
             request.session["owner_signup_data"] = {
                 "username": username,
-                "full_name": form.cleaned_data["full_name"],
+                "full_name": full_name,
                 "email": email,
-                "phone": form.cleaned_data["phone"],
-                "password": form.cleaned_data["password1"],
-                "business_name": form.cleaned_data["business_name"],
-                "business_address": form.cleaned_data["business_address"],
+                "phone": "",  # No longer collected from user
+                "business_name": business_name,
+                "business_address": business_address,
                 "business_phone": form.cleaned_data["business_phone"],
-                "business_email": form.cleaned_data["business_email"],
-                "city": form.cleaned_data["city"],
-                "area": form.cleaned_data["area"],
-                "pincode": form.cleaned_data["pincode"],
-                "experience_years": form.cleaned_data["experience_years"],
+                "business_email": business_email,
+                "area": area,
+                "city": city,
+                "country": country,
+                "pincode": pincode,
+                "experience_years": 0,  # Default value, not collected from user
                 "description": form.cleaned_data["description"],
             }
             
@@ -1151,9 +1147,9 @@ def turf_gallery(request, turf_id):
     turf = get_object_or_404(Turf, id=turf_id)
     unit_id = request.GET.get('unit_id')
     
-    # Get approved gallery images (images only, not videos)
+    # Get approved gallery media (images and videos)
     from django.db.models import Q
-    gallery_images = (
+    gallery_media = (
         turf.media
         .filter(status=MediaAsset.Status.APPROVED)
         .filter(
@@ -1161,7 +1157,11 @@ def turf_gallery(request, turf_id):
             Q(file__iendswith='.jpeg') |
             Q(file__iendswith='.png') |
             Q(file__iendswith='.gif') |
-            Q(file__iendswith='.webp')
+            Q(file__iendswith='.webp') |
+            Q(file__iendswith='.mp4') |
+            Q(file__iendswith='.webm') |
+            Q(file__iendswith='.mov') |
+            Q(file__iendswith='.m4v')
         )
         .order_by("-uploaded_at")
     )
@@ -1170,17 +1170,21 @@ def turf_gallery(request, turf_id):
     if unit_id and unit_id != 'all':
         try:
             unit = TurfUnit.objects.get(id=unit_id, turf=turf)
-            gallery_images = gallery_images.filter(unit=unit)
+            gallery_media = gallery_media.filter(unit=unit)
         except TurfUnit.DoesNotExist:
             pass  # Show all images if unit not found
+    
+    # Get the referer to determine where user came from
+    referer = request.META.get('HTTP_REFERER', '')
     
     return render(
         request,
         "booking/turf_gallery.html",
         {
             "turf": turf,
-            "gallery_images": gallery_images,
+            "gallery_media": gallery_media,
             "selected_unit_id": unit_id,
+            "referer": referer,
         },
     )
 
@@ -1253,14 +1257,18 @@ def admin_gallery_edit(request, turf_id):
     """
     turf = get_object_or_404(Turf, id=turf_id)
     
-    # Get all gallery images for this turf
+    # Get all gallery media for this turf
     from django.db.models import Q
     gallery_images = turf.media.filter(
         Q(file__iendswith='.jpg') |
         Q(file__iendswith='.jpeg') |
         Q(file__iendswith='.png') |
         Q(file__iendswith='.gif') |
-        Q(file__iendswith='.webp')
+        Q(file__iendswith='.webp') |
+        Q(file__iendswith='.mp4') |
+        Q(file__iendswith='.webm') |
+        Q(file__iendswith='.mov') |
+        Q(file__iendswith='.m4v')
     ).order_by("-uploaded_at")
     
     if request.method == 'POST':
@@ -1290,9 +1298,9 @@ def admin_gallery_edit(request, turf_id):
             if files:
                 uploaded_count = 0
                 for file in files:
-                    # Validate file type
-                    if file.content_type.startswith('image/'):
-                        media_asset = MediaAsset.objects.create(
+                    # Validate file type (images and videos)
+                    if file.content_type.startswith('image/') or file.content_type.startswith('video/'):
+                        MediaAsset.objects.create(
                             turf=turf,
                             unit=selected_unit,
                             uploaded_by=request.user,
@@ -1304,11 +1312,11 @@ def admin_gallery_edit(request, turf_id):
                 
                 if uploaded_count > 0:
                     unit_name = selected_unit.name if selected_unit else "general gallery"
-                    messages.success(request, f'Successfully uploaded {uploaded_count} image(s) to {unit_name}.')
+                    messages.success(request, f'Successfully uploaded {uploaded_count} file(s) to {unit_name}.')
                 else:
-                    messages.error(request, 'No valid images were uploaded.')
+                    messages.error(request, 'No valid media files were uploaded.')
             else:
-                messages.error(request, 'Please select at least one image to upload.')
+                messages.error(request, 'Please select at least one file to upload.')
                 
         elif action == 'delete':
             # Handle image/video deletion
@@ -1406,14 +1414,18 @@ def owner_gallery_edit(request, turf_id):
         messages.error(request, 'You do not have permission to edit this turf\'s gallery.')
         return redirect('booking:turf_info', turf_id=turf.id)
     
-    # Get all gallery images for this turf
+    # Get all gallery media for this turf
     from django.db.models import Q
     gallery_images = turf.media.filter(
         Q(file__iendswith='.jpg') |
         Q(file__iendswith='.jpeg') |
         Q(file__iendswith='.png') |
         Q(file__iendswith='.gif') |
-        Q(file__iendswith='.webp')
+        Q(file__iendswith='.webp') |
+        Q(file__iendswith='.mp4') |
+        Q(file__iendswith='.webm') |
+        Q(file__iendswith='.mov') |
+        Q(file__iendswith='.m4v')
     ).order_by("-uploaded_at")
     
     if request.method == 'POST':
@@ -1443,9 +1455,9 @@ def owner_gallery_edit(request, turf_id):
             if files:
                 uploaded_count = 0
                 for file in files:
-                    # Validate file type
-                    if file.content_type.startswith('image/'):
-                        media_asset = MediaAsset.objects.create(
+                    # Validate file type (images and videos)
+                    if file.content_type.startswith('image/') or file.content_type.startswith('video/'):
+                        MediaAsset.objects.create(
                             turf=turf,
                             unit=selected_unit,
                             uploaded_by=request.user,
@@ -1457,11 +1469,11 @@ def owner_gallery_edit(request, turf_id):
                 
                 if uploaded_count > 0:
                     unit_name = selected_unit.name if selected_unit else "general gallery"
-                    messages.success(request, f'Successfully uploaded {uploaded_count} image(s) to {unit_name}.')
+                    messages.success(request, f'Successfully uploaded {uploaded_count} file(s) to {unit_name}.')
                 else:
-                    messages.error(request, 'No valid images were uploaded.')
+                    messages.error(request, 'No valid media files were uploaded.')
             else:
-                messages.error(request, 'Please select at least one image to upload.')
+                messages.error(request, 'Please select at least one file to upload.')
                 
         elif action == 'delete':
             # Handle image/video deletion
@@ -2703,7 +2715,7 @@ def razorpay_create_order(request):
                 'key_id': keys['key_id'],
                 'order_id': result['order_id'],
                 'amount': result['amount'],
-                'name': 'BookNJoy - Premium Turf Booking',
+                'name': 'BookNJoy - Book, Play, Enjoy & Repeat',
                 'description': description,
                 'prefill': {
                     'name': f'{request.user.first_name} {request.user.last_name}',
@@ -3122,6 +3134,179 @@ def my_bookings(request):
         import traceback
         traceback.print_exc()
         messages.error(request, f'Error loading bookings: {str(e)}')
+        return redirect('booking:home')
+
+def update_email_only(request):
+    """Handle AJAX email-only update
+    
+    Updates only the user's email address and refreshes the session.
+    This function is called via AJAX from the profile page's "Update Email Only" button.
+    """
+    # Ensure user is authenticated
+    if not request.user.is_authenticated:
+        from django.http import JsonResponse
+        return JsonResponse({'success': False, 'message': 'Please login to update your email'}, status=401)
+    
+    user = request.user
+    
+    from django.contrib.auth import login
+    from django.http import JsonResponse
+    import traceback
+    
+    new_email = request.POST.get('email', '').strip()
+    print(f"DEBUG: Received email update request for user {user.username}, new email: '{new_email}'")
+    
+    if not new_email:
+        return JsonResponse({'success': False, 'message': 'Email is required'}, status=400)
+    
+    # Validate email
+    from django.core.validators import validate_email
+    from django.core.exceptions import ValidationError
+    try:
+        validate_email(new_email)
+    except ValidationError as e:
+        return JsonResponse({'success': False, 'message': 'Please enter a valid email address'}, status=400)
+    
+    # Check if email already exists
+    if User.objects.filter(email=new_email).exclude(id=user.id).exists():
+        return JsonResponse({'success': False, 'message': 'This email is already in use'}, status=400)
+    
+    # Check if email is the same as current email
+    if new_email == user.email:
+        return JsonResponse({'success': False, 'message': 'This is already your current email address'}, status=400)
+    
+    try:
+        old_email = user.email
+        
+        # Save the current user's backend before updating
+        user_backend = getattr(user, 'backend', None)
+        if not user_backend:
+            # Use the first configured backend
+            from django.conf import settings
+            if settings.AUTHENTICATION_BACKENDS:
+                user_backend = settings.AUTHENTICATION_BACKENDS[0]
+            else:
+                user_backend = 'django.contrib.auth.backends.ModelBackend'
+        
+        # Update email in database
+        user.email = new_email
+        user.save(update_fields=['email'])
+        
+        # Reload user from database
+        user = User.objects.get(id=user.id)
+        
+        # Set the backend attribute on the user
+        user.backend = user_backend
+        
+        # IMPORTANT: Re-authenticate to update session with new email
+        login(request, user, backend=user_backend)
+        
+        return JsonResponse({
+            'success': True,
+            'message': f'Email updated successfully from {old_email} to {new_email}!',
+            'new_email': new_email
+        })
+        
+    except Exception as e:
+        print(f"ERROR in update_email_only: {str(e)}")
+        print(traceback.format_exc())
+        return JsonResponse({'success': False, 'message': f'Error updating email: {str(e)}'}, status=500)
+
+
+@login_required
+def profile_update(request):
+    """Profile page for updating email and password
+    
+    IMPORTANT AUTHENTICATION NOTES:
+    - When password is updated: Old password is invalidated immediately via set_password()
+    - User is logged out and re-authenticated to ensure all old sessions are terminated
+    - New credentials are required for all future logins
+    - Old password will NOT work after this update
+    
+    - When email is updated: User model is updated with new email
+    - Session is refreshed to reflect new user data
+    - Both old and new email may work for authentication until full logout
+    """
+    user = request.user
+    password_changed = False
+    email_changed = False
+    
+    try:
+        if request.method == 'POST':
+            # Check if this is an email-only update via AJAX
+            if request.POST.get('update_type') == 'email_only':
+                return update_email_only(request)
+            
+            form = ProfileUpdateForm(request.POST, user=user)
+            if form.is_valid():
+                email = form.cleaned_data.get('email')
+                new_password = form.cleaned_data.get('new_password')
+                
+                # Update email if changed
+                if email and email != user.email:
+                    old_email = user.email
+                    # Update email in database
+                    user.email = email
+                    user.save(update_fields=['email'])
+                    
+                    # Reload user from database to ensure we have the latest data
+                    user = User.objects.get(id=user.id)
+                    
+                    email_changed = True
+                    messages.success(request, f'Email updated successfully from {old_email} to {email}!')
+                
+                # Update password if provided
+                if new_password:
+                    # Set the new password (this invalidates the old password)
+                    user.set_password(new_password)
+                    user.save()
+                    password_changed = True
+                    
+                    # IMPORTANT: After changing password, we must re-authenticate
+                    # Logout the current session to invalidate it
+                    from django.contrib.auth import logout, authenticate, login
+                    logout(request)
+                    
+                    # Reload the user from database to ensure latest data
+                    user = User.objects.get(id=user.id)
+                    
+                    # Re-authenticate with new credentials - try username first, then email
+                    auth_user = authenticate(request, username=user.username, password=new_password)
+                    
+                    # If that fails, try with email
+                    if not auth_user:
+                        auth_user = authenticate(request, username=user.email, password=new_password)
+                    
+                    if auth_user:
+                        login(request, auth_user, backend='booking.auth_backends.EmailOrUsernameModelBackend')
+                        messages.success(request, 'Password updated successfully! You have been re-authenticated with your new password. You can now login with your username or email using the new password.')
+                    else:
+                        # Fallback: Direct login with the user object
+                        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                        messages.success(request, 'Password updated successfully! You can now login with your username or email using the new password.')
+                
+                # If only email changed (no password change), re-authenticate to update session
+                if email_changed and not password_changed:
+                    # IMPORTANT: Re-authenticate to update the session with new email
+                    from django.contrib.auth import login
+                    # Force login to update session with new email
+                    login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                    messages.info(request, 'Email updated successfully! Your session has been refreshed with your new email address.')
+                
+                # Redirect to avoid resubmission
+                return redirect('booking:profile_update')
+        else:
+            initial_email = user.email if user.email else ''
+            form = ProfileUpdateForm(initial={'email': initial_email}, user=user)
+        
+        return render(request, 'booking/profile.html', {
+            'form': form,
+            'user': user
+        })
+    except Exception as e:
+        messages.error(request, f'An error occurred: {str(e)}')
+        import traceback
+        print(f"Profile update error: {traceback.format_exc()}")
         return redirect('booking:home')
 
 @login_required
@@ -7304,7 +7489,10 @@ def login_with_otp(request):
                 user = User.objects.get(email=email)
                 # Generate OTP
                 otp = ''.join([str(random.randint(0, 9)) for _ in range(6)])
-                LoginOtpToken.objects.create(user=user, otp=otp)
+                LoginOtpToken.objects.create(email=user.email, code=otp)
+                
+                # Store email in session for verification step
+                request.session['otp_email'] = email
                 
                 # Send OTP email
                 try:
@@ -7331,29 +7519,37 @@ def login_with_otp(request):
 
 def login_otp_verify(request):
     """Login with OTP - step 2: verify OTP"""
+    # Get email from session
+    email = request.session.get('otp_email')
+    
+    if not email:
+        messages.error(request, 'Session expired. Please start over.')
+        return redirect('booking:login_with_otp')
+    
     if request.method == 'POST':
         form = LoginOtpVerifyForm(request.POST)
         if form.is_valid():
-            email = form.cleaned_data['email']
-            otp = form.cleaned_data['otp']
+            otp = form.cleaned_data['code']
             
             try:
                 user = User.objects.get(email=email)
                 # Verify OTP
                 otp_token = LoginOtpToken.objects.filter(
-                    user=user,
-                    otp=otp,
-                    used=False,
+                    email=email,
+                    code=otp,
                     created_at__gte=timezone.now() - timedelta(minutes=10)
                 ).first()
                 
-                if otp_token:
-                    # Mark OTP as used
-                    otp_token.used = True
-                    otp_token.save()
+                if otp_token and not otp_token.is_expired():
+                    # Delete the used OTP token
+                    otp_token.delete()
                     
-                    # Login user
-                    login(request, user)
+                    # Clear session
+                    if 'otp_email' in request.session:
+                        del request.session['otp_email']
+                    
+                    # Login user with backend
+                    login(request, user, backend='django.contrib.auth.backends.ModelBackend')
                     messages.success(request, 'Login successful!')
                     
                     # Redirect based on user role
@@ -7374,11 +7570,14 @@ def login_otp_verify(request):
                     
             except User.DoesNotExist:
                 messages.error(request, 'No user found with this email.')
-                return redirect('booking:login_otp_verify')
+                # Clear session on error
+                if 'otp_email' in request.session:
+                    del request.session['otp_email']
+                return redirect('booking:login_with_otp')
     else:
         form = LoginOtpVerifyForm()
     
-    return render(request, 'booking/login_otp_verify.html', {'form': form})
+    return render(request, 'booking/login_otp_verify.html', {'form': form, 'email': email})
 
 # Removed duplicate function - using the OTP-based one below
 
@@ -7455,6 +7654,127 @@ def unit_slots(request, unit_id):
         current_time = now.time()
         current_date = now.date()
         
+        # If no slots exist for the selected date and it's in the future (within 90 days), auto-create them
+        existing_slots_count = Slot.objects.filter(
+            unit=unit,
+            date=selected_date
+        ).count()
+        
+        # Auto-create slots if they don't exist for today or future dates (within 90 days)
+        days_ahead = (selected_date - current_date).days
+        if existing_slots_count == 0 and days_ahead >= 0 and days_ahead <= 90:
+            print(f"DEBUG: No slots found for {selected_date}, auto-creating slots...")
+            try:
+                # Use the bulk slots creation logic to create slots
+                from datetime import time as time_type
+                
+                # Get pricing information for the unit
+                is_weekend = selected_date.weekday() >= 5
+                day_type_str = 'weekend' if is_weekend else 'weekday'
+                
+                # Try to get or create DayType (Session is already imported at top of file)
+                try:
+                    if is_weekend:
+                        day_type = DayType.objects.get_or_create(name='Weekend')[0]
+                    else:
+                        day_type = DayType.objects.get_or_create(name='Weekday')[0]
+                except:
+                    day_type = None
+                
+                # Create slots for this unit on this date
+                from decimal import Decimal
+                slots_created = 0
+                
+                # Check if this unit has existing slots to determine the schedule
+                # Get slots from the most recent date that has slots for this unit
+                reference_date = Slot.objects.filter(
+                    unit=unit
+                ).exclude(date=selected_date).values_list('date', flat=True).distinct().order_by('-date').first()
+                
+                if reference_date:
+                    # Get all slots from the reference date to copy the full schedule
+                    reference_slots = Slot.objects.filter(
+                        unit=unit,
+                        date=reference_date
+                    ).order_by('start_time')
+                    
+                    # Use the same time slots as existing slots for this unit
+                    for ref_slot in reference_slots:
+                        try:
+                            session = detect_session_for_time(ref_slot.start_time) if ref_slot.session else None
+                            
+                            # Calculate price using pricing matrix
+                            price = PricingMatrix.get_price_by_time_and_day(unit, ref_slot.start_time, selected_date)
+                            if not price:
+                                price = ref_slot.price if ref_slot.price else Decimal('1000.00')
+                            
+                            slot, created = Slot.objects.get_or_create(
+                                turf=unit.turf,
+                                unit=unit,
+                                date=selected_date,
+                                start_time=ref_slot.start_time,
+                                defaults={
+                                    'end_time': ref_slot.end_time,
+                                    'session': session,
+                                    'day_type': day_type,
+                                    'price': price,
+                                    'is_booked': False
+                                }
+                            )
+                            if created:
+                                slots_created += 1
+                        except Exception as e:
+                            print(f"DEBUG: Error creating slot {ref_slot.start_time}: {e}")
+                            continue
+                    
+                    if slots_created > 0:
+                        print(f"DEBUG: Auto-created {slots_created} slots for {selected_date}")
+                
+                if slots_created == 0:
+                    # No reference slots, check if there's a pricing matrix to determine schedule
+                    pricing_entries = PricingMatrix.objects.filter(unit=unit, is_active=True).select_related('session')
+                    
+                    if pricing_entries.exists():
+                        for pricing in pricing_entries:
+                            try:
+                                # Create a slot based on the session from pricing
+                                session = pricing.session
+                                if not session:
+                                    continue
+                                
+                                # Get start and end times from session
+                                start_time = session.start_time
+                                end_time = session.end_time
+                                
+                                # Use the price from pricing matrix or a default
+                                price = pricing.price if hasattr(pricing, 'price') else Decimal('1000.00')
+                                
+                                slot, created = Slot.objects.get_or_create(
+                                    turf=unit.turf,
+                                    unit=unit,
+                                    date=selected_date,
+                                    start_time=start_time,
+                                    defaults={
+                                        'end_time': end_time,
+                                        'session': session,
+                                        'day_type': day_type,
+                                        'price': price,
+                                        'is_booked': False
+                                    }
+                                )
+                                if created:
+                                    slots_created += 1
+                            except Exception as e:
+                                print(f"DEBUG: Error creating slot from pricing: {e}")
+                                continue
+                        
+                        if slots_created > 0:
+                            print(f"DEBUG: Auto-created {slots_created} slots for {selected_date} from pricing matrix")
+            except Exception as e:
+                print(f"DEBUG: Error auto-creating slots: {e}")
+                import traceback
+                traceback.print_exc()
+        
         # If selected date is today, filter slots to show only current time onwards
         if selected_date == current_date:
             # Get all slots for today first
@@ -7463,19 +7783,19 @@ def unit_slots(request, unit_id):
                 date=selected_date
             ).select_related('session', 'day_type').order_by('start_time')
             
-            # Filter slots to show only future slots (strict filtering)
+            # Filter slots to show only upcoming slots (slots that haven't started yet)
             filtered_slots = []
             for slot in all_slots:
-                # Create datetime for slot start time
+                # Create datetime for slot start time (timezone-aware)
                 slot_datetime = timezone.datetime.combine(selected_date, slot.start_time)
                 slot_datetime = timezone.make_aware(slot_datetime)
                 
-                # Only include slots that are AFTER current time (not equal to)
-                # This ensures past slots are completely hidden
+                # Only include slots that start AFTER current time (upcoming slots)
+                # Slots that have already started or passed are hidden
                 if slot_datetime > now:
                     filtered_slots.append(slot)
                 else:
-                    print(f"DEBUG: HIDING slot {slot.start_time} because it's in the past (current: {now.time()})")
+                    print(f"DEBUG: HIDING slot {slot.start_time} because it's in the past or has already started (current: {now.time()}, slot: {slot.start_time})")
             
             # Convert back to queryset-like behavior
             all_slots = filtered_slots
@@ -7678,7 +7998,7 @@ def unit_slots(request, unit_id):
             for slot in all_slots[:5]:  # Show first 5 slots for debugging
                 slot_dt = timezone.datetime.combine(selected_date, slot.start_time)
                 slot_dt = timezone.make_aware(slot_dt)
-                print(f"DEBUG: Slot {slot.start_time} - {'SHOWN' if slot_dt >= now else 'HIDDEN'}")
+                print(f"DEBUG: Slot {slot.start_time} - {'SHOWN' if slot_dt > now else 'HIDDEN'}")
         
         context = {
             'unit': unit,
@@ -8365,6 +8685,50 @@ def forgot_password(request):
     return render(request, 'booking/forgot_password.html')
 
 
+@login_required
+def profile_forgot_password(request):
+    """Send OTP to logged-in user's email for password reset from profile page"""
+    user = request.user
+    email = user.email
+    
+    try:
+        # Generate OTP
+        from .models import PasswordResetOTP
+        otp_obj = PasswordResetOTP.generate_otp(email)
+        
+        # Send OTP email
+        subject = 'Password Reset OTP - BookNJoy'
+        
+        # Render HTML email template
+        from django.template.loader import render_to_string
+        html_message = render_to_string('booking/emails/forgot_password_otp.html', {
+            'user_name': user.get_full_name() or user.username,
+            'otp_code': otp_obj.otp_code,
+        })
+        
+        # Render plain text email template
+        text_message = render_to_string('booking/emails/forgot_password_otp.txt', {
+            'user_name': user.get_full_name() or user.username,
+            'otp_code': otp_obj.otp_code,
+        })
+        
+        send_mail(
+            subject,
+            text_message,
+            settings.DEFAULT_FROM_EMAIL,
+            [email],
+            fail_silently=False,
+            html_message=html_message,
+        )
+        
+        messages.success(request, f'OTP sent to {email}. Please check your email.')
+        return redirect('booking:verify_otp', email=email)
+        
+    except Exception as e:
+        messages.error(request, 'Failed to send OTP. Please try again.')
+        return redirect('booking:profile_update')
+
+
 def verify_otp(request, email):
     """Verify OTP and reset password"""
     if request.method == 'POST':
@@ -8445,16 +8809,36 @@ def verify_otp(request, email):
                     messages.error(request, 'Please verify OTP first.')
                     return render(request, 'booking/verify_otp.html', {'email': email, 'step': 'verify'})
                 
-                # Update user password
+                # Update user password - this INVALIDATES the old password
                 user = User.objects.get(email=email)
                 user.set_password(new_password)
                 user.save()
                 
+                # IMPORTANT: Old password is now invalid. New password is required for all future logins.
+                
                 # Delete the used OTP
                 otp_obj.delete()
                 
-                messages.success(request, 'Password updated successfully! You can now login with your new password.')
-                return redirect('login')
+                # Check if user is currently logged in (from profile page)
+                # If so, re-login them with new password and redirect to profile
+                if request.user.is_authenticated and request.user.email == email:
+                    from django.contrib.auth import login, logout
+                    # Logout old session to ensure fresh authentication with new password
+                    logout(request)
+                    # Re-authenticate with new password
+                    auth_user = authenticate(request, username=user.username, password=new_password)
+                    if auth_user:
+                        login(request, auth_user, backend='booking.auth_backends.EmailOrUsernameModelBackend')
+                        messages.success(request, 'Password updated successfully! Your old password no longer works. You have been re-authenticated.')
+                        return redirect('booking:profile_update')
+                    else:
+                        # Fallback: login with user object
+                        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                        messages.success(request, 'Password updated successfully! Your old password no longer works.')
+                        return redirect('booking:profile_update')
+                else:
+                    messages.success(request, 'Password updated successfully! Your old password no longer works. You can now login with your new password.')
+                    return redirect('login')
                 
             except User.DoesNotExist:
                 messages.error(request, 'User not found')
@@ -8466,7 +8850,7 @@ def verify_otp(request, email):
 def admin_promo_codes(request):
     """Admin view for managing promo codes"""
     if not request.user.is_authenticated or not request.user.is_superuser:
-        return redirect('booking:custom_login')
+        return redirect('login')
     
     # Get all promo codes
     promo_codes = PromoCode.objects.all().order_by('-created_at')
@@ -8504,7 +8888,7 @@ def test_promo_codes(request):
 def admin_advance_payment(request):
     """Admin view for managing advance payment percentages"""
     if not request.user.is_authenticated or not request.user.is_superuser:
-        return redirect('booking:custom_login')
+        return redirect('login')
     
     # Get all advance payment percentages
     advance_payments = AdvancePaymentPercentage.objects.all().order_by('-created_at')

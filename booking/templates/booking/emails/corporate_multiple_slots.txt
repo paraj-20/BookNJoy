@@ -80,7 +80,7 @@ TERMS & CONDITIONS:
 • All {{ bookings|length }} slots are confirmed and ready
 
 ---
-BookNJoy - Premium Turf Booking Platform
+BookNJoy - Book, Play, Enjoy & Repeat
 Website: www.booknjoy.co.in
 Email: booknjoyhelp9@gmail.com
 Phone: +91-9876543210

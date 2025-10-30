@@ -249,16 +249,7 @@ class ResetPasswordForm(forms.Form):
 
 # --- Owner Signup Forms ---
 class OwnerSignupForm(forms.Form):
-    # Basic user info
-    username = forms.CharField(
-        max_length=150, 
-        label='Username',
-        widget=forms.TextInput(attrs={
-            'class': 'w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
-            'placeholder': 'Choose a unique username',
-            'autocomplete': 'username'
-        })
-    )
+    # Business details
     full_name = forms.CharField(
         max_length=150, 
         label='Full Name',
@@ -268,42 +259,6 @@ class OwnerSignupForm(forms.Form):
             'autocomplete': 'name'
         })
     )
-    email = forms.EmailField(
-        label='Email',
-        widget=forms.EmailInput(attrs={
-            'class': 'w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
-            'placeholder': 'Enter your email address',
-            'autocomplete': 'email'
-        })
-    )
-    phone = forms.CharField(
-        max_length=15, 
-        label='Phone Number',
-        required=False,
-        widget=forms.TextInput(attrs={
-            'class': 'w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
-            'placeholder': 'Enter your phone number (optional)',
-            'autocomplete': 'tel'
-        })
-    )
-    password1 = forms.CharField(
-        widget=forms.PasswordInput(attrs={
-            'class': 'w-full pl-10 pr-12 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
-            'placeholder': 'Create a strong password',
-            'autocomplete': 'new-password'
-        }), 
-        label='Password'
-    )
-    password2 = forms.CharField(
-        widget=forms.PasswordInput(attrs={
-            'class': 'w-full pl-10 pr-12 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
-            'placeholder': 'Confirm your password',
-            'autocomplete': 'new-password'
-        }), 
-        label='Confirm Password'
-    )
-    
-    # Business details
     business_name = forms.CharField(
         max_length=200, 
         label='Turf Name',
@@ -311,14 +266,6 @@ class OwnerSignupForm(forms.Form):
             'class': 'w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
             'placeholder': 'Enter your turf name',
             'autocomplete': 'organization'
-        })
-    )
-    business_address = forms.CharField(
-        label='Address',
-        widget=forms.Textarea(attrs={
-            'class': 'w-full pl-4 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
-            'placeholder': 'Enter your complete address',
-            'rows': 3
         })
     )
     business_phone = forms.CharField(
@@ -340,6 +287,16 @@ class OwnerSignupForm(forms.Form):
     )
     
     # Location details
+    area = forms.CharField(
+        max_length=100,
+        label='Area',
+        required=True,
+        widget=forms.TextInput(attrs={
+            'class': 'w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
+            'placeholder': 'Enter area/locality name',
+            'autocomplete': 'address-level1'
+        })
+    )
     city = forms.CharField(
         max_length=100,
         label='City',
@@ -350,14 +307,14 @@ class OwnerSignupForm(forms.Form):
             'autocomplete': 'address-level2'
         })
     )
-    area = forms.CharField(
+    country = forms.CharField(
         max_length=100,
-        label='Area',
+        label='Country',
         required=True,
         widget=forms.TextInput(attrs={
             'class': 'w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
-            'placeholder': 'Enter area/locality name',
-            'autocomplete': 'address-level1'
+            'placeholder': 'Enter country name',
+            'autocomplete': 'country-name'
         })
     )
     pincode = forms.CharField(
@@ -372,16 +329,6 @@ class OwnerSignupForm(forms.Form):
     )
     
     # Additional info
-    experience_years = forms.IntegerField(
-        label='Years of Experience',
-        min_value=0,
-        max_value=50,
-        initial=0,
-        widget=forms.NumberInput(attrs={
-            'class': 'w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
-            'placeholder': 'Years of experience in turf business'
-        })
-    )
     description = forms.CharField(
         label='Business Description',
         required=False,
@@ -394,39 +341,7 @@ class OwnerSignupForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        password1 = cleaned_data.get('password1')
-        password2 = cleaned_data.get('password2')
-        
-        if password1 and password2:
-            if password1 != password2:
-                raise forms.ValidationError("Passwords don't match")
-            if len(password1) < 8:
-                raise forms.ValidationError("Password must be at least 8 characters long")
-        
-        # Check if username already exists
-        username = cleaned_data.get('username')
-        if username:
-            from django.contrib.auth.models import User
-            from .models import OwnerSignupRequest
-            
-            if User.objects.filter(username=username).exists():
-                raise forms.ValidationError("This username is already taken. Please choose a different one.")
-            
-            if OwnerSignupRequest.objects.filter(username=username).exists():
-                raise forms.ValidationError("This username already has a pending owner request. Please choose a different one.")
-        
-        # Check if email already exists
-        email = cleaned_data.get('email')
-        if email:
-            from django.contrib.auth.models import User
-            from .models import OwnerSignupRequest
-            
-            if User.objects.filter(email=email).exists():
-                raise forms.ValidationError("This email address is already registered. Please use a different email or try logging in.")
-            
-            if OwnerSignupRequest.objects.filter(email=email).exists():
-                raise forms.ValidationError("This email address already has a pending owner request. Please use a different email.")
-        
+        # Auto-generated fields validation is handled in the view
         return cleaned_data
 
 
@@ -716,3 +631,94 @@ class MediaAssetForm(forms.ModelForm):
                 "placeholder": "Add a short caption",
             }),
         }
+
+
+# --- Profile Update Form ---
+class ProfileUpdateForm(forms.Form):
+    """Form for updating user email and password"""
+    email = forms.EmailField(
+        required=True,
+        widget=forms.EmailInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
+            'placeholder': 'Enter your email'
+        })
+    )
+    current_password = forms.CharField(
+        required=False,
+        widget=forms.PasswordInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
+            'placeholder': 'Enter current password (required for password change)'
+        })
+    )
+    new_password = forms.CharField(
+        required=False,
+        widget=forms.PasswordInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
+            'placeholder': 'Enter new password'
+        }),
+        min_length=8,
+        help_text="Password must be at least 8 characters long"
+    )
+    confirm_password = forms.CharField(
+        required=False,
+        widget=forms.PasswordInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
+            'placeholder': 'Confirm new password'
+        })
+    )
+    
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if email and self.user:
+            # Check if email is being changed
+            if email != self.user.email:
+                # Check if new email already exists
+                User = get_user_model()
+                if User.objects.filter(email=email).exclude(id=self.user.id).exists():
+                    raise forms.ValidationError("This email is already in use.")
+        return email
+    
+    def clean(self):
+        cleaned_data = super().clean()
+        current_password = cleaned_data.get('current_password')
+        new_password = cleaned_data.get('new_password')
+        confirm_password = cleaned_data.get('confirm_password')
+        
+        # If user wants to change password, all password fields are required
+        if new_password or confirm_password or current_password:
+            if not current_password:
+                raise forms.ValidationError({
+                    'current_password': 'Current password is required to change your password.'
+                })
+            if not new_password:
+                raise forms.ValidationError({
+                    'new_password': 'Please enter a new password.'
+                })
+            if not confirm_password:
+                raise forms.ValidationError({
+                    'confirm_password': 'Please confirm your new password.'
+                })
+            
+            # Verify current password
+            if not self.user.check_password(current_password):
+                raise forms.ValidationError({
+                    'current_password': 'Current password is incorrect.'
+                })
+            
+            # Check if passwords match
+            if new_password != confirm_password:
+                raise forms.ValidationError({
+                    'confirm_password': 'Passwords do not match.'
+                })
+            
+            # Check password strength
+            if len(new_password) < 8:
+                raise forms.ValidationError({
+                    'new_password': 'Password must be at least 8 characters long.'
+                })
+        
+        return cleaned_data

@@ -33,7 +33,7 @@ Best regards,
 {{ site_name }} Support Team
 
 ---
-{{ site_name }} - Premium Turf Booking Platform
+{{ site_name }} - Book, Play, Enjoy & Repeat
 Privacy Policy: [link]
 Terms of Service: [link]
 Contact Us: [link]

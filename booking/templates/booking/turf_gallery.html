@@ -71,29 +71,38 @@
       Go Back
     </a>
   {% else %}
-    <a href="{% url 'booking:home' %}" 
+    <!-- Dynamic back button that detects previous page -->
+    <button id="goBackBtn" 
        class="inline-flex items-center px-3 py-2 md:px-6 md:py-3 bg-gray-800 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-gray-700 hover:border-gray-600 text-sm md:text-base">
       <svg class="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
       </svg>
       Go Back
-    </a>
+    </button>
+    <span id="turfInfoUrl" style="display: none;">{% url 'booking:turf_info' turf.id %}</span>
+    <span id="refererUrl" style="display: none;">{{ referer }}</span>
   {% endif %}
 </div>
 
 <!-- Gallery Section -->
 <section class="gallery-section">
   <div class="gallery-container">
-    {% if gallery_images %}
+    {% if gallery_media %}
       <!-- Image Grid -->
       <div class="gallery-grid">
-        {% for image in gallery_images %}
-          <div class="gallery-item" data-index="{{ forloop.counter0 }}" data-unit-id="{{ image.unit.id|default:'all' }}">
-            <img 
-              src="{{ image.file.url }}" 
-              alt="{{ turf.name }} Gallery Image {{ forloop.counter }}"
-              loading="lazy"
-            />
+        {% for media in gallery_media %}
+          <div class="gallery-item" data-index="{{ forloop.counter0 }}" data-unit-id="{{ media.unit.id|default:'all' }}">
+            {% if media.is_video %}
+              <video class="w-full h-full object-cover rounded" autoplay muted loop playsinline preload="metadata">
+                <source src="{{ media.file.url }}" type="video/{{ media.file.url|lower|slice:'-3:' }}">
+              </video>
+            {% else %}
+              <img 
+                src="{{ media.file.url }}" 
+                alt="{{ turf.name }} Gallery Image {{ forloop.counter }}"
+                loading="lazy"
+              />
+            {% endif %}
           </div>
         {% endfor %}
       </div>
@@ -105,8 +114,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
           </svg>
         </div>
-        <h2 class="no-images-title">No Images in Gallery</h2>
-        <p class="no-images-text">This turf doesn't have any gallery images yet.</p>
+        <h2 class="no-images-title">No Media in Gallery</h2>
+        <p class="no-images-text">This turf doesn't have any gallery items yet.</p>
       </div>
     {% endif %}
   </div>
@@ -120,6 +129,7 @@
     <button class="modal-nav modal-next" aria-label="Next image">&#8250;</button>
     <div class="modal-image-container">
       <img id="modalImage" src="" alt="" />
+      <video id="modalVideo" class="hidden" autoplay muted loop playsinline></video>
     </div>
     <div class="modal-counter">
       <span id="currentImage">1</span> / <span id="totalImages">1</span>
@@ -132,6 +142,7 @@
 .courts-dropdown-container {
   position: relative;
   z-index: 1000;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .courts-dropdown-trigger {
@@ -198,6 +209,8 @@
   max-height: 0;
   overflow: hidden;
   transition: all 0.3s ease-in-out;
+  /* Ensure dropdown isn't clipped by parent containers */
+  z-index: 1001;
 }
 
 .courts-dropdown.open {
@@ -298,8 +311,20 @@
 
 /* Mobile responsive */
 @media (max-width: 768px) {
+  /* Ensure the title section and container allow dropdown to escape overflow */
+  section:first-of-type {
+    position: relative;
+    overflow: visible !important;
+  }
+  
+  section:first-of-type .container {
+    position: relative;
+    overflow: visible;
+  }
+  
   .courts-dropdown-container {
     position: relative;
+    z-index: 1001;
   }
   
   .courts-dropdown {
@@ -308,15 +333,34 @@
     right: 0;
     left: auto;
     bottom: auto;
-    max-height: 60vh;
     margin-top: 8px;
+    max-height: 60vh;
     min-width: 180px;
+    max-width: calc(100vw - 2rem);
+    z-index: 1002;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .courts-dropdown.open {
+    /* Ensure dropdown is visible when open on mobile */
+    opacity: 1;
+    visibility: visible;
+    transform: scaleY(1);
   }
   
   .courts-dropdown-trigger {
     min-width: 120px;
     font-size: 12px;
     padding: 10px 12px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  
+  /* Ensure dropdown items are touch-friendly on mobile */
+  .dropdown-item {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 44px; /* Minimum touch target size for accessibility */
   }
 }
 
@@ -433,6 +477,11 @@
   backdrop-filter: blur(5px);
 }
 
+/* Utility: ensure elements can be fully hidden when toggled in JS */
+.hidden {
+  display: none !important;
+}
+
 .modal-content {
   position: relative;
   width: 100%;
@@ -465,6 +514,7 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  object-position: center center;
   border-radius: 10px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   /* Desktop: Ensure image fits within the invisible container */
@@ -474,6 +524,22 @@
   min-height: 0;
   /* Force image to respect container bounds */
   display: block;
+  margin: auto;
+}
+
+.modal-image-container video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  display: block;
+  margin: auto;
 }
 
 /* Modal Controls */
@@ -696,20 +762,53 @@ class CourtsDropdown {
   }
   
   bindEvents() {
-    this.trigger.addEventListener('click', (e) => {
+    // Support both click and touch events for mobile compatibility
+    let touchStartTime = 0;
+    
+    const handleTrigger = (e) => {
+      // Only prevent default for touch events to avoid interference with scrolling
+      if (e.type === 'touchend') {
+        // Prevent click event from firing after touch (300ms delay removal)
+        const touchDuration = Date.now() - touchStartTime;
+        if (touchDuration < 300) {
+          e.preventDefault();
+        }
+      }
       e.stopPropagation();
       this.toggle();
-    });
+    };
     
-    document.addEventListener('click', (e) => {
+    // Track touch start for duration calculation
+    this.trigger.addEventListener('touchstart', (e) => {
+      touchStartTime = Date.now();
+      e.stopPropagation();
+    }, { passive: true });
+    
+    this.trigger.addEventListener('click', handleTrigger);
+    this.trigger.addEventListener('touchend', handleTrigger);
+    
+    // Close dropdown when clicking outside
+    const handleOutsideClick = (e) => {
+      if (!this.dropdown.contains(e.target) && !this.trigger.contains(e.target)) {
+        this.close();
+      }
+    };
+    
+    document.addEventListener('click', handleOutsideClick);
+    document.addEventListener('touchend', (e) => {
+      // Only close if not touching inside the dropdown or trigger
       if (!this.dropdown.contains(e.target) && !this.trigger.contains(e.target)) {
         this.close();
       }
     });
     
-    this.dropdown.addEventListener('click', (e) => {
+    // Prevent dropdown from closing when clicking/touching inside it
+    const handleDropdownClick = (e) => {
       e.stopPropagation();
-    });
+    };
+    
+    this.dropdown.addEventListener('click', handleDropdownClick);
+    this.dropdown.addEventListener('touchend', handleDropdownClick);
   }
   
   setupKeyboardNavigation() {
@@ -784,12 +883,16 @@ class CourtsDropdown {
     const existingItems = this.content.querySelectorAll('.dropdown-item:not([data-unit-id="all"])');
     existingItems.forEach(item => item.remove());
     
-    // Add click handler to "All Courts" button
+    // Add click handler to "All Courts" button (with touch support)
     const allCourtsButton = this.content.querySelector('[data-unit-id="all"]');
     if (allCourtsButton) {
-      allCourtsButton.addEventListener('click', () => {
+      const handleAllCourtsSelect = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         this.selectUnit('all', 'All Courts');
-      });
+      };
+      allCourtsButton.addEventListener('click', handleAllCourtsSelect);
+      allCourtsButton.addEventListener('touchend', handleAllCourtsSelect);
     }
     
     // Add unit items
@@ -805,9 +908,14 @@ class CourtsDropdown {
         <span class="item-label">${unit.name}</span>
       `;
       
-      item.addEventListener('click', () => {
+      const handleItemSelect = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         this.selectUnit(unit.id, unit.name);
-      });
+      };
+      
+      item.addEventListener('click', handleItemSelect);
+      item.addEventListener('touchend', handleItemSelect);
       
       this.content.appendChild(item);
     });
@@ -958,18 +1066,26 @@ document.addEventListener('DOMContentLoaded', function() {
   const totalImagesSpan = document.getElementById('totalImages');
   
   let currentImageIndex = 0;
-  let images = [];
+  let mediaItems = [];
   let touchStartX = 0;
   let touchEndX = 0;
 
   // Initialize gallery
   function initGallery() {
-    images = Array.from(galleryItems).map(item => ({
-      src: item.querySelector('img').src,
-      alt: item.querySelector('img').alt
-    }));
+    mediaItems = Array.from(galleryItems).map(item => {
+      const imgEl = item.querySelector('img');
+      const videoEl = item.querySelector('video');
+      if (imgEl) {
+        return { type: 'image', src: imgEl.src, alt: imgEl.alt || '' };
+      } else if (videoEl) {
+        const sourceEl = videoEl.querySelector('source');
+        const src = sourceEl ? sourceEl.src : (videoEl.currentSrc || videoEl.src);
+        return { type: 'video', src: src };
+      }
+      return null;
+    }).filter(Boolean);
     
-    totalImagesSpan.textContent = images.length;
+    totalImagesSpan.textContent = mediaItems.length;
     
     // Add click event listeners to gallery items
     galleryItems.forEach((item, index) => {
@@ -995,29 +1111,46 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Update modal image
   function updateModalImage() {
-    if (images.length > 0) {
-      modalImage.src = images[currentImageIndex].src;
-      modalImage.alt = images[currentImageIndex].alt;
+    const modalVideo = document.getElementById('modalVideo');
+    if (mediaItems.length > 0) {
+      const item = mediaItems[currentImageIndex];
+      if (item.type === 'image') {
+        modalVideo.classList.add('hidden');
+        modalVideo.pause();
+        modalVideo.removeAttribute('src');
+        modalImage.classList.remove('hidden');
+        modalImage.src = item.src;
+        modalImage.alt = item.alt || '';
+      } else if (item.type === 'video') {
+        modalImage.classList.add('hidden');
+        modalVideo.classList.remove('hidden');
+        modalVideo.src = item.src;
+        modalVideo.load();
+        const playPromise = modalVideo.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {/* ignore autoplay restrictions since muted */});
+        }
+      }
       currentImageSpan.textContent = currentImageIndex + 1;
-      
       // Update navigation button states
-      modalPrev.style.display = images.length > 1 ? 'flex' : 'none';
-      modalNext.style.display = images.length > 1 ? 'flex' : 'none';
+      const multi = mediaItems.length > 1;
+      modalPrev.style.display = multi ? 'flex' : 'none';
+      modalNext.style.display = multi ? 'flex' : 'none';
     }
   }
 
   // Navigate to previous image
   function prevImage() {
-    if (images.length > 1) {
-      currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+    if (mediaItems.length > 1) {
+      currentImageIndex = (currentImageIndex - 1 + mediaItems.length) % mediaItems.length;
       updateModalImage();
     }
   }
 
   // Navigate to next image
   function nextImage() {
-    if (images.length > 1) {
-      currentImageIndex = (currentImageIndex + 1) % images.length;
+    if (mediaItems.length > 1) {
+      currentImageIndex = (currentImageIndex + 1) % mediaItems.length;
       updateModalImage();
     }
   }
@@ -1085,6 +1218,29 @@ document.addEventListener('DOMContentLoaded', function() {
   
   // Initialize courts dropdown
   courtsDropdown = new CourtsDropdown();
+  
+  // Dynamic back button handler
+  const goBackBtn = document.getElementById('goBackBtn');
+  if (goBackBtn) {
+    goBackBtn.addEventListener('click', function() {
+      const refererUrl = document.getElementById('refererUrl').textContent.trim();
+      const turfInfoUrl = document.getElementById('turfInfoUrl').textContent.trim();
+      
+      // Check if there's a valid referer from the same origin
+      if (refererUrl && document.referrer) {
+        // Use browser's back functionality for most cases
+        if (document.referrer && !document.referrer.includes(window.location.href)) {
+          window.history.back();
+        } else {
+          // Fallback to turf info page if no valid referer
+          window.location.href = turfInfoUrl;
+        }
+      } else {
+        // No referer available, go to turf info page
+        window.location.href = turfInfoUrl;
+      }
+    });
+  }
 });
 </script>
 

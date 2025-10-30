@@ -9,8 +9,8 @@ DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 # Allow all Vercel domains, localhost, and mobile access
 ALLOWED_HOSTS = [
     '127.0.0.1',
+    '192.168.252.133',
     'localhost', 
-    '10.252.175.123',
     '0.0.0.0',
     '.vercel.app',  # This allows all Vercel subdomains
     'book-website-zshv.vercel.app',
@@ -37,6 +37,12 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+# Custom Authentication Backends
+AUTHENTICATION_BACKENDS = [
+    'booking.auth_backends.EmailOrUsernameModelBackend',  # Custom backend for email/username auth
+    'django.contrib.auth.backends.ModelBackend',  # Default backend as fallback
 ]
 
 ROOT_URLCONF = 'turfbooking.urls'
@@ -89,7 +95,7 @@ STATICFILES_DIRS = [
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-LOGIN_URL = 'booking:custom_login'
+LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'booking:home'
 LOGOUT_REDIRECT_URL = 'booking:home'
 

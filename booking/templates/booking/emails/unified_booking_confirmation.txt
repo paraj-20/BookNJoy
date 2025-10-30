@@ -156,7 +156,7 @@ Your booking is confirmed and you're all set for a great game!
 {% endif %}
 
 ---
-BookNJoy - Premium Turf Booking Platform
+BookNJoy - Book, Play, Enjoy & Repeat
 Website: www.booknjoy.co.in
 Email: booknjoyhelp9@gmail.com
 

@@ -13,4 +13,4 @@ def require_admin(view_func):
     '''Decorator for views that checks that the user is admin/staff/owner.
     Redirects to the login page if the user isn't authenticated.
     '''
-    return user_passes_test(is_admin, login_url='/login/')(view_func)
+    return user_passes_test(is_admin, login_url='/accounts/login/')(view_func)

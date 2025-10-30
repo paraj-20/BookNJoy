@@ -26,6 +26,33 @@
     width: 100% !important;
   }
 
+  /* Active state for mobile dropdown buttons - match PC styling */
+  #mobile-dropdown-menu .nav-btn.active {
+    background: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    transform: scale(1.02);
+  }
+  
+  #mobile-dropdown-menu .nav-btn.active[data-period="all"] {
+    border-color: rgba(236, 72, 153, 0.8) !important;
+    box-shadow: 0px 6px 40px 0 rgba(236, 72, 153, 0.6) !important;
+  }
+  
+  #mobile-dropdown-menu .nav-btn.active[data-period="morning"] {
+    border-color: rgba(59, 130, 246, 0.8) !important;
+    box-shadow: 0px 6px 40px 0 rgba(59, 130, 246, 0.6) !important;
+  }
+  
+  #mobile-dropdown-menu .nav-btn.active[data-period="afternoon"] {
+    border-color: rgba(251, 191, 36, 0.8) !important;
+    box-shadow: 0px 6px 40px 0 rgba(251, 191, 36, 0.6) !important;
+  }
+  
+  #mobile-dropdown-menu .nav-btn.active[data-period="night"] {
+    border-color: rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 0px 6px 40px 0 rgba(255, 255, 255, 0.6) !important;
+  }
+
 
   /* Mobile responsiveness */
   @media (max-width: 640px) {
@@ -75,13 +102,39 @@
   
   /* Mobile dropdown positioning - only for mobile devices */
   @media (max-width: 767px) {
+    /* Ensure navbar container is positioned for dropdown with high z-index */
+    .navbar-container {
+      position: relative;
+      overflow: visible;
+      z-index: 9999;
+    }
+    
+    /* Ensure nav element allows dropdown to overflow */
+    .navbar-container nav {
+      position: relative;
+      overflow: visible;
+      z-index: 9999;
+    }
+    
     #mobile-dropdown-menu {
       position: absolute;
       top: 100%;
       right: 1rem;
       width: 12rem;
-      z-index: 50;
-      margin-top: 0.125rem;
+      z-index: 10000 !important;
+      margin-top: 0.25rem;
+    }
+    
+    /* Ensure dropdown content is above everything */
+    #mobile-dropdown-menu > div {
+      position: relative;
+      z-index: 10000;
+    }
+    
+    /* Ensure slot container doesn't interfere */
+    .space-y-4 {
+      position: relative;
+      z-index: 1;
     }
   }
   
@@ -334,49 +387,49 @@
                 </svg>
               </button>
             </div>
-          </div>
-        </nav>
       </div>
 
-      <!-- Mobile Dropdown Menu Container (Outside Navbar) -->
-      <div id="mobile-dropdown-menu" class="hidden md:hidden absolute top-full right-4 w-48 z-50 mt-0.5">
-        <div class="bg-white border-2 border-gray-300 rounded-xl shadow-lg p-2 space-y-1">
-          <button class="nav-btn w-full cursor-pointer bg-black/90 border-2 border-double border-pink-400 text-pink-400 px-3 py-2 rounded-xl font-medium group relative overflow-hidden transition-all duration-300 hover:shadow-[0px_6px_40px_0_rgba(236,72,153,.90)]" data-period="all">
+          <!-- Mobile Dropdown Menu Container (Inside Nav Container) -->
+          <div id="mobile-dropdown-menu" class="hidden md:hidden absolute top-full right-0 w-auto min-w-[200px] max-w-[240px] z-[10000] mt-1">
+        <div class="bg-white border border-gray-300 rounded-lg shadow-lg p-0.5 grid grid-cols-2 gap-0.5">
+          <button class="nav-btn cursor-pointer bg-black/90 border border-pink-400 text-pink-400 px-1.5 py-1 rounded text-xs font-medium group relative overflow-hidden transition-all duration-300 hover:shadow-[0px_2px_10px_0_rgba(236,72,153,.80)]" data-period="all">
             <div class="relative z-10">
               <p class="flex items-center justify-center space-x-1">
-                <span class="text-sm">📅</span>
-                <span class="text-sm">All Slots</span>
+                <span class="text-xs">📅</span>
+                <span class="text-xs leading-tight">All</span>
               </p>
             </div>
           </button>
           
-          <button class="nav-btn w-full cursor-pointer bg-black/90 border-2 border-double border-blue-400 text-blue-400 px-3 py-2 rounded-xl font-medium group relative overflow-hidden transition-all duration-300 hover:shadow-[0px_6px_40px_0_rgba(59,130,246,.90)]" data-period="morning">
+          <button class="nav-btn cursor-pointer bg-black/90 border border-blue-400 text-blue-400 px-1.5 py-1 rounded text-xs font-medium group relative overflow-hidden transition-all duration-300 hover:shadow-[0px_2px_10px_0_rgba(59,130,246,.80)]" data-period="morning">
             <div class="relative z-10">
               <p class="flex items-center justify-center space-x-1">
-                <span class="text-sm">🌅</span>
-                <span class="text-sm">Morning</span>
+                <span class="text-xs">🌅</span>
+                <span class="text-xs leading-tight">Morning</span>
               </p>
             </div>
           </button>
           
-          <button class="nav-btn w-full cursor-pointer bg-black/90 border-2 border-double border-yellow-400 text-yellow-400 px-3 py-2 rounded-xl font-medium group relative overflow-hidden transition-all duration-300 hover:shadow-[0px_6px_40px_0_rgba(251,191,36,.90)]" data-period="afternoon">
+          <button class="nav-btn cursor-pointer bg-black/90 border border-yellow-400 text-yellow-400 px-1.5 py-1 rounded text-xs font-medium group relative overflow-hidden transition-all duration-300 hover:shadow-[0px_2px_10px_0_rgba(251,191,36,.80)]" data-period="afternoon">
             <div class="relative z-10">
               <p class="flex items-center justify-center space-x-1">
-                <span class="text-sm">☀️</span>
-                <span class="text-sm">Afternoon</span>
+                <span class="text-xs">☀️</span>
+                <span class="text-xs leading-tight">Afternoon</span>
               </p>
             </div>
           </button>
           
-          <button class="nav-btn w-full cursor-pointer bg-black/90 border-2 border-double border-white text-white px-3 py-2 rounded-xl font-medium group relative overflow-hidden transition-all duration-300 hover:shadow-[0px_6px_40px_0_rgba(255,255,255,.90)]" data-period="night">
+          <button class="nav-btn cursor-pointer bg-black/90 border border-white text-white px-1.5 py-1 rounded text-xs font-medium group relative overflow-hidden transition-all duration-300 hover:shadow-[0px_2px_10px_0_rgba(255,255,255,.80)]" data-period="night">
             <div class="relative z-10">
               <p class="flex items-center justify-center space-x-1">
-                <span class="text-sm">🌙</span>
-                <span class="text-sm">Night</span>
+                <span class="text-xs">🌙</span>
+                <span class="text-xs leading-tight">Night</span>
               </p>
             </div>
           </button>
         </div>
+          </div>
+        </nav>
       </div>
 
       <!-- Time Slot Content Areas -->
@@ -398,8 +451,8 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
                   {% for slot in slots %}
                     {% if slot.start_time.hour >= 6 and slot.start_time.hour < 12 %}
-                      <div class="slot-card bg-white rounded-lg border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                        <div class="{% if slot.is_blocked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
+                      <div class="slot-card bg-white rounded-xl border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                        <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
                           <div class="text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                           <div class="text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                         </div>
@@ -413,7 +466,6 @@
                           </div>
                           <div class="text-center mb-2">
                             <div class="text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
-                            <div class="text-xs text-gray-500">/hr</div>
                           </div>
                           {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
                           <button disabled class="w-full px-2 py-1.5 bg-gray-200 text-gray-400 text-xs font-medium rounded cursor-not-allowed">
@@ -422,11 +474,11 @@
                           {% else %}
                             {% if user.is_authenticated %}
                             <button data-slot-id="{{ slot.id }}" data-start-time="{{ slot.start_time|time:'H:i' }}" data-end-time="{{ slot.end_time|time:'H:i' }}" data-price="{{ slot.price|default:0 }}" data-date="{{ slot.date|date:'Y-m-d' }}" data-unit-name="{{ unit.name }}" data-turf-name="{{ unit.turf.name }}" data-base-price="{{ slot.base_price|default:slot.price|default:0 }}" data-multiplier="{{ slot.multiplier|default:1.0 }}" data-time-slot="{{ slot.time_slot|default:'morning' }}" data-is-weekend="{{ slot.is_weekend|yesno:'true,false' }}"
-                                    class="slot-select-btn w-full px-3 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center">
+                                    class="slot-select-btn inline-flex items-center justify-center w-full px-2 py-0.5 sm:px-3 sm:py-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-xs sm:text-sm leading-none font-semibold rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 z-0">
                               Select
                             </button>
                             {% else %}
-                            <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105">
+                            <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center z-0">
                               Login
                             </a>
                             {% endif %}
@@ -453,8 +505,8 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
                   {% for slot in slots %}
                     {% if slot.start_time.hour >= 12 and slot.start_time.hour < 18 %}
-                      <div class="slot-card bg-white rounded-lg border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                        <div class="{% if slot.is_blocked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
+                      <div class="slot-card bg-white rounded-xl border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                        <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
                           <div class="text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                           <div class="text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                         </div>
@@ -468,7 +520,6 @@
                           </div>
                           <div class="text-center mb-2">
                             <div class="text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
-                            <div class="text-xs text-gray-500">/hr</div>
                           </div>
                           {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
                           <button disabled class="w-full px-2 py-1.5 bg-gray-200 text-gray-400 text-xs font-medium rounded cursor-not-allowed">
@@ -477,11 +528,11 @@
                           {% else %}
                             {% if user.is_authenticated %}
                             <button data-slot-id="{{ slot.id }}" data-start-time="{{ slot.start_time|time:'H:i' }}" data-end-time="{{ slot.end_time|time:'H:i' }}" data-price="{{ slot.price|default:0 }}" data-date="{{ slot.date|date:'Y-m-d' }}" data-unit-name="{{ unit.name }}" data-turf-name="{{ unit.turf.name }}" data-base-price="{{ slot.base_price|default:slot.price|default:0 }}" data-multiplier="{{ slot.multiplier|default:1.0 }}" data-time-slot="{{ slot.time_slot|default:'afternoon' }}" data-is-weekend="{{ slot.is_weekend|yesno:'true,false' }}"
-                                    class="slot-select-btn w-full px-3 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center">
+                                    class="slot-select-btn inline-flex items-center justify-center w-full mt-1 sm:mt-1.5 px-1 py-0.25 sm:px-2 sm:py-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-[9px] sm:text-xs leading-none font-semibold rounded-md sm:rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 z-0">
                               Select
                             </button>
                             {% else %}
-                            <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105">
+                            <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center z-0">
                               Login
                             </a>
                             {% endif %}
@@ -508,8 +559,8 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
                   {% for slot in slots %}
                     {% if slot.start_time.hour >= 18 or slot.start_time.hour < 6 %}
-                      <div class="slot-card bg-white rounded-lg border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                        <div class="{% if slot.is_blocked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
+                      <div class="slot-card bg-white rounded-xl border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                        <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
                           <div class="text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                           <div class="text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                         </div>
@@ -523,7 +574,6 @@
                           </div>
                           <div class="text-center mb-2">
                             <div class="text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
-                            <div class="text-xs text-gray-500">/hr</div>
                           </div>
                           {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
                           <button disabled class="w-full px-2 py-1.5 bg-gray-200 text-gray-400 text-xs font-medium rounded cursor-not-allowed">
@@ -532,11 +582,11 @@
                           {% else %}
                             {% if user.is_authenticated %}
                             <button data-slot-id="{{ slot.id }}" data-start-time="{{ slot.start_time|time:'H:i' }}" data-end-time="{{ slot.end_time|time:'H:i' }}" data-price="{{ slot.price|default:0 }}" data-date="{{ slot.date|date:'Y-m-d' }}" data-unit-name="{{ unit.name }}" data-turf-name="{{ unit.turf.name }}" data-base-price="{{ slot.base_price|default:slot.price|default:0 }}" data-multiplier="{{ slot.multiplier|default:1.0 }}" data-time-slot="{{ slot.time_slot|default:'night' }}" data-is-weekend="{{ slot.is_weekend|yesno:'true,false' }}"
-                                    class="slot-select-btn w-full px-3 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center">
+                                    class="slot-select-btn inline-flex items-center justify-center w-full px-3 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-[11px] sm:text-xs font-semibold rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 z-0">
                               Select
                             </button>
                             {% else %}
-                            <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105">
+                            <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center z-0">
                               Login
                             </a>
                             {% endif %}
@@ -564,8 +614,8 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
               {% for slot in slots %}
                 {% if slot.start_time.hour >= 6 and slot.start_time.hour < 12 %}
-                  <div class="slot-card bg-white rounded-lg border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                    <div class="{% if slot.is_blocked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
+                  <div class="slot-card bg-white rounded-lg border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                    <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
                       <div class="text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                       <div class="text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                     </div>
@@ -579,7 +629,6 @@
                       </div>
                       <div class="text-center mb-2">
                         <div class="text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
-                        <div class="text-xs text-gray-500">/hr</div>
                       </div>
                       {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
                       <button disabled class="w-full px-2 py-1.5 bg-gray-200 text-gray-400 text-xs font-medium rounded cursor-not-allowed">
@@ -588,11 +637,11 @@
                       {% else %}
                         {% if user.is_authenticated %}
                         <button data-slot-id="{{ slot.id }}" data-start-time="{{ slot.start_time|time:'H:i' }}" data-end-time="{{ slot.end_time|time:'H:i' }}" data-price="{{ slot.price|default:0 }}" data-date="{{ slot.date|date:'Y-m-d' }}" data-unit-name="{{ unit.name }}" data-turf-name="{{ unit.turf.name }}" data-base-price="{{ slot.base_price|default:slot.price|default:0 }}" data-multiplier="{{ slot.multiplier|default:1.0 }}" data-time-slot="{{ slot.time_slot|default:'morning' }}" data-is-weekend="{{ slot.is_weekend|yesno:'true,false' }}"
-                                class="slot-select-btn w-full px-3 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center">
+                                class="slot-select-btn inline-flex items-center justify-center w-full mt-1 sm:mt-1.5 px-1 py-0.25 sm:px-2 sm:py-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-[9px] sm:text-xs leading-none font-semibold rounded-md sm:rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 z-0">
                           Select
                         </button>
                         {% else %}
-                        <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105">
+                        <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center">
                           Login
                         </a>
                         {% endif %}
@@ -627,8 +676,8 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
               {% for slot in slots %}
                 {% if slot.start_time.hour >= 12 and slot.start_time.hour < 18 %}
-                  <div class="slot-card bg-white rounded-lg border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                    <div class="{% if slot.is_blocked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
+                  <div class="slot-card bg-white rounded-lg border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                    <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
                       <div class="text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                       <div class="text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                     </div>
@@ -642,7 +691,6 @@
                       </div>
                       <div class="text-center mb-2">
                         <div class="text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
-                        <div class="text-xs text-gray-500">/hr</div>
                       </div>
                       {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
                       <button disabled class="w-full px-2 py-1.5 bg-gray-200 text-gray-400 text-xs font-medium rounded cursor-not-allowed">
@@ -651,11 +699,11 @@
                       {% else %}
                         {% if user.is_authenticated %}
                         <button data-slot-id="{{ slot.id }}" data-start-time="{{ slot.start_time|time:'H:i' }}" data-end-time="{{ slot.end_time|time:'H:i' }}" data-price="{{ slot.price|default:0 }}" data-date="{{ slot.date|date:'Y-m-d' }}" data-unit-name="{{ unit.name }}" data-turf-name="{{ unit.turf.name }}" data-base-price="{{ slot.base_price|default:slot.price|default:0 }}" data-multiplier="{{ slot.multiplier|default:1.0 }}" data-time-slot="{{ slot.time_slot|default:'afternoon' }}" data-is-weekend="{{ slot.is_weekend|yesno:'true,false' }}"
-                                class="slot-select-btn w-full px-3 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center">
+                                class="slot-select-btn inline-flex items-center justify-center w-full mt-1 sm:mt-1.5 px-1 py-0.25 sm:px-2 sm:py-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-[9px] sm:text-xs leading-none font-semibold rounded-md sm:rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 z-0">
                           Select
                         </button>
                         {% else %}
-                        <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105">
+                        <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center">
                           Login
                         </a>
                         {% endif %}
@@ -690,8 +738,8 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
               {% for slot in slots %}
                 {% if slot.start_time.hour >= 18 or slot.start_time.hour < 6 %}
-                  <div class="slot-card bg-white rounded-lg border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                    <div class="{% if slot.is_blocked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
+                  <div class="slot-card bg-white rounded-lg border transition-all duration-200 overflow-hidden hover:shadow-md {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                    <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-2 py-2 text-center">
                       <div class="text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                       <div class="text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                     </div>
@@ -705,7 +753,6 @@
                       </div>
                       <div class="text-center mb-2">
                         <div class="text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
-                        <div class="text-xs text-gray-500">/hr</div>
                       </div>
                       {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
                       <button disabled class="w-full px-2 py-1.5 bg-gray-200 text-gray-400 text-xs font-medium rounded cursor-not-allowed">
@@ -714,11 +761,11 @@
                       {% else %}
                         {% if user.is_authenticated %}
                         <button data-slot-id="{{ slot.id }}" data-start-time="{{ slot.start_time|time:'H:i' }}" data-end-time="{{ slot.end_time|time:'H:i' }}" data-price="{{ slot.price|default:0 }}" data-date="{{ slot.date|date:'Y-m-d' }}" data-unit-name="{{ unit.name }}" data-turf-name="{{ unit.turf.name }}" data-base-price="{{ slot.base_price|default:slot.price|default:0 }}" data-multiplier="{{ slot.multiplier|default:1.0 }}" data-time-slot="{{ slot.time_slot|default:'night' }}" data-is-weekend="{{ slot.is_weekend|yesno:'true,false' }}"
-                                class="slot-select-btn w-full px-3 py-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center">
+                                class="slot-select-btn inline-flex items-center justify-center w-full mt-1 sm:mt-1.5 px-1 py-0.25 sm:px-2 sm:py-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-[9px] sm:text-xs leading-none font-semibold rounded-md sm:rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-300 z-0">
                           Select
                         </button>
                         {% else %}
-                        <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105">
+                        <a href="/accounts/login/?next={% url 'booking:unit_slots' unit.id %}" class="w-full px-2 py-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white text-xs font-medium rounded transition-all duration-200 transform hover:scale-105 flex items-center justify-center">
                           Login
                         </a>
                         {% endif %}
@@ -787,14 +834,29 @@ function initializeNavbar() {
   const allSlotsButton = document.querySelector('.nav-btn[data-period="all"]');
   if (allSlotsButton) {
     allSlotsButton.classList.add('active');
-    document.getElementById('all-slots').style.display = 'block';
+    // Show all slots container and hide individual period containers
+    const allSlotsContainer = document.getElementById('all-slots');
+    if (allSlotsContainer) {
+      allSlotsContainer.style.display = 'block';
+    }
+    // Hide individual period containers
+    ['morning-slots', 'afternoon-slots', 'night-slots'].forEach(id => {
+      const container = document.getElementById(id);
+      if (container) {
+        container.style.display = 'none';
+      }
+    });
     // Initialize mobile display with "All Slots"
     updateMobileSelectedButton('all');
+    // Initialize mobile dropdown active state
+    updateDropdownButtonStates('all');
   }
   
-  // Add click event listeners to navbar buttons
+  // Add click and touch event listeners to navbar buttons
   navButtons.forEach(button => {
-    button.addEventListener('click', function() {
+    let touchStartTime = 0;
+    
+    const handleButtonClick = function() {
       const period = this.getAttribute('data-period');
       
       // Remove active class from all buttons
@@ -803,15 +865,49 @@ function initializeNavbar() {
       // Add active class to clicked button
       this.classList.add('active');
       
-      // Hide all slot containers
+      // Hide all slot containers (this might include both all-slots and individual containers)
       slotContainers.forEach(container => {
+        if (container.id) {
         container.style.display = 'none';
+        }
       });
       
       // Show the selected slot container
+      if (period === 'all') {
+        // Show all slots container
+        const allSlotsContainer = document.getElementById('all-slots');
+        if (allSlotsContainer) {
+          allSlotsContainer.style.display = 'block';
+        }
+        // Hide individual period containers
+        const individualContainers = ['morning-slots', 'afternoon-slots', 'night-slots'];
+        individualContainers.forEach(id => {
+          const container = document.getElementById(id);
+          if (container) {
+            container.style.display = 'none';
+          }
+        });
+      } else {
+        // Hide all slots container
+        const allSlotsContainer = document.getElementById('all-slots');
+        if (allSlotsContainer) {
+          allSlotsContainer.style.display = 'none';
+        }
+        // Show the selected period container
       const targetContainer = document.getElementById(period + '-slots');
       if (targetContainer) {
         targetContainer.style.display = 'block';
+        }
+        // Hide other individual period containers
+        const periods = ['morning', 'afternoon', 'night'];
+        periods.forEach(p => {
+          if (p !== period) {
+            const container = document.getElementById(p + '-slots');
+            if (container) {
+              container.style.display = 'none';
+            }
+          }
+        });
       }
       
       // Update mobile selected button display
@@ -825,17 +921,39 @@ function initializeNavbar() {
       const mobileToggle = document.getElementById('mobile-dropdown-toggle');
       if (mobileDropdown && mobileToggle) {
         mobileDropdown.classList.add('hidden');
-        mobileToggle.querySelector('svg').style.transform = 'rotate(0deg)';
+        const arrow = mobileToggle.querySelector('svg');
+        if (arrow) {
+          arrow.style.transform = 'rotate(0deg)';
+        }
       }
+    };
+    
+    // Track touch start for mobile
+    button.addEventListener('touchstart', function(e) {
+      touchStartTime = Date.now();
+      e.stopPropagation();
+    }, { passive: true });
+    
+    // Support both click and touch
+    button.addEventListener('click', handleButtonClick);
+    button.addEventListener('touchend', function(e) {
+      const touchDuration = Date.now() - touchStartTime;
+      if (touchDuration < 300) {
+        e.preventDefault();
+      }
+      handleButtonClick.call(this);
     });
   });
   
-  // Mobile dropdown toggle functionality
+  // Mobile dropdown toggle functionality with touch support
   const mobileToggle = document.getElementById('mobile-dropdown-toggle');
   const mobileDropdown = document.getElementById('mobile-dropdown-menu');
   
   if (mobileToggle && mobileDropdown) {
-    mobileToggle.addEventListener('click', function(e) {
+    let touchStartTime = 0;
+    
+    const handleToggle = function(e) {
+      e.preventDefault();
       e.stopPropagation(); // Prevent event bubbling
       const isHidden = mobileDropdown.classList.contains('hidden');
       const arrow = this.querySelector('svg');
@@ -847,16 +965,129 @@ function initializeNavbar() {
         mobileDropdown.classList.add('hidden');
         arrow.style.transform = 'rotate(0deg)';
       }
+    };
+    
+    // Track touch start
+    mobileToggle.addEventListener('touchstart', function(e) {
+      touchStartTime = Date.now();
+      e.stopPropagation();
+    }, { passive: true });
+    
+    // Support both click and touch events
+    mobileToggle.addEventListener('click', handleToggle);
+    mobileToggle.addEventListener('touchend', function(e) {
+      const touchDuration = Date.now() - touchStartTime;
+      if (touchDuration < 300) {
+        e.preventDefault();
+      }
+      handleToggle.call(this, e);
     });
     
-    // Close dropdown when clicking outside
-    document.addEventListener('click', function(e) {
+    // Close dropdown when clicking/touching outside
+    const handleOutsideClick = function(e) {
       if (!mobileDropdown.contains(e.target) && !mobileToggle.contains(e.target)) {
         mobileDropdown.classList.add('hidden');
-        mobileToggle.querySelector('svg').style.transform = 'rotate(0deg)';
+        const arrow = mobileToggle.querySelector('svg');
+        if (arrow) {
+          arrow.style.transform = 'rotate(0deg)';
+        }
       }
-    });
+    };
+    
+    document.addEventListener('click', handleOutsideClick);
+    document.addEventListener('touchend', handleOutsideClick);
   }
+  
+  // Ensure mobile dropdown buttons have explicit event handlers
+  const mobileDropdownButtons = document.querySelectorAll('#mobile-dropdown-menu .nav-btn[data-period]');
+  mobileDropdownButtons.forEach(button => {
+    // Check if handler already exists (to avoid duplicates)
+    if (!button.hasAttribute('data-handler-attached')) {
+      button.setAttribute('data-handler-attached', 'true');
+      let touchStartTime = 0;
+      
+      const handleMobileButtonClick = function() {
+        const period = this.getAttribute('data-period');
+        
+        // Use the same handler logic as desktop buttons
+        const allNavButtons = document.querySelectorAll('.nav-btn[data-period]');
+        allNavButtons.forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Hide all slot containers
+        const allContainers = document.querySelectorAll('.slots-container');
+        allContainers.forEach(container => {
+          if (container.id) {
+            container.style.display = 'none';
+          }
+        });
+        
+        // Show the selected slot container
+        if (period === 'all') {
+          const allSlotsContainer = document.getElementById('all-slots');
+          if (allSlotsContainer) {
+            allSlotsContainer.style.display = 'block';
+          }
+          ['morning-slots', 'afternoon-slots', 'night-slots'].forEach(id => {
+            const container = document.getElementById(id);
+            if (container) {
+              container.style.display = 'none';
+            }
+          });
+        } else {
+          const allSlotsContainer = document.getElementById('all-slots');
+          if (allSlotsContainer) {
+            allSlotsContainer.style.display = 'none';
+          }
+          const targetContainer = document.getElementById(period + '-slots');
+          if (targetContainer) {
+            targetContainer.style.display = 'block';
+          }
+          ['morning', 'afternoon', 'night'].forEach(p => {
+            if (p !== period) {
+              const container = document.getElementById(p + '-slots');
+              if (container) {
+                container.style.display = 'none';
+              }
+            }
+          });
+        }
+        
+        // Update mobile selected button display
+        updateMobileSelectedButton(period);
+        
+        // Update dropdown button states
+        updateDropdownButtonStates(period);
+        
+        // Close mobile dropdown after selection
+        const mobileDropdown = document.getElementById('mobile-dropdown-menu');
+        const mobileToggle = document.getElementById('mobile-dropdown-toggle');
+        if (mobileDropdown && mobileToggle) {
+          mobileDropdown.classList.add('hidden');
+          const arrow = mobileToggle.querySelector('svg');
+          if (arrow) {
+            arrow.style.transform = 'rotate(0deg)';
+          }
+        }
+      };
+      
+      // Track touch start
+      button.addEventListener('touchstart', function(e) {
+        touchStartTime = Date.now();
+        e.stopPropagation();
+      }, { passive: true });
+      
+      // Support both click and touch
+      button.addEventListener('click', handleMobileButtonClick);
+      button.addEventListener('touchend', function(e) {
+        const touchDuration = Date.now() - touchStartTime;
+        if (touchDuration < 300) {
+          e.preventDefault();
+        }
+        handleMobileButtonClick.call(this);
+      });
+    }
+  });
 }
 
 // Function to update mobile selected button display
@@ -1160,16 +1391,260 @@ document.addEventListener('DOMContentLoaded', function() {
 /* Mobile responsiveness for new card design */
 @media (max-width: 640px) {
   .slot-card {
-    width: 160px;
-    height: 220px;
+    width: 130px;
+    min-height: 120px;
+    max-height: 140px;
+    border-radius: 0.75rem !important;
   }
   
-  .slot-select-btn {
-    font-size: 10px;
-    padding: 6px 12px;
+  .slot-card > div:first-child {
+    padding: 0.4rem 0.25rem !important;
+  }
+
+}
+
+/* Comprehensive mobile size reductions */
+@media (max-width: 768px) {
+  /* Reduce main container padding */
+  .max-w-7xl {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+  }
+  
+  /* Reduce breadcrumb */
+  .mb-6 {
+    margin-bottom: 0.75rem !important;
+  }
+  
+  /* Compact unit info card */
+  .bg-gradient-to-r.from-blue-600 {
+    padding: 1rem !important;
+  }
+  
+  .bg-gradient-to-r.from-blue-600 h2 {
+    font-size: 1.25rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .bg-gradient-to-r.from-blue-600 p {
+    font-size: 0.75rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .w-16.h-16 {
+    width: 3rem !important;
+    height: 3rem !important;
+  }
+  
+  .text-2xl {
+    font-size: 1.25rem !important;
+  }
+  
+  /* Reduce unit info side card */
+  .bg-white.rounded-2xl.shadow-xl {
+    padding: 0.75rem !important;
+  }
+  
+  .bg-white.rounded-2xl.shadow-xl h3 {
+    font-size: 0.875rem !important;
+  }
+  
+  /* Compact date selection */
+  .bg-white.rounded-2xl.shadow-xl.p-4 {
+    padding: 0.75rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+  
+  .bg-white.rounded-2xl.shadow-xl.p-4 h3 {
+    font-size: 1rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+  
+  .date-btn {
+    padding: 0.5rem 0.75rem !important;
+    min-width: 60px !important;
+  }
+  
+  .date-btn .text-lg {
+    font-size: 1rem !important;
+  }
+  
+  .date-btn .text-xs {
+    font-size: 0.625rem !important;
+  }
+  
+  /* Compact selection summary */
+  .bg-gradient-to-r.from-green-500 {
+    padding: 1rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+  
+  .bg-gradient-to-r.from-green-500 h3 {
+    font-size: 1.25rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .bg-gradient-to-r.from-green-500 p {
+    font-size: 0.75rem !important;
+  }
+  
+  /* Compact navbar */
+  .navbar-container nav {
+    padding: 0.75rem 0.5rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+  
+  .navbar-container nav .text-lg {
+    font-size: 0.875rem !important;
+  }
+  
+  #mobile-dropdown-toggle {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.75rem !important;
+  }
+  
+  /* Compact slot cards with reduced height and rounded corners */
+  .slot-card {
+    padding: 0.25rem !important;
+    border-radius: 1rem !important; /* More rounded corners */
+  }
+  
+  .slot-card > div:first-child {
+    border-radius: 0.875rem 0.875rem 0 0 !important; /* Rounded top */
+    padding: 0.5rem 0.25rem !important;
+  }
+  
+  .slot-card .p-2 {
+    padding: 0.25rem 0.375rem !important;
+  }
+  
+  .slot-card .text-sm {
+    font-size: 0.7rem !important;
+  }
+  
+  .slot-card .text-xs {
+    font-size: 0.6rem !important;
+  }
+  
+  .slot-card button:not(.slot-select-btn),
+  .slot-card a {
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.6rem !important;
+    border-radius: 0.5rem !important;
+  }
+  
+  /* Reduce slot card height */
+  .slot-card {
+    min-height: auto !important;
+    height: auto !important;
+  }
+  
+  .slot-card > div:first-child {
+    min-height: 2.25rem !important;
+  }
+  
+  .slot-card .p-2 {
+    min-height: 3.5rem !important;
     display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 0.25rem !important; /* add breathing room between content and Select button */
+  }
+  
+  /* Remove unnecessary spacing */
+  .slot-card .mb-2 {
+    margin-bottom: 0.25rem !important;
+  }
+  
+  /* Compact slot sections */
+  .mb-8 {
+    margin-bottom: 1rem !important;
+  }
+  
+  .bg-white.rounded-lg {
+    padding: 0.5rem !important;
+  }
+  
+  .bg-white.rounded-lg .px-4.py-3 {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.75rem !important;
+  }
+  
+  /* Reduce grid gaps */
+  .gap-2 {
+    gap: 0.375rem !important;
+  }
+  
+  .gap-8 {
+    gap: 1rem !important;
+  }
+  
+  /* Compact slot time headers */
+  .bg-gradient-to-r.from-yellow-400,
+  .bg-gradient-to-r.from-orange-400,
+  .bg-gradient-to-r.from-indigo-500 {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.75rem !important;
+  }
+  
+  /* Mobile dropdown menu */
+  #mobile-dropdown-menu {
+    right: 0.5rem !important;
+    width: 220px !important;
+    padding: 0.125rem !important;
+    z-index: 10000 !important;
+    margin-top: 0.25rem !important;
+  }
+  
+  #mobile-dropdown-menu > div {
+    padding: 0.125rem !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.125rem !important;
+  }
+  
+  #mobile-dropdown-menu button {
+    padding: 0.25rem 0.125rem !important;
+    font-size: 0.625rem !important;
+    min-height: auto !important;
+  }
+}
+
+/* Extra small mobile devices */
+@media (max-width: 480px) {
+  /* Further reduce sizes */
+  .max-w-7xl {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+  
+  .slot-card {
+    width: 140px !important;
+    height: auto !important;
+    min-height: 120px !important;
+    max-height: 150px !important;
+  }
+  
+  .date-btn {
+    min-width: 50px !important;
+    padding: 0.375rem 0.5rem !important;
+  }
+  
+  .navbar-container nav {
+    padding: 0.5rem !important;
+  }
+  
+  .navbar-container nav .text-lg {
+    font-size: 0.75rem !important;
+  }
+  
+  #mobile-dropdown-toggle {
+    padding: 0.375rem 0.5rem !important;
+    font-size: 0.625rem !important;
   }
 }
 
@@ -1180,6 +1655,17 @@ document.addEventListener('DOMContentLoaded', function() {
   transition: all 0.2s ease-in-out;
 }
 
+#mobile-dropdown-toggle {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#mobile-dropdown-menu button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-height: 44px; /* Minimum touch target */
+}
+
 /* Better visual hierarchy */
 .slot-card .text-sm {
   font-weight: 600;
@@ -1187,6 +1673,70 @@ document.addEventListener('DOMContentLoaded', function() {
 
 .slot-card .text-xs {
   font-weight: 500;
+}
+
+/* Additional compact mobile tweaks specifically for owner/slots */
+@media (max-width: 640px) {
+  /* Show more slots per row to reduce scrolling */
+  .slots-container .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  /* Make selection buttons smaller */
+  .slot-select-btn {
+    padding: 0.25rem 0.375rem !important;
+    font-size: 0.7rem !important;
+    line-height: 1 !important;
+    border-radius: 0.5rem !important;
+  }
+
+  /* Tighten big headings */
+  h2.text-3xl, .text-3xl {
+    font-size: 1.125rem !important;
+  }
+
+  /* Tighten card paddings */
+  .bg-white.rounded-2xl.shadow-xl.p-6 {
+    padding: 0.75rem !important;
+  }
+
+  /* Smaller inputs/buttons in this page */
+  button, input, select {
+    font-size: 0.8rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Ensure cards fit grid cells */
+  .slot-card {
+    width: auto !important;
+  }
+
+  /* Denser grid with tighter gaps */
+  .slots-container .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.25rem !important;
+  }
+
+  /* Compact texts further */
+  .slot-card .text-sm { font-size: 0.65rem !important; }
+  .slot-card .text-xs { font-size: 0.55rem !important; }
+
+  /* Compact general controls */
+  button, input, select {
+    font-size: 0.7rem !important;
+    padding: 0.375rem 0.5rem !important;
+  }
+
+  /* Date buttons slightly smaller */
+  .date-btn { min-width: 46px !important; }
+}
+
+@media (max-width: 360px) {
+  /* Fall back to 2 columns on very narrow screens for readability */
+  .slots-container .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 </style>
 {% endblock %}

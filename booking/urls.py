@@ -35,9 +35,6 @@ urlpatterns = [
     path('owner/signup/', views.owner_signup, name='owner_signup'),
     path('owner/signup/verify/', views.owner_signup_verify, name='owner_signup_verify'),
     
-    # Login
-    path('login/', views.custom_login, name='custom_login'),
-    
     # Login with OTP
     path('login/otp/', views.login_with_otp, name='login_with_otp'),
     path('login/otp/verify/', views.login_otp_verify, name='login_otp_verify'),
@@ -52,6 +49,8 @@ urlpatterns = [
     path('payment/timer/', views.payment_with_timer, name='payment_with_timer'),
     # Removed conflicting admin/owner URLs that conflict with Django admin
     path('my-bookings/', views.my_bookings, name='my_bookings'),
+    path('profile/', views.profile_update, name='profile_update'),
+    path('profile/forgot-password/', views.profile_forgot_password, name='profile_forgot_password'),
     path('seed/', views.seed_data, name='seed_data'),
     path("turf/<int:turf_id>/info/", views.turf_info, name="turf_info"),
     path("turf/<int:turf_id>/gallery/", views.turf_gallery, name="turf_gallery"),
