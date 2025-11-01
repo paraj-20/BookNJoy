@@ -128,13 +128,44 @@
 /* Mobile navigation improvements */
 @media (max-width: 1024px) {
   .mobile-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 40;
-    background: white;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 9999 !important;
+    background: white !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+    width: 100vw !important;
+    display: flex !important;
+    height: auto !important;
+    min-height: 56px !important;
+  }
+  
+  #sidebar-toggle {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 10000 !important;
+    background-color: transparent !important;
+    border: none !important;
+    cursor: pointer !important;
+    padding: 8px !important;
+    margin-right: 8px !important;
+  }
+  
+  #sidebar-toggle svg {
+    width: 24px !important;
+    height: 24px !important;
+    stroke: #374151 !important;
+    stroke-width: 2 !important;
+    display: block !important;
+  }
+  
+  /* Hide admin_base.html's header on mobile */
+  .lg\\:ml-72 > .bg-white.border-b {
+    display: none !important;
   }
 }
 
@@ -142,6 +173,17 @@
 @media (max-width: 1024px) {
   .mobile-content {
     padding-top: 4rem; /* Account for fixed mobile header */
+  }
+  
+  /* Ensure parent containers don't interfere with fixed mobile nav */
+  .min-h-screen.flex {
+    position: relative;
+    overflow-x: hidden;
+  }
+  
+  .flex-1 {
+    position: relative;
+    overflow-x: hidden;
   }
 }
 </style>
@@ -153,14 +195,14 @@
   <!-- Main Content -->
   <div class="flex-1 lg:ml-0">
     <!-- Mobile Header -->
-    <div class="mobile-nav lg:hidden bg-white shadow-sm px-4 py-3 flex items-center justify-between">
-      <button id="sidebar-toggle" class="touch-target text-gray-600 hover:text-gray-900 transition-colors duration-200" onclick="openSidebar()">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+    <div class="mobile-nav lg:hidden bg-white shadow-sm px-4 py-3 flex items-center justify-between" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; width: 100vw;">
+      <button id="sidebar-toggle" type="button" class="touch-target text-gray-700 hover:text-gray-900 transition-colors duration-200 flex items-center justify-center min-w-[44px] min-h-[44px] p-2" aria-label="Toggle sidebar" style="display: flex !important; visibility: visible !important; opacity: 1 !important;">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width: 24px; height: 24px; display: block;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
         </svg>
       </button>
-      <h1 class="text-lg font-semibold text-gray-900">Admin Dashboard</h1>
-      <div class="w-6"></div>
+      <h1 class="text-lg font-semibold text-gray-900 flex-1 text-center">Admin Dashboard</h1>
+      <div class="w-[44px]"></div>
     </div>
     
     <!-- Page Header -->
@@ -1166,39 +1208,122 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- Mobile Sidebar Toggle Script -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+  // Debug: Check if mobile header exists
+  const mobileNav = document.querySelector('.mobile-nav');
   const sidebarToggle = document.getElementById('sidebar-toggle');
   
-  if (sidebarToggle) {
-    sidebarToggle.addEventListener('click', function() {
-      openSidebar();
+  console.log('Mobile navigation debug:', {
+    mobileNav: !!mobileNav,
+    sidebarToggle: !!sidebarToggle,
+    windowWidth: window.innerWidth,
+    isMobile: window.innerWidth < 1024
+  });
+  
+  if (mobileNav) {
+    console.log('Mobile nav computed styles:', {
+      display: window.getComputedStyle(mobileNav).display,
+      visibility: window.getComputedStyle(mobileNav).visibility,
+      opacity: window.getComputedStyle(mobileNav).opacity,
+      zIndex: window.getComputedStyle(mobileNav).zIndex,
+      position: window.getComputedStyle(mobileNav).position,
+      top: window.getComputedStyle(mobileNav).top
     });
+  }
+  
+  if (sidebarToggle) {
+    console.log('Sidebar toggle computed styles:', {
+      display: window.getComputedStyle(sidebarToggle).display,
+      visibility: window.getComputedStyle(sidebarToggle).visibility,
+      opacity: window.getComputedStyle(sidebarToggle).opacity,
+      width: window.getComputedStyle(sidebarToggle).width,
+      height: window.getComputedStyle(sidebarToggle).height
+    });
+    
+    // Force visibility on mobile
+    if (window.innerWidth < 1024) {
+      sidebarToggle.style.cssText = 'display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; position: relative !important; z-index: 10000 !important; min-width: 44px !important; min-height: 44px !important;';
+      
+      const svg = sidebarToggle.querySelector('svg');
+      if (svg) {
+        svg.style.cssText = 'width: 24px !important; height: 24px !important; display: block !important; stroke: #374151 !important; stroke-width: 2.5 !important;';
+      }
+    }
+    
+    sidebarToggle.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('Sidebar toggle clicked!');
+      if (typeof openSidebar === 'function') {
+        openSidebar();
+      } else {
+        // Fallback if openSidebar is not yet defined
+        console.log('openSidebar function not found, trying to open sidebar directly');
+        const sidebar = document.getElementById('admin-sidebar') || document.getElementById('adminSidebar');
+        const overlay = document.getElementById('sidebar-overlay') || document.getElementById('mobileOverlay');
+        if (sidebar) {
+          sidebar.classList.remove('-translate-x-full');
+          sidebar.classList.add('open');
+          if (overlay) {
+            overlay.classList.remove('hidden');
+          }
+          document.body.classList.add('overflow-hidden');
+        }
+      }
+    });
+  } else {
+    console.error('Sidebar toggle button not found!');
+  }
+  
+  // Hide admin_base header on mobile if it exists
+  if (window.innerWidth < 1024) {
+    const adminBaseHeader = document.querySelector('.lg\\:ml-72 > .bg-white.border-b');
+    if (adminBaseHeader) {
+      adminBaseHeader.style.display = 'none';
+    }
   }
   
   // Close sidebar when clicking outside on mobile
   document.addEventListener('click', function(event) {
-    const sidebar = document.getElementById('admin-sidebar');
-    const overlay = document.getElementById('sidebar-overlay');
+    const sidebar = document.getElementById('admin-sidebar') || document.getElementById('adminSidebar');
+    const overlay = document.getElementById('sidebar-overlay') || document.getElementById('mobileOverlay');
     const sidebarToggle = document.getElementById('sidebar-toggle');
     
     if (window.innerWidth < 1024 && 
+        sidebar &&
+        overlay &&
         !sidebar.contains(event.target) && 
+        sidebarToggle &&
         !sidebarToggle.contains(event.target) &&
         !overlay.classList.contains('hidden')) {
-      closeSidebar();
+      if (typeof closeSidebar === 'function') {
+        closeSidebar();
+      }
     }
   });
   
   // Handle window resize
   window.addEventListener('resize', function() {
     if (window.innerWidth >= 1024) {
-      const sidebar = document.getElementById('admin-sidebar');
-      const overlay = document.getElementById('sidebar-overlay');
+      const sidebar = document.getElementById('admin-sidebar') || document.getElementById('adminSidebar');
+      const overlay = document.getElementById('sidebar-overlay') || document.getElementById('mobileOverlay');
       
       if (sidebar && overlay) {
         sidebar.classList.remove('-translate-x-full');
         sidebar.classList.remove('open');
         overlay.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
+      }
+    } else {
+      // On mobile, ensure toggle button is visible
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      if (sidebarToggle) {
+        sidebarToggle.style.cssText = 'display: flex !important; visibility: visible !important; opacity: 1 !important;';
+      }
+      
+      // Hide admin_base header
+      const adminBaseHeader = document.querySelector('.lg\\:ml-72 > .bg-white.border-b');
+      if (adminBaseHeader) {
+        adminBaseHeader.style.display = 'none';
       }
     }
   });
