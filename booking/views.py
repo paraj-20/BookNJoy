@@ -6755,43 +6755,119 @@ def owner_pricing_matrix(request):
             'pricing': PricingMatrix.objects.filter(unit__turf=turf).select_related('unit', 'session', 'day_type')
         }
     
-    return render(request, 'booking/owner/pricing_matrix.html', {'pricing_data': pricing_data})
+    context = {
+        'pricing_data': pricing_data,
+        'user_turfs': turfs,
+    }
+    
+    return render(request, 'booking/owner/pricing_matrix.html', context)
 
 @login_required
 def owner_pricing_add(request):
-    """Add new pricing entry for owner's units"""
-    if request.method == 'POST':
-        form = PricingMatrixForm(request.POST)
-        if form.is_valid():
-            pricing = form.save(commit=False)
-            # Ensure the unit belongs to the owner
-            if pricing.unit.turf.owner == request.user:
-                pricing.save()
-                messages.success(request, f'Pricing added successfully for {pricing.unit.name}')
-                return redirect('booking:owner_pricing_matrix')
-            else:
-                messages.error(request, 'You can only add pricing for your own units.')
-        else:
-            messages.error(request, 'Please correct the errors below.')
-    else:
-        form = PricingMatrixForm()
-        # Filter units to only show owner's units
-        form.fields['unit'].queryset = TurfUnit.objects.filter(turf__owner=request.user)
-        
-        # Pre-select unit if passed as query parameter
-        unit_id = request.GET.get('unit')
-        if unit_id:
-            try:
-                unit = TurfUnit.objects.get(id=unit_id, turf__owner=request.user)
-                form.fields['unit'].initial = unit
-            except TurfUnit.DoesNotExist:
-                pass
+    """Add new pricing entry for owner's units - improved interface with bulk pricing matrix"""
+    from django.http import JsonResponse
     
+    if request.method == 'POST':
+        # Check if this is a bulk pricing matrix submission (new format)
+        turf_id = request.POST.get('turf_id')
+        unit_id = request.POST.get('unit_id')
+        
+        if turf_id and unit_id:
+            # Handle bulk pricing matrix submission (new format)
+            if not turf_id or not unit_id:
+                return JsonResponse({'success': False, 'error': 'Turf and unit are required'}, status=400)
+            
+            try:
+                # Ensure the turf belongs to the owner
+                turf = Turf.objects.get(id=turf_id, owner=request.user)
+                unit = TurfUnit.objects.get(id=unit_id, turf=turf)
+            except Turf.DoesNotExist:
+                return JsonResponse({'success': False, 'error': 'Turf not found or you do not have permission'}, status=400)
+            except TurfUnit.DoesNotExist:
+                return JsonResponse({'success': False, 'error': 'Invalid turf or unit'}, status=400)
+            
+            # Get or create sessions
+            morning_session, _ = Session.objects.get_or_create(
+                name='morning',
+                defaults={'start_time': '06:00', 'end_time': '12:00', 'is_active': True}
+            )
+            afternoon_session, _ = Session.objects.get_or_create(
+                name='afternoon', 
+                defaults={'start_time': '12:00', 'end_time': '18:00', 'is_active': True}
+            )
+            night_session, _ = Session.objects.get_or_create(
+                name='night',
+                defaults={'start_time': '18:00', 'end_time': '06:00', 'is_active': True}
+            )
+            
+            # Get day types
+            weekday_type, _ = DayType.objects.get_or_create(
+                name='weekday',
+                defaults={'is_active': True}
+            )
+            weekend_type, _ = DayType.objects.get_or_create(
+                name='weekend',
+                defaults={'is_active': True}
+            )
+            
+            # Create pricing entries for all 6 combinations
+            sessions = [morning_session, afternoon_session, night_session]
+            day_types = [weekday_type, weekend_type]
+            
+            created_entries = []
+            for session in sessions:
+                for day_type in day_types:
+                    price = request.POST.get(f'price_{session.name}_{day_type.name}', 0)
+                    try:
+                        price = float(price) if price else 0
+                    except ValueError:
+                        price = 0
+                    
+                    pricing_entry, created = PricingMatrix.objects.update_or_create(
+                        unit=unit,
+                        session=session,
+                        day_type=day_type,
+                        defaults={'price': price, 'is_active': True}
+                    )
+                    created_entries.append(pricing_entry)
+            
+            # Update existing available slots with new pricing
+            updated_slots_count = update_slots_with_pricing(unit, created_entries)
+            
+            return JsonResponse({
+                'success': True,
+                'message': f'Pricing entries created successfully for {unit.name}. Updated {updated_slots_count} available slots.',
+                'entries_created': len(created_entries),
+                'slots_updated': updated_slots_count
+            })
+        else:
+            # Handle traditional form submission (old format for backward compatibility)
+            form = PricingMatrixForm(request.POST)
+            if form.is_valid():
+                pricing = form.save(commit=False)
+                # Ensure the unit belongs to the owner
+                if pricing.unit.turf.owner == request.user:
+                    pricing.save()
+                    messages.success(request, f'Pricing added successfully for {pricing.unit.name}')
+                    return redirect('booking:owner_pricing_matrix')
+                else:
+                    messages.error(request, 'You can only add pricing for your own units.')
+            else:
+                messages.error(request, 'Please correct the errors below.')
+            
+            # If form submission failed, render form with errors
+            form.fields['unit'].queryset = TurfUnit.objects.filter(turf__owner=request.user)
+            context = {
+                'form': form,
+                'user_turfs': Turf.objects.filter(owner=request.user),
+                'sessions': Session.objects.filter(is_active=True),
+                'day_types': DayType.objects.filter(is_active=True),
+            }
+            return render(request, 'booking/owner/pricing_add_form.html', context)
+    
+    # GET request - show the form
     context = {
-        'form': form,
-        'user_turfs': Turf.objects.filter(owner=request.user),
-        'sessions': Session.objects.filter(is_active=True),
-        'day_types': DayType.objects.filter(is_active=True),
+        'user_turfs': Turf.objects.filter(owner=request.user).order_by('name'),
     }
     
     return render(request, 'booking/owner/pricing_add_form.html', context)

@@ -24,186 +24,419 @@
     </div>
   </div>
 
-  <!-- Form Content -->
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-purple-50">
-        <h2 class="text-lg font-semibold text-gray-900">Create New Pricing Entry</h2>
-        <p class="text-sm text-gray-600 mt-1">Set pricing for a specific unit, session, and day type combination</p>
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Turf and Unit Selection -->
+    <div class="bg-white shadow-sm rounded-lg overflow-hidden mb-8">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Select Turf and Unit</h2>
+        <p class="text-sm text-gray-600">Choose the turf and unit to create pricing for all time combinations</p>
       </div>
       
-      <form method="post" class="p-6">
-        {% csrf_token %}
-        
-        <!-- Display form errors -->
-        {% if form.non_field_errors %}
-        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <div class="flex">
-            <svg class="w-5 h-5 text-red-400 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
-            <div>
-              <h3 class="text-sm font-medium text-red-800">Please correct the following errors:</h3>
-              <ul class="mt-2 text-sm text-red-700 list-disc list-inside">
-                {% for error in form.non_field_errors %}
-                <li>{{ error }}</li>
-                {% endfor %}
-              </ul>
-            </div>
-          </div>
-        </div>
-        {% endif %}
-
+      <div class="p-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Unit Selection -->
           <div>
-            <label for="{{ form.unit.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-              <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-              </svg>
-              Unit *
-            </label>
-            {{ form.unit }}
-            {% if form.unit.errors %}
-            <div class="mt-1 text-sm text-red-600">
-              {% for error in form.unit.errors %}
-              <p>{{ error }}</p>
+            <label for="turf-select" class="block text-sm font-medium text-gray-700 mb-2">Select Turf</label>
+            <select id="turf-select" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              <option value="">Choose a turf...</option>
+              {% for turf in user_turfs %}
+                <option value="{{ turf.id }}">{{ turf.name }}</option>
               {% endfor %}
-            </div>
-            {% endif %}
-            <p class="mt-1 text-sm text-gray-500">Select the turf unit for this pricing</p>
+            </select>
           </div>
-
-          <!-- Session Selection -->
+          
           <div>
-            <label for="{{ form.session.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-              <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-              </svg>
-              Session *
-            </label>
-            {{ form.session }}
-            {% if form.session.errors %}
-            <div class="mt-1 text-sm text-red-600">
-              {% for error in form.session.errors %}
-              <p>{{ error }}</p>
-              {% endfor %}
-            </div>
-            {% endif %}
-            <p class="mt-1 text-sm text-gray-500">Choose the time session</p>
-          </div>
-
-          <!-- Day Type Selection -->
-          <div>
-            <label for="{{ form.day_type.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-              <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-              </svg>
-              Day Type *
-            </label>
-            {{ form.day_type }}
-            {% if form.day_type.errors %}
-            <div class="mt-1 text-sm text-red-600">
-              {% for error in form.day_type.errors %}
-              <p>{{ error }}</p>
-              {% endfor %}
-            </div>
-            {% endif %}
-            <p class="mt-1 text-sm text-gray-500">Select weekday or weekend pricing</p>
-          </div>
-
-          <!-- Price Input -->
-          <div>
-            <label for="{{ form.price.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-              <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
-              </svg>
-              Price (₹) *
-            </label>
-            {{ form.price }}
-            {% if form.price.errors %}
-            <div class="mt-1 text-sm text-red-600">
-              {% for error in form.price.errors %}
-              <p>{{ error }}</p>
-              {% endfor %}
-            </div>
-            {% endif %}
-            <p class="mt-1 text-sm text-gray-500">Enter the price per hour for this combination</p>
+            <label for="unit-select" class="block text-sm font-medium text-gray-700 mb-2">Select Unit</label>
+            <select id="unit-select" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500" disabled>
+              <option value="">First select a turf...</option>
+            </select>
           </div>
         </div>
-
-        <!-- Active Status -->
-        <div class="mt-6">
-          <div class="flex items-center">
-            {{ form.is_active }}
-            <label for="{{ form.is_active.id_for_label }}" class="ml-2 text-sm font-medium text-gray-700">
-              Active
-            </label>
-          </div>
-          <p class="mt-1 text-sm text-gray-500">Uncheck to disable this pricing entry</p>
-        </div>
-
-        <!-- Form Actions -->
-        <div class="mt-8 flex items-center justify-end space-x-4">
-          <a href="{% url 'booking:owner_pricing_matrix' %}" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200">
-            Cancel
-          </a>
-          <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
-            <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-            Add Pricing Entry
-          </button>
-        </div>
-      </form>
+      </div>
     </div>
 
-    <!-- Help Section -->
-    <div class="mt-8 bg-blue-50 rounded-xl p-6">
-      <h3 class="text-lg font-semibold text-blue-900 mb-3">💡 Pricing Guidelines</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800">
-        <div>
-          <h4 class="font-medium mb-2">Session Types:</h4>
-          <ul class="space-y-1">
-            <li>• <strong>Morning:</strong> 06:00 - 12:00 (Lower rates)</li>
-            <li>• <strong>Afternoon:</strong> 12:00 - 18:00 (Peak rates)</li>
-            <li>• <strong>Night:</strong> 18:00 - 06:00 (Variable rates)</li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="font-medium mb-2">Day Types:</h4>
-          <ul class="space-y-1">
-            <li>• <strong>Weekday:</strong> Monday - Friday</li>
-            <li>• <strong>Weekend:</strong> Saturday - Sunday</li>
-          </ul>
-        </div>
+    <!-- Pricing Matrix Table -->
+    <div id="pricing-matrix" class="bg-white shadow-sm rounded-lg overflow-hidden" style="display: none;">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-900">Pricing Matrix</h2>
+        <p class="text-sm text-gray-600">Set prices for all time combinations. Default is ₹0 for each entry.</p>
+      </div>
+      
+      <div class="p-6">
+        <form id="pricing-form">
+          {% csrf_token %}
+          <input type="hidden" id="selected-turf-id" name="turf_id">
+          <input type="hidden" id="selected-unit-id" name="unit_id">
+          
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Session</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Weekday Price</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Weekend Price</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                <tr>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <div class="w-3 h-3 bg-yellow-400 rounded-full mr-3"></div>
+                      <span class="text-sm font-medium text-gray-900">Morning</span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">06:00 - 12:00</td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <span class="text-sm text-gray-500 mr-2">₹</span>
+                      <input type="number" name="price_morning_weekday" value="0" min="0" step="0.01" 
+                             class="w-24 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm">
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <span class="text-sm text-gray-500 mr-2">₹</span>
+                      <input type="number" name="price_morning_weekend" value="0" min="0" step="0.01" 
+                             class="w-24 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm">
+                    </div>
+                  </td>
+                </tr>
+                
+                <tr>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <div class="w-3 h-3 bg-orange-400 rounded-full mr-3"></div>
+                      <span class="text-sm font-medium text-gray-900">Afternoon</span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">12:00 - 18:00</td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <span class="text-sm text-gray-500 mr-2">₹</span>
+                      <input type="number" name="price_afternoon_weekday" value="0" min="0" step="0.01" 
+                             class="w-24 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm">
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <span class="text-sm text-gray-500 mr-2">₹</span>
+                      <input type="number" name="price_afternoon_weekend" value="0" min="0" step="0.01" 
+                             class="w-24 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm">
+                    </div>
+                  </td>
+                </tr>
+                
+                <tr>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <div class="w-3 h-3 bg-purple-400 rounded-full mr-3"></div>
+                      <span class="text-sm font-medium text-gray-900">Night</span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">18:00 - 06:00</td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <span class="text-sm text-gray-500 mr-2">₹</span>
+                      <input type="number" name="price_night_weekday" value="0" min="0" step="0.01" 
+                             class="w-24 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm">
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                      <span class="text-sm text-gray-500 mr-2">₹</span>
+                      <input type="number" name="price_night_weekend" value="0" min="0" step="0.01" 
+                             class="w-24 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm">
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Progress Bar (Hidden by default) -->
+          <div id="progress-container" class="mt-6 p-4 sm:p-6 bg-gradient-to-r from-cyan-50 to-blue-50 rounded-lg border border-cyan-200 hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-2">
+              <h3 class="text-base sm:text-lg font-semibold text-cyan-900">Creating Pricing Entries...</h3>
+              <span id="progress-percentage" class="text-sm font-medium text-cyan-700 bg-cyan-100 px-3 py-1 rounded-full self-start sm:self-auto">0%</span>
+            </div>
+            <div class="w-full bg-cyan-100 rounded-full h-3 sm:h-4 mb-3 shadow-inner">
+              <div id="progress-bar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-3 sm:h-4 rounded-full transition-all duration-100 ease-out shadow-sm" style="width: 0%"></div>
+            </div>
+            <div id="progress-status" class="text-xs sm:text-sm text-cyan-700 font-medium">
+              Initializing pricing creation...
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-end space-x-4">
+            <a href="{% url 'booking:owner_pricing_management' %}" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 inline-block text-center">
+              Cancel
+            </a>
+            <button type="submit" id="save-btn" class="px-6 py-2 bg-cyan-600 text-white rounded-md hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 relative">
+              <span id="btn-text">Create All Pricing Entries</span>
+              <svg id="btn-spinner" class="w-4 h-4 ml-2 animate-spin hidden absolute right-2 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Success Message -->
+    <div id="success-message" class="hidden bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-4">
+      <div class="flex">
+        <svg class="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="success-text">Pricing entries created successfully!</span>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div id="error-message" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
+      <div class="flex">
+        <svg class="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+        <span id="error-text">An error occurred while creating pricing entries.</span>
       </div>
     </div>
   </div>
 </div>
 
-<style>
-/* Custom styling for form fields */
-select, input[type="number"] {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const turfSelect = document.getElementById('turf-select');
+    const unitSelect = document.getElementById('unit-select');
+    const pricingMatrix = document.getElementById('pricing-matrix');
+    const selectedTurfId = document.getElementById('selected-turf-id');
+    const selectedUnitId = document.getElementById('selected-unit-id');
+    const pricingForm = document.getElementById('pricing-form');
+    const successMessage = document.getElementById('success-message');
+    const errorMessage = document.getElementById('error-message');
+    const successText = document.getElementById('success-text');
+    const errorText = document.getElementById('error-text');
 
-select:focus, input[type="number"]:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
+    // Turf selection handler
+    turfSelect.addEventListener('change', function() {
+        const turfId = this.value;
+        if (turfId) {
+            // Enable unit select and load units for this turf
+            unitSelect.disabled = false;
+            unitSelect.innerHTML = '<option value="">Loading units...</option>';
+            
+            // Fetch units for this turf (owner endpoint)
+            const url = `/owner/pricing/get-units/?turf_id=${turfId}`;
+            console.log('Fetching units from URL:', url);
+            
+            fetch(url)
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Units data received:', data);
+                    unitSelect.innerHTML = '<option value="">Select a unit...</option>';
+                    if (data.units && data.units.length > 0) {
+                        data.units.forEach(unit => {
+                            const option = document.createElement('option');
+                            option.value = unit.id;
+                            option.textContent = unit.name;
+                            unitSelect.appendChild(option);
+                        });
+                    } else {
+                        unitSelect.innerHTML = '<option value="">No units found</option>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading units:', error);
+                    console.error('Error details:', error.message);
+                    unitSelect.innerHTML = '<option value="">Error loading units</option>';
+                });
+        } else {
+            unitSelect.disabled = true;
+            unitSelect.innerHTML = '<option value="">First select a turf...</option>';
+            pricingMatrix.style.display = 'none';
+        }
+    });
 
-input[type="checkbox"] {
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.25rem;
-}
-</style>
+    // Unit selection handler
+    unitSelect.addEventListener('change', function() {
+        const unitId = this.value;
+        if (unitId) {
+            selectedTurfId.value = turfSelect.value;
+            selectedUnitId.value = unitId;
+            pricingMatrix.style.display = 'block';
+        } else {
+            pricingMatrix.style.display = 'none';
+        }
+    });
+
+    // Form submission handler
+    pricingForm.addEventListener('submit', function(e) {
+        e.preventDefault(); // Always prevent default submission
+        
+        // Show progress bar and handle submission
+        showProgressBar();
+    });
+
+    // Progress bar functionality
+    function showProgressBar() {
+        const submitBtn = document.getElementById('save-btn');
+        const cancelBtn = document.querySelector('a[href*="owner_pricing_management"]');
+        const btnText = document.getElementById('btn-text');
+        const btnSpinner = document.getElementById('btn-spinner');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercentage = document.getElementById('progress-percentage');
+        const progressStatus = document.getElementById('progress-status');
+        
+        if (submitBtn && progressContainer) {
+            // Disable buttons immediately
+            submitBtn.disabled = true;
+            if (cancelBtn) {
+                cancelBtn.style.pointerEvents = 'none';
+                cancelBtn.style.opacity = '0.5';
+            }
+            btnText.textContent = 'Creating...';
+            btnSpinner.classList.remove('hidden');
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            
+            // Show progress bar
+            progressContainer.classList.remove('hidden');
+            
+            // Start 3-second progress animation
+            startProgressAnimation();
+            
+            // Scroll to progress bar
+            progressContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // After 3 seconds, submit the form
+            setTimeout(() => {
+                // Submit the form
+                submitForm();
+            }, 3000);
+        }
+    }
+
+    function startProgressAnimation() {
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercentage = document.getElementById('progress-percentage');
+        const progressStatus = document.getElementById('progress-status');
+        
+        let progress = 0;
+        const duration = 3000; // 3 seconds
+        const updateInterval = 50; // Update every 50ms for smooth animation
+        const totalSteps = duration / updateInterval;
+        const progressIncrement = 100 / totalSteps;
+        
+        const progressSteps = [
+            'Initializing pricing creation...',
+            'Validating form data...',
+            'Preparing pricing entries...',
+            'Setting up sessions...',
+            'Configuring day types...',
+            'Finalizing pricing creation...',
+            'Completing process...'
+        ];
+        
+        const interval = setInterval(() => {
+            progress += progressIncrement;
+            
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(interval);
+                
+                // Final status
+                progressStatus.textContent = 'Ready to create pricing entries!';
+                progressBar.style.width = '100%';
+                progressPercentage.textContent = '100%';
+                
+                return;
+            }
+            
+            // Update progress bar
+            progressBar.style.width = progress + '%';
+            progressPercentage.textContent = Math.round(progress) + '%';
+            
+            // Update status text
+            const stepIndex = Math.floor((progress / 100) * progressSteps.length);
+            if (stepIndex < progressSteps.length) {
+                progressStatus.textContent = progressSteps[stepIndex];
+            }
+            
+        }, updateInterval);
+    }
+
+    function submitForm() {
+        const formData = new FormData(pricingForm);
+        const submitBtn = document.getElementById('save-btn');
+        const cancelBtn = document.querySelector('a[href*="owner_pricing_management"]');
+        
+        // Hide previous messages
+        successMessage.classList.add('hidden');
+        errorMessage.classList.add('hidden');
+        
+        fetch('{% url "booking:owner_pricing_add" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                successText.textContent = data.message;
+                successMessage.classList.remove('hidden');
+                
+                // Reset form
+                pricingForm.reset();
+                turfSelect.value = '';
+                unitSelect.disabled = true;
+                unitSelect.innerHTML = '<option value="">First select a turf...</option>';
+                pricingMatrix.style.display = 'none';
+                
+                // Hide progress bar
+                document.getElementById('progress-container').classList.add('hidden');
+                
+                // Redirect after 2 seconds
+                setTimeout(() => {
+                    window.location.href = '{% url "booking:owner_pricing_management" %}';
+                }, 2000);
+            } else {
+                errorText.textContent = data.error || 'An error occurred';
+                errorMessage.classList.remove('hidden');
+                
+                // Hide progress bar
+                document.getElementById('progress-container').classList.add('hidden');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            errorText.textContent = 'An error occurred while creating pricing entries.';
+            errorMessage.classList.remove('hidden');
+            
+            // Hide progress bar
+            document.getElementById('progress-container').classList.add('hidden');
+        })
+        .finally(() => {
+            // Re-enable buttons
+            submitBtn.disabled = false;
+            btnText.textContent = 'Create All Pricing Entries';
+            submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            document.getElementById('btn-spinner').classList.add('hidden');
+            if (cancelBtn) {
+                cancelBtn.style.pointerEvents = 'auto';
+                cancelBtn.style.opacity = '1';
+            }
+        });
+    }
+
+});
+</script>
 {% endblock %}
