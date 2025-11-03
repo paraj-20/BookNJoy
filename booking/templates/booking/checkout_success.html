@@ -846,18 +846,26 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for booking in bookings %}
-                    <tr>
-                        <td class="service-name">{{ booking.slot.turf.name }}</td>
-                        <td class="service-date">{{ booking.slot.date|date:"M j, Y" }}</td>
-                        <td class="service-time">{{ booking.slot.start_time|time:"g:i A" }} - {{ booking.slot.end_time|time:"g:i A" }}</td>
-                        <td class="service-duration">{{ booking.slot.duration }} hours</td>
-                        <td class="service-price">₹{{ booking.price }}</td>
-                    </tr>
-                    {% endfor %}
+                    {% if bookings %}
+                        {% for booking in bookings %}
+                        <tr>
+                            <td class="service-name">{{ booking.slot.turf.name }}</td>
+                            <td class="service-date">{{ booking.slot.date|date:"M j, Y" }}</td>
+                            <td class="service-time">{{ booking.slot.start_time|time:"g:i A" }} - {{ booking.slot.end_time|time:"g:i A" }}</td>
+                            <td class="service-duration">{{ booking.slot.duration }} hours</td>
+                            <td class="service-price">₹{{ booking.price }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-gray-500" style="padding: 20px;">
+                                No booking details available. Please contact support if you believe this is an error.
+                            </td>
+                        </tr>
+                    {% endif %}
                     <tr class="total-row">
                         <td colspan="4">TOTAL AMOUNT</td>
-                        <td class="service-price">₹{{ payment.amount }}</td>
+                        <td class="service-price">₹{{ total_booking_amount|default:payment.original_amount|default:payment.amount }}</td>
                     </tr>
                 </tbody>
             </table>

@@ -192,20 +192,60 @@
 
             <!-- Payment Summary -->
             <div class="border-t border-gray-200 pt-3">
-              <div class="space-y-2">
-                {% if payment_group.promo_code %}
+              <h4 class="text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">💰 Payment Summary</h4>
+              <div class="bg-gray-50 rounded-lg p-3 space-y-2">
+                <!-- Service Amount -->
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-gray-600">Service Amount</span>
+                  <span class="text-sm font-medium text-gray-900">₹{{ payment_group.payment.original_amount|default:payment_group.total_amount|floatformat:0 }}</span>
+                </div>
+                
+                {% if payment_group.payment.payment_type == 'advance' %}
+                  <!-- Advance Payment -->
                   <div class="flex items-center justify-between">
-                    <span class="text-sm text-gray-500">Subtotal</span>
-                    <span class="text-sm text-gray-500 line-through">₹{{ payment_group.original_amount|floatformat:2 }}</span>
+                    <span class="text-xs text-blue-600">Advance Payment ({{ payment_group.payment.advance_percentage|default:"30" }}%)</span>
+                    <span class="text-sm font-medium text-blue-600">₹{{ payment_group.payment.advance_amount|default:0|floatformat:0 }}</span>
                   </div>
+                  
+                  {% if payment_group.payment.promo_code %}
+                  <!-- Promo Discount -->
                   <div class="flex items-center justify-between">
-                    <span class="text-sm text-green-600">Promo Discount ({{ payment_group.promo_code }})</span>
-                    <span class="text-sm text-green-600">-₹{{ payment_group.promo_discount|floatformat:2 }}</span>
+                    <span class="text-xs text-green-600">Promo Discount ({{ payment_group.payment.promo_code }})</span>
+                    <span class="text-sm font-medium text-green-600">-₹{{ payment_group.payment.promo_discount_amount|default:0|floatformat:0 }}</span>
+                  </div>
+                  {% endif %}
+                  
+                  <!-- Amount Paid Online -->
+                  <div class="flex items-center justify-between border-t border-gray-300 pt-2">
+                    <span class="text-xs font-medium text-blue-700">Amount Paid Online</span>
+                    <span class="text-sm font-semibold text-blue-700">₹{{ payment_group.payment.amount|floatformat:0 }}</span>
+                  </div>
+                  
+                  <!-- Balance Due at Venue -->
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs text-orange-600">Balance Due at Venue</span>
+                    <span class="text-sm font-medium text-orange-600">₹{{ payment_group.payment.venue_amount|default:0|floatformat:0 }}</span>
+                  </div>
+                {% else %}
+                  {% if payment_group.payment.promo_code %}
+                  <!-- Promo Discount (for full payment) -->
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs text-green-600">Promo Discount ({{ payment_group.payment.promo_code }})</span>
+                    <span class="text-sm font-medium text-green-600">-₹{{ payment_group.payment.promo_discount_amount|default:0|floatformat:0 }}</span>
+                  </div>
+                  {% endif %}
+                  
+                  <!-- Amount Paid (for full payment) -->
+                  <div class="flex items-center justify-between border-t border-gray-300 pt-2">
+                    <span class="text-xs font-medium text-gray-700">Amount Paid</span>
+                    <span class="text-sm font-semibold text-gray-900">₹{{ payment_group.payment.amount|floatformat:0 }}</span>
                   </div>
                 {% endif %}
-                <div class="flex items-center justify-between border-t border-gray-200 pt-2">
-                  <span class="text-sm font-medium text-gray-700">Total Amount</span>
-                  <span class="text-lg font-bold text-primary-600">₹{{ payment_group.payment.amount|floatformat:2 }}</span>
+                
+                <!-- Total Amount -->
+                <div class="flex items-center justify-between border-t-2 border-primary-300 pt-2 mt-2">
+                  <span class="text-sm font-bold text-gray-900">Total Amount</span>
+                  <span class="text-lg font-bold text-primary-600">₹{{ payment_group.payment.amount|floatformat:0 }}</span>
                 </div>
               </div>
             </div>

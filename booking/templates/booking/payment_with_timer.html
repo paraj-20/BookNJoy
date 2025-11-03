@@ -812,6 +812,20 @@ function processPhonePePayment() {
   formData.append('payment_amount', paymentAmount);
   formData.append('pending_payment_id', pendingPaymentId);
   
+  // Add promo code information if applied
+  if (appliedPromoCode && discountAmount > 0) {
+    // Handle both object and string formats for appliedPromoCode
+    const promoCodeValue = (typeof appliedPromoCode === 'object' && appliedPromoCode.code) 
+      ? appliedPromoCode.code 
+      : appliedPromoCode;
+    formData.append('promo_code', promoCodeValue);
+    formData.append('promo_discount_amount', discountAmount);
+    formData.append('original_amount', originalAmount);
+  } else {
+    // Still send original_amount even if no promo code, so advance payment calculation is correct
+    formData.append('original_amount', originalAmount);
+  }
+  
   // Add CSRF token
   const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
   formData.append('csrfmiddlewaretoken', csrfToken);
@@ -1788,6 +1802,17 @@ function applyPromoCode() {
       discount = Math.min(code.discount_value, applicableAmount);
     }
     
+    // For advance payments, validate that discount doesn't exceed the online payment amount
+    if (paymentType === 'advance' && discount > 0) {
+      const advanceAmount = Math.round(originalAmount * (turfAdvancePercentage / 100));
+      if (discount > advanceAmount) {
+        showPromoMessage(`Promo code discount (₹${discount}) cannot exceed the advance payment amount (₹${advanceAmount}). Please use a different promo code.`, 'error');
+        applyBtn.disabled = false;
+        applyBtn.textContent = 'Apply';
+        return;
+      }
+    }
+    
     if (discount > 0) {
       appliedPromoCode = { code: promoCode, title: `${promoCode} Applied` };
       discountAmount = discount;
@@ -1844,8 +1869,21 @@ function applyPromoCode() {
   .then(response => response.json())
   .then(result => {
     if (result.valid) {
+      const apiDiscountAmount = parseFloat(result.discount_amount);
+      
+      // For advance payments, validate that discount doesn't exceed the online payment amount
+      if (paymentType === 'advance' && apiDiscountAmount > 0) {
+        const advanceAmount = Math.round(originalAmount * (turfAdvancePercentage / 100));
+        if (apiDiscountAmount > advanceAmount) {
+          showPromoMessage(`Promo code discount (₹${apiDiscountAmount}) cannot exceed the advance payment amount (₹${advanceAmount}). Please use a different promo code.`, 'error');
+          applyBtn.disabled = false;
+          applyBtn.textContent = 'Apply';
+          return;
+        }
+      }
+      
       appliedPromoCode = result.promo_code;
-      discountAmount = parseFloat(result.discount_amount);
+      discountAmount = apiDiscountAmount;
       
       const applicableText = paymentType === 'advance' ? 'advance payment' : 'total amount';
       showPromoMessage(`Promo code applied to ${applicableText}! You saved ₹${discountAmount}`, 'success');

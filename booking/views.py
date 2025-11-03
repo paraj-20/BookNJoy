@@ -2152,14 +2152,119 @@ def checkout_success(request, ref):
     """Payment success page"""
     try:
         payment = get_object_or_404(Payment, reference=ref, user=request.user)
-        bookings = payment.bookings.all()
+        # Optimize query with select_related to avoid N+1 queries when accessing slot and turf data
+        bookings = payment.bookings.select_related('slot', 'slot__turf', 'slot__unit').order_by('slot__date', 'slot__start_time')
+        
+        # Convert to list to ensure all data is fetched and available in template
+        bookings_list = list(bookings)
+        
+        # Debug logging
+        print(f"DEBUG: Checkout success - Payment {payment.id}, Reference: {ref}, Bookings count: {len(bookings_list)}")
+        
+        # If no bookings found but payment is successful, try to create them retroactively from payment meta
+        if not bookings_list and payment.status == 'success':
+            print(f"DEBUG: No bookings found for payment {payment.id}, attempting to create from payment meta or pending payment")
+            
+            selected_slots = []
+            
+            # Try to get slots from payment meta
+            if payment.meta and 'selected_slots' in payment.meta:
+                selected_slots = payment.meta['selected_slots']
+                print(f"DEBUG: Found {len(selected_slots)} slots in payment meta")
+            
+            # If not in meta, try to get from pending payment
+            if not selected_slots:
+                try:
+                    from .models import PendingPayment
+                    from django.utils import timezone
+                    from datetime import timedelta
+                    
+                    # Try to find the pending payment associated with this payment
+                    pending_payment = PendingPayment.objects.filter(
+                        user=payment.user,
+                        created_at__gte=payment.created_at - timedelta(minutes=10)
+                    ).order_by('-created_at').first()
+                    
+                    if pending_payment and pending_payment.selected_slots:
+                        selected_slots = pending_payment.selected_slots
+                        print(f"DEBUG: Found {len(selected_slots)} slots from pending payment {pending_payment.id}")
+                except Exception as e:
+                    print(f"DEBUG: Error retrieving slots from pending payment: {e}")
+            
+            # Create bookings from selected slots
+            if selected_slots:
+                from .models import Slot, Booking
+                created_count = 0
+                
+                for slot_data in selected_slots:
+                    try:
+                        slot_id = slot_data.get('slot_id')
+                        if not slot_id:
+                            continue
+                            
+                        slot = Slot.objects.get(id=slot_id)
+                        
+                        # Check if booking already exists for this slot and payment
+                        existing_booking = Booking.objects.filter(
+                            slot=slot,
+                            payment=payment,
+                            user=payment.user
+                        ).first()
+                        
+                        if existing_booking:
+                            bookings_list.append(existing_booking)
+                            continue
+                        
+                        # Check if slot is still available (if not, we'll still create booking but mark appropriately)
+                        slot_available = not slot.is_booked
+                        
+                        # Create booking
+                        booking = Booking.objects.create(
+                            slot=slot,
+                            user=payment.user,
+                            price=slot_data.get('price', slot.price or 0),
+                            status=Booking.STATUS_PAID,
+                            payment=payment
+                        )
+                        
+                        # Mark slot as booked if not already
+                        if slot_available:
+                            slot.is_booked = True
+                            slot.save(update_fields=['is_booked'])
+                        
+                        bookings_list.append(booking)
+                        created_count += 1
+                        print(f"DEBUG: Created booking {booking.id} for slot {slot.id}")
+                        
+                    except Slot.DoesNotExist:
+                        print(f"DEBUG: Slot {slot_data.get('slot_id')} does not exist, skipping")
+                        continue
+                    except Exception as e:
+                        print(f"DEBUG: Error creating booking for slot {slot_data}: {e}")
+                        continue
+                
+                print(f"DEBUG: Created {created_count} bookings retroactively for payment {payment.id}")
+                
+                # Re-fetch bookings with proper ordering after creation
+                if bookings_list:
+                    bookings = payment.bookings.select_related('slot', 'slot__turf', 'slot__unit').order_by('slot__date', 'slot__start_time')
+                    bookings_list = list(bookings)
+        
+        # Calculate total booking amount by summing all booking prices
+        total_booking_amount = sum(booking.price for booking in bookings_list)
+        
+        print(f"DEBUG: Final bookings count: {len(bookings_list)}, Total amount: {total_booking_amount}")
         
         return render(request, 'booking/checkout_success.html', {
             'payment': payment,
-            'bookings': bookings
+            'bookings': bookings_list,
+            'total_booking_amount': total_booking_amount
         })
         
     except Exception as e:
+        import traceback
+        print(f"DEBUG: Error in checkout_success: {str(e)}")
+        traceback.print_exc()
         messages.error(request, f'Error loading success page: {str(e)}')
         return redirect('booking:my_bookings')
 
@@ -2969,12 +3074,16 @@ def my_bookings(request):
         # Import models explicitly to avoid any potential shadowing issues
         from .models import Booking, OfflineBooking, PendingPayment
         
-        # Check if user is owner - they should see bookings for their turfs
+        # Check if user is owner - they should see bookings for their turfs AND their own bookings
         is_owner_user = hasattr(request.user, 'profile') and request.user.profile.role == 'owner'
         
         if is_owner_user:
-            # Owners see bookings for their turfs (made by any user)
-            all_bookings = Booking.objects.filter(slot__turf__owner=request.user).select_related(
+            # Owners see:
+            # 1. Bookings for their turfs (made by any user)
+            # 2. Their own bookings (even on other turfs)
+            all_bookings = Booking.objects.filter(
+                Q(slot__turf__owner=request.user) | Q(user=request.user)
+            ).select_related(
                 'slot__turf', 'slot__unit', 'payment', 'user'
             ).order_by('-created_at')
         else:
@@ -2986,7 +3095,7 @@ def my_bookings(request):
         # Also get pending bookings that might not have payment objects yet
         if is_owner_user:
             pending_bookings = Booking.objects.filter(
-                slot__turf__owner=request.user,
+                (Q(slot__turf__owner=request.user) | Q(user=request.user)),
                 status__in=['pending', 'pending_payment']
             ).select_related('slot__turf', 'slot__unit', 'payment', 'user').order_by('-created_at')
         else:
@@ -3070,9 +3179,11 @@ def my_bookings(request):
         from django.utils import timezone
         now = timezone.now()
         if is_owner_user:
-            # Owners see pending payments for their turfs
+            # Owners see:
+            # 1. Pending payments for their turfs (made by any user)
+            # 2. Their own pending payments (even on other turfs)
             pending_payments = PendingPayment.objects.filter(
-                turf__owner=request.user,
+                (Q(turf__owner=request.user) | Q(user=request.user)),
                 is_active=True,
                 expires_at__gt=now  # Only get payments that haven't expired yet
             ).select_related('turf', 'unit', 'user').order_by('-created_at')
@@ -8310,7 +8421,8 @@ def complete_pending_payment(request, pending_payment_id):
                     payment_amount, 
                     payment_type, 
                     promo_code, 
-                    promo_discount_amount
+                    promo_discount_amount,
+                    original_amount
                 )
                 
                 if result['success']:
