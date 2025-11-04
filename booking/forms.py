@@ -2,6 +2,8 @@
 from django import forms
 from .models import Turf, MediaAsset, SportCategory, TurfUnit, Session, DayType, PricingMatrix
 from django.contrib.auth import get_user_model
+from datetime import time
+from .widgets import Time24HourWidget
 
 # --- Widget to allow multiple uploads ---
 class MultiFileInput(forms.ClearableFileInput):
@@ -379,7 +381,8 @@ class BulkSlotForm(forms.Form):
     units = forms.ModelMultipleChoiceField(
         queryset=TurfUnit.objects.none(),
         widget=forms.CheckboxSelectMultiple(attrs={'class': 'w-full space-y-2'}),
-        help_text="Select units to generate slots for"
+        help_text="Select units to generate slots for",
+        required=False  # Make it optional to avoid validation errors
     )
     start_date = forms.DateField(
         widget=forms.DateInput(attrs={
@@ -393,20 +396,60 @@ class BulkSlotForm(forms.Form):
             'type': 'date'
         })
     )
-    start_time = forms.TimeField(
+    start_time = forms.CharField(
         initial='06:00',
-        widget=forms.TimeInput(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
-            'type': 'time'
-        })
+        widget=Time24HourWidget(attrs={
+            'class': 'w-full'
+        }, max_hour=23),  # Max hour 23 for start time
+        help_text="Select start time in 24-hour format (0:00 to 23:59)"
     )
-    end_time = forms.TimeField(
+    end_time = forms.CharField(
         initial='22:00',
-        widget=forms.TimeInput(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200',
-            'type': 'time'
-        })
+        widget=Time24HourWidget(attrs={
+            'class': 'w-full'
+        }, max_hour=23),  # Max hour 23, so 23:59 represents 24:00 (midnight)
+        help_text="Select end time in 24-hour format (0:00 to 23:59). Use 23:59 for slots ending at midnight (24:00)."
     )
+    
+    def clean_start_time(self):
+        """Clean and validate start_time"""
+        start_time_str = self.cleaned_data.get('start_time', '00:00')
+        try:
+            parts = start_time_str.split(':')
+            hour = int(parts[0])
+            minute = int(parts[1]) if len(parts) > 1 else 0
+            
+            # Validate
+            if hour < 0 or hour > 24:
+                raise forms.ValidationError("Hour must be between 0 and 24")
+            if minute < 0 or minute > 59:
+                raise forms.ValidationError("Minute must be between 0 and 59")
+            if hour == 24 and minute > 0:
+                raise forms.ValidationError("24:00 is the maximum time. Use 23:59 or earlier for times within the day")
+            
+            return start_time_str
+        except (ValueError, IndexError):
+            raise forms.ValidationError("Invalid time format. Use HH:MM format (e.g., 06:00, 23:30, 24:00)")
+    
+    def clean_end_time(self):
+        """Clean and validate end_time"""
+        end_time_str = self.cleaned_data.get('end_time', '00:00')
+        try:
+            parts = end_time_str.split(':')
+            hour = int(parts[0])
+            minute = int(parts[1]) if len(parts) > 1 else 0
+            
+            # Validate
+            if hour < 0 or hour > 24:
+                raise forms.ValidationError("Hour must be between 0 and 24")
+            if minute < 0 or minute > 59:
+                raise forms.ValidationError("Minute must be between 0 and 59")
+            if hour == 24 and minute > 0:
+                raise forms.ValidationError("24:00 is the maximum time. Use 23:59 or earlier for times within the day")
+            
+            return end_time_str
+        except (ValueError, IndexError):
+            raise forms.ValidationError("Invalid time format. Use HH:MM format (e.g., 06:00, 23:30, 24:00)")
     slot_duration = forms.ChoiceField(
         choices=[
             (60, '1 hour'),
@@ -480,22 +523,50 @@ class BulkSlotForm(forms.Form):
         if start_date and end_date and start_date > end_date:
             raise forms.ValidationError("Start date must be before or equal to end date.")
         
-        # Handle 24-hour slot logic (00:00 to 23:59)
+        # Handle 24-hour slot logic (00:00 to 23:59 or 24:00)
         if start_time and end_time:
-            # Check if it's 24-hour slots (00:00 to 23:59)
-            is_24_hour = (start_time.hour == 0 and start_time.minute == 0 and 
-                         end_time.hour == 23 and end_time.minute == 59)
+            # Parse string times to compare
+            def parse_time_for_validation(time_str):
+                """Parse time string to get hour and minute"""
+                if isinstance(time_str, str):
+                    parts = time_str.split(':')
+                    hour = int(parts[0]) if parts[0] else 0
+                    minute = int(parts[1]) if len(parts) > 1 and parts[1] else 0
+                    return hour, minute
+                return None, None
+            
+            start_hour, start_minute = parse_time_for_validation(start_time)
+            end_hour, end_minute = parse_time_for_validation(end_time)
+            
+            # Check if it's 24-hour slots (00:00 to 23:59 or 24:00)
+            is_24_hour = (start_hour == 0 and start_minute == 0 and 
+                         ((end_hour == 23 and end_minute == 59) or (end_hour == 24 and end_minute == 0)))
             
             if is_24_hour:
                 # For 24-hour slots, treat as 00:00 to 24:00 (next day)
                 # This will be handled in the view logic
                 pass
-            elif start_time >= end_time:
-                raise forms.ValidationError("Start time must be before end time.")
+            else:
+                # Compare times as strings or convert to comparable format
+                # For validation, convert to minutes from midnight
+                start_minutes = start_hour * 60 + start_minute if start_hour is not None else 0
+                # Handle 24:00 as 1440 minutes (24 * 60)
+                end_minutes = (end_hour * 60 + end_minute) if end_hour is not None and end_hour < 24 else (24 * 60) if end_hour == 24 else 0
+                
+                if start_minutes >= end_minutes:
+                    raise forms.ValidationError("Start time must be before end time.")
         
         # Validate create_all_new and skip_existing are not both checked
         if create_all_new and skip_existing:
             raise forms.ValidationError("Cannot both 'Create All New' and 'Skip existing slots' at the same time.")
+        
+        # Validate units are selected if they exist for the turf
+        units = cleaned_data.get('units')
+        turf = cleaned_data.get('turf')
+        if turf and (not units or len(units) == 0):
+            # Check if turf has units - if it does, require at least one unit
+            if turf.turf_units.filter(is_active=True).exists():
+                raise forms.ValidationError("Please select at least one unit to create slots for.")
         
         return cleaned_data
 

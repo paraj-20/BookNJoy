@@ -7033,11 +7033,19 @@ def _do_bulk_create(data, request, redirect_to):
     from .models import Session, DayType
     
     turf = data["turf"]
-    units = data["units"]
+    units = data.get("units", [])  # Get units, default to empty list if not provided
+    
+    # If no units selected, use all active units for the turf
+    if not units:
+        units = list(turf.turf_units.filter(is_active=True))
+        if not units:
+            messages.error(request, "No active units found for this turf. Please create units first.")
+            return redirect(redirect_to)
+    
     start_date = data["start_date"]
     end_date = data["end_date"]
-    start_time = data["start_time"]
-    end_time = data["end_time"]
+    start_time_str = data["start_time"]
+    end_time_str = data["end_time"]
     slot_duration = int(data["slot_duration"])
     include_weekdays = data.get("include_weekdays", True)
     include_weekends = data.get("include_weekends", True)
@@ -7045,9 +7053,42 @@ def _do_bulk_create(data, request, redirect_to):
     skip_existing = data.get("skip_existing", True)
     create_all_new = data.get("create_all_new", False)
     
-    # Handle 24-hour slot logic (00:00 to 23:59)
+    # Convert string time to time object
+    def parse_time(time_str):
+        """Parse time string (HH:MM or HH:MM:SS) to time object"""
+        if isinstance(time_str, time):
+            return time_str
+        if isinstance(time_str, str):
+            parts = time_str.split(':')
+            hour = int(parts[0]) if parts[0] else 0
+            minute = int(parts[1]) if len(parts) > 1 and parts[1] else 0
+            # Handle 24:00 as 23:59:59 for database storage
+            if hour == 24:
+                hour = 23
+                minute = 59
+                second = 59
+            else:
+                second = int(parts[2]) if len(parts) > 2 and parts[2] else 0
+            return time(hour, minute, second)
+        return time(0, 0)
+    
+    start_time = parse_time(start_time_str)
+    end_time = parse_time(end_time_str)
+    
+    # Check if end time is 24:00 or 23:59 (treat 23:59 as 24:00)
+    is_24_00_end = False
+    if isinstance(end_time_str, str):
+        if end_time_str == '24:00' or end_time_str.startswith('24:'):
+            is_24_00_end = True
+        elif end_time_str == '23:59':
+            # Treat 23:59 as 24:00 (midnight)
+            is_24_00_end = True
+            end_time_str = '24:00'
+            end_time = time(23, 59, 59)  # Store as 23:59:59 but treat as 24:00
+    
+    # Handle 24-hour slot logic (00:00 to 23:59) or (00:00 to 24:00)
     is_24_hour = (start_time.hour == 0 and start_time.minute == 0 and 
-                  end_time.hour == 23 and end_time.minute == 59)
+                  ((end_time.hour == 23 and end_time.minute == 59) or is_24_00_end))
     
     if is_24_hour:
         # For 24-hour slots, treat as 00:00 to 24:00 (next day)
@@ -7106,7 +7147,15 @@ def _do_bulk_create(data, request, redirect_to):
                 # Create 24 slots from 00:00 to 23:00 (each 1 hour)
                 for hour in range(24):
                     current_time = time(hour, 0)
-                    end_slot_time = time(hour + 1, 0) if hour < 23 else time(0, 0)  # 23:00-00:00 for last slot
+                    # Last slot (23:00-24:00) should end at 23:59:59 or 00:00 next day
+                    if hour == 23:
+                        if is_24_00_end:
+                            # End at 23:59:59 to represent 24:00 (midnight of next day)
+                            end_slot_time = time(23, 59, 59)
+                        else:
+                            end_slot_time = time(0, 0)  # 23:00-00:00 for last slot
+                    else:
+                        end_slot_time = time(hour + 1, 0)
                     
                     # Auto-detect session based on start time
                     session = detect_session_for_time(current_time)
@@ -7142,13 +7191,34 @@ def _do_bulk_create(data, request, redirect_to):
                         continue
             else:
                 # Regular slot creation logic
-                while current_time < end_time:
+                # Handle 24:00 end time specially - treat as end of day
+                effective_end_time = end_time
+                if is_24_00_end:
+                    effective_end_time = time(23, 59, 59)
+                
+                # Use <= to include the last slot when ending at 23:59:59
+                while current_time <= effective_end_time:
                     # Calculate end time for this slot
                     slot_end_time = datetime.combine(current, current_time) + timedelta(minutes=slot_duration)
                     end_slot_time = slot_end_time.time()
                     
                     # Check if this slot would go beyond the end time
-                    if end_slot_time > end_time:
+                    if is_24_00_end:
+                        # Special handling for 24:00 end time (23:59:59)
+                        # If current_time is in the last hour before midnight
+                        if current_time >= time(23, 0):
+                            # Create the last slot ending at 23:59:59
+                            end_slot_time = time(23, 59, 59)
+                        elif end_slot_time > effective_end_time:
+                            # Slot would go beyond, so stop
+                            break
+                    else:
+                        # Normal case: if slot end time exceeds effective end time, stop
+                        if end_slot_time > effective_end_time:
+                            break
+                    
+                    # Check if we've reached or passed the end time (for non-24:00 cases)
+                    if not is_24_00_end and current_time >= effective_end_time:
                         break
                 
                     # Skip existing slots if requested (handled by get_or_create below)
@@ -7188,6 +7258,10 @@ def _do_bulk_create(data, request, redirect_to):
                     
                     # Move to next slot
                     current_time = end_slot_time
+                    
+                    # If we just created the last slot (ending at 23:59:59), exit the loop
+                    if is_24_00_end and end_slot_time == time(23, 59, 59):
+                        break
         
         current += timedelta(days=1)
 
@@ -8644,26 +8718,76 @@ def search_turfs(request):
         if category:
             turfs = turfs.filter(categories__slug=category).distinct()
         
-        # Serialize turfs for JSON response
+        # Evaluate queryset and get total count before limiting
+        total_count = turfs.count()
+        turfs_list = list(turfs[:20])  # Limit to 20 results and convert to list
+        
+        # Serialize turfs for JSON response - match Available Turf section exactly
         turf_data = []
-        for turf in turfs[:20]:  # Limit to 20 results
+        for turf in turfs_list:
+            # Get image URL - EXACT same priority as template
+            # Priority: 1. main_image, 2. first approved media image, 3. None (frontend shows category-based fallback)
+            image_url = None
+            
+            # First priority: Check main_image (template line 327)
+            if turf.main_image:
+                try:
+                    image_url = turf.main_image.url
+                except Exception:
+                    pass
+            
+            # Second priority: Check media (prefetched, already filtered to approved)
+            # Same logic as template lines 329-334
+            if not image_url:
+                for media in turf.media.all():
+                    # Check if it's an image (not a video) - prefetch already filtered to approved
+                    if hasattr(media, 'is_image') and media.is_image and hasattr(media, 'file') and media.file:
+                        try:
+                            image_url = media.file.url
+                            break
+                        except Exception:
+                            pass
+            
+            # Get categories for badges and fallback image
+            categories = [cat.name for cat in turf.categories.all()]
+            first_category = categories[0].lower() if categories else None
+            
+            # Get turf units (for Available Units section and Book button)
+            units = []
+            for unit in turf.turf_units.all()[:4]:  # First 4 units
+                units.append({
+                    'id': unit.id,
+                    'name': unit.name
+                })
+            total_units_count = turf.turf_units.count()
+            first_unit_id = turf.turf_units.first().id if turf.turf_units.first() else None
+            
+            # Price format: "INR {default_price_per_hour}/hr" (template line 373)
+            # Show with 2 decimal places to match template behavior
+            price_value = float(turf.default_price_per_hour)
+            price_display = f"INR {price_value:.2f}/hr"
+            
             turf_data.append({
                 'id': turf.id,
                 'name': turf.name,
-                'location': turf.location,
-                'city': turf.city,
+                'location': turf.location or '',
+                'city': turf.city or '',
                 'latitude': float(turf.latitude) if turf.latitude else None,
                 'longitude': float(turf.longitude) if turf.longitude else None,
-                'description': turf.description[:100] + '...' if len(turf.description) > 100 else turf.description,
-                'image': turf.media.filter(status='approved').first().file.url if turf.media.filter(status='approved').exists() else None,
-                'categories': [cat.name for cat in turf.categories.all()],
-                'rating': getattr(turf, 'rating', 4.5),  # Default rating if not available
-                'price_range': f"INR {turf.turf_units.filter(is_active=True).aggregate(Min('pricing__price'))['pricing__price__min'] or 0} - INR {turf.turf_units.filter(is_active=True).aggregate(Max('pricing__price'))['pricing__price__max'] or 0}"
+                'description': turf.description or '',
+                'image': image_url,  # None if no image (frontend will use category-based fallback)
+                'categories': categories,
+                'first_category': first_category,  # For fallback image selection
+                'price_display': price_display,  # "INR X/hr" format
+                'default_price_per_hour': float(turf.default_price_per_hour),
+                'units': units,  # First 4 units for display
+                'total_units_count': total_units_count,
+                'first_unit_id': first_unit_id,  # For Book button URL
             })
         
         return JsonResponse({
             'turfs': turf_data,
-            'total': turfs.count(),
+            'total': total_count,
             'query': query,
             'location': location,
             'category': category

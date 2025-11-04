@@ -247,15 +247,16 @@
   <div class="container mx-auto px-4">
     <div class="mb-8">
       <div class="flex items-center justify-between mb-2">
-        <h2 class="text-3xl font-bold text-gray-900">Search Results</h2>
-        <button id="clear-search-btn" class="px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors duration-200 flex items-center text-sm font-semibold">
-          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">Search Results</h2>
+        <button id="clear-search-btn" class="px-3 py-1.5 sm:px-4 sm:py-2 md:px-6 md:py-3 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors duration-200 flex items-center text-xs sm:text-sm font-semibold">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
-          Clear Search
+          <span class="hidden sm:inline">Clear Search</span>
+          <span class="sm:hidden">Clear</span>
         </button>
       </div>
-      <p id="search-results-count" class="text-gray-600">Found 0 results</p>
+      <p id="search-results-count" class="text-gray-600 text-sm sm:text-base">Found 0 results</p>
     </div>
     
     <!-- Loading State -->
@@ -1376,27 +1377,26 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
   
-  // Get fallback image based on turf category
+  // Get fallback image based on turf category - EXACT match to template
   function getFallbackImage(turf) {
-    const categories = turf.categories || [];
-    const firstCategory = categories.length > 0 ? categories[0].toLowerCase() : '';
+    const firstCategory = turf.first_category || (turf.categories && turf.categories.length > 0 ? turf.categories[0].toLowerCase() : '');
     
     if (firstCategory === 'cricket') {
-      return `<img src="https://images.pexels.com/photos/269948/pexels-photo-269948.jpeg?auto=compress&cs=tinysrgb&h=400" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">`;
+      return `<img src="https://images.pexels.com/photos/269948/pexels-photo-269948.jpeg?auto=compress&cs=tinysrgb&h=400" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';">`;
     } else if (firstCategory === 'football' || firstCategory === 'soccer') {
-      return `<img src="https://images.pexels.com/photos/46798/the-ball-stadion-football-the-pitch-46798.jpeg?auto=compress&cs=tinysrgb&h=400" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">`;
-    } else if (firstCategory.includes('pickle')) {
-      return `<img src="https://images.unsplash.com/photo-1551698618-1dfe5d97d256?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">`;
+      return `<img src="https://images.pexels.com/photos/46798/the-ball-stadion-football-the-pitch-46798.jpeg?auto=compress&cs=tinysrgb&h=400" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';">`;
+    } else if (firstCategory && firstCategory.includes('pickle')) {
+      return `<img src="https://images.unsplash.com/photo-1551698618-1dfe5d97d256?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';">`;
     } else if (firstCategory === 'tennis') {
-      return `<img src="https://images.pexels.com/photos/1405355/pexels-photo-1405355.jpeg?auto=compress&cs=tinysrgb&h=400" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">`;
+      return `<img src="https://images.pexels.com/photos/1405355/pexels-photo-1405355.jpeg?auto=compress&cs=tinysrgb&h=400" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';">`;
     } else if (firstCategory === 'badminton') {
-      return `<img src="https://images.pexels.com/photos/114296/pexels-photo-114296.jpeg?auto=compress&cs=tinysrgb&h=400" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">`;
+      return `<img src="https://images.pexels.com/photos/114296/pexels-photo-114296.jpeg?auto=compress&cs=tinysrgb&h=400" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';">`;
     } else {
-      return `<img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">`;
+      return `<img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';">`;
     }
   }
   
-  // Display search results
+  // Display search results - EXACT match to Available Turf section template
   function displaySearchResults(data) {
     const turfs = data.turfs || [];
     const total = data.total || 0;
@@ -1410,31 +1410,65 @@ document.addEventListener('DOMContentLoaded', function() {
     
     let html = '';
     turfs.forEach(turf => {
+      // Image: main_image OR first approved media OR category fallback
+      let imageHtml = '';
+      if (turf.image) {
+        imageHtml = `<img src="${turf.image}" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';">`;
+      } else {
+        imageHtml = getFallbackImage(turf);
+      }
+      
+      // Available Units section
+      let unitsHtml = '';
+      if (turf.units && turf.units.length > 0) {
+        unitsHtml = `
+          <div class="mb-4 sm:mb-6">
+            <h4 class="text-base sm:text-lg font-bold text-gray-900 mb-2 sm:mb-3">Available Units</h4>
+            <div class="grid grid-cols-2 gap-2 sm:gap-3">`;
+        turf.units.forEach(unit => {
+          unitsHtml += `
+              <div class="bg-gray-50 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center">
+                <div class="text-xs sm:text-sm font-semibold text-gray-900">${unit.name}</div>
+                <div class="text-xs text-gray-600">Active</div>
+              </div>`;
+        });
+        if (turf.total_units_count && turf.total_units_count > 4) {
+          unitsHtml += `
+              <div class="bg-blue-50 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center">
+                <div class="text-xs sm:text-sm font-semibold text-blue-900">+${turf.total_units_count - 4} more</div>
+                <div class="text-xs text-blue-600">Units</div>
+              </div>`;
+        }
+        unitsHtml += `
+            </div>
+          </div>`;
+      }
+      
+      // Book button URL - use unit_slots if first_unit_id exists, else turf_detail
+      const bookUrl = turf.first_unit_id ? `/unit/${turf.first_unit_id}/slots/` : `/turf/${turf.id}/`;
+      
       html += `
         <div class="group bg-white rounded-2xl sm:rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 sm:hover:-translate-y-4 overflow-hidden border border-gray-100 turf-card flex flex-col">
           <!-- Turf Image Section -->
           <div class="relative h-48 sm:h-56 md:h-64 overflow-hidden">
-            ${turf.image ? 
-              `<img src="${turf.image}" alt="${turf.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">` :
-              getFallbackImage(turf)
-            }
+            ${imageHtml}
             
             <!-- Gradient Overlay -->
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
             
             <!-- Category Badges -->
             <div class="absolute top-2 sm:top-4 left-2 sm:left-4 flex flex-wrap gap-1 sm:gap-2">
-              ${turf.categories.map(cat => `
+              ${(turf.categories || []).map(cat => `
                 <span class="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg">
                   ${cat}
                 </span>
               `).join('')}
             </div>
             
-            <!-- Price Badge -->
+            <!-- Price Badge - EXACT format from template -->
             <div class="absolute top-2 sm:top-3 right-2 sm:right-3 z-10">
               <span class="inline-flex items-center px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg backdrop-blur-sm">
-                ${turf.price_range}
+                ${turf.price_display || (turf.default_price_per_hour ? `INR ${turf.default_price_per_hour}/hr` : 'INR 0/hr')}
               </span>
             </div>
             
@@ -1471,28 +1505,59 @@ document.addEventListener('DOMContentLoaded', function() {
                  </button>
                  ` : ''}
               </div>
-              <p class="text-gray-600 leading-relaxed line-clamp-2 text-sm sm:text-base">${turf.description}</p>
+              ${turf.description ? `<p class="text-gray-600 leading-relaxed line-clamp-2 text-sm sm:text-base">${turf.description}</p>` : ''}
             </div>
             
-            <!-- Action Buttons -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-2 action-buttons-container mt-auto">
-              <a href="/turf/${turf.id}/info/" class="group relative inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 transition-all duration-300 transform hover:scale-105">
+            ${unitsHtml}
+            
+            <!-- Action Buttons - 2x2 Grid Layout (EXACT from template) -->
+            <div class="grid grid-cols-2 gap-2 action-buttons-container mt-auto">
+              <!-- First Row: View Details and Book Now -->
+              <a href="/turf/${turf.id}/info/" class="group relative inline-flex items-center justify-center px-2 sm:px-3 py-2 sm:py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-sm font-semibold rounded-lg hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 transition-all duration-300 transform hover:scale-105" data-turf-id="${turf.id}" data-url="/turf/${turf.id}/info/">
                 <span class="relative z-10 flex items-center">
                   <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
                   </svg>
-                  <span class="hidden sm:inline">View Details</span>
+                  <span class="hidden sm:inline">Details</span>
                   <span class="sm:hidden">Details</span>
                 </span>
               </a>
               
-              <a href="/turf/${turf.id}/info/" class="group inline-flex items-center justify-center px-3 sm:px-5 py-2.5 sm:py-3 bg-white text-cyan-600 text-xs sm:text-sm font-semibold rounded-lg border-2 border-cyan-500 hover:bg-cyan-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/30 transition-all duration-300 transform hover:scale-105">
+              ${turf.first_unit_id ? `<a href="${bookUrl}" class="group inline-flex items-center justify-center px-2 sm:px-3 py-2 sm:py-2.5 bg-white text-cyan-600 text-sm font-semibold rounded-lg border-2 border-cyan-500 hover:bg-cyan-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/30 transition-all duration-300 transform hover:scale-105" data-turf-id="${turf.id}" data-unit-id="${turf.first_unit_id}" data-url="${bookUrl}">
                 <span class="flex items-center">
                   <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
                   </svg>
-                  <span class="hidden sm:inline">Book Now</span>
+                  <span class="hidden sm:inline">Book</span>
                   <span class="sm:hidden">Book</span>
+                </span>
+              </a>` : `<a href="/turf/${turf.id}/" class="group inline-flex items-center justify-center px-2 sm:px-3 py-2 sm:py-2.5 bg-white text-cyan-600 text-sm font-semibold rounded-lg border-2 border-cyan-500 hover:bg-cyan-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/30 transition-all duration-300 transform hover:scale-105" data-turf-id="${turf.id}" data-url="/turf/${turf.id}/">
+                <span class="flex items-center">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 group-hover:rotate-12 transition-transform duration-300" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                  </svg>
+                  <span class="hidden sm:inline">Units</span>
+                  <span class="sm:hidden">Units</span>
+                </span>
+              </a>`}
+              
+              <!-- Second Row: Explore and Gallery - ALWAYS SHOWN -->
+              <a href="/coming-soon/" class="group inline-flex items-center justify-center px-2 sm:px-3 py-2 sm:py-2.5 bg-gradient-to-r from-purple-500 to-pink-600 text-white text-sm font-semibold rounded-lg hover:from-purple-600 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-purple-500/30 transition-all duration-300 transform hover:scale-105">
+                <span class="flex items-center">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 location-compass" fill="currentColor" viewBox="0 0 512 512">
+                    <path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zm50.7-186.9L162.4 380.6c-19.4 7.5-38.5-11.6-31-31l55.5-144.3c3.3-8.5 9.9-15.1 18.4-18.4l144.3-55.5c19.4-7.5 38.5 11.6 31 31L325.1 306.7c-3.2 8.5-9.9 15.1-18.4 18.4zM288 256a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"></path>
+                  </svg>
+                  <span class="hidden sm:inline">Explore</span>
+                  <span class="sm:hidden">Explore</span>
+                </span>
+              </a>
+              
+              <a href="/turf/${turf.id}/gallery/" class="gallery-codepen-button inline-flex items-center justify-center px-2 sm:px-3 py-2 sm:py-2.5 text-sm font-semibold rounded-lg border-2 border-purple-500 text-purple-600 hover:bg-purple-500 hover:text-white transition-all duration-300 transform hover:scale-105" data-turf-id="${turf.id}">
+                <span class="flex items-center">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
+                  </svg>
+                  Gallery
                 </span>
               </a>
             </div>

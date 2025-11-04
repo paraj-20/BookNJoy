@@ -197,6 +197,11 @@ document.querySelector('#id_turf').addEventListener('change', function() {
                     checkbox.value = unit.id;
                     checkbox.className = 'w-4 h-4 text-cyan-600 border-gray-300 rounded focus:ring-cyan-500';
                     
+                    // Add event listener for unit selection changes
+                    checkbox.addEventListener('change', function() {
+                        updatePreview();
+                    });
+                    
                     const span = document.createElement('span');
                     span.textContent = unit.name;
                     span.className = 'text-sm text-gray-700';
@@ -205,8 +210,12 @@ document.querySelector('#id_turf').addEventListener('change', function() {
                     label.appendChild(span);
                     unitsContainer.appendChild(label);
                 });
+                
+                // Update preview after units are loaded
+                updatePreview();
             } else {
                 unitsContainer.innerHTML = '<p class="text-sm text-gray-500">No units found for this turf</p>';
+                updatePreview();
             }
         })
         .catch(error => {
@@ -215,16 +224,41 @@ document.querySelector('#id_turf').addEventListener('change', function() {
         });
 });
 
+// Helper function to get time value from custom widget
+function getTimeValue(fieldName) {
+  // Try to get from hidden input first
+  const hiddenInput = document.getElementById(`id_${fieldName}`);
+  if (hiddenInput && hiddenInput.value) {
+    return hiddenInput.value;
+  }
+  
+  // Otherwise, construct from hour and minute selects
+  const hourSelect = document.getElementById(`id_${fieldName}_hour`);
+  const minuteSelect = document.getElementById(`id_${fieldName}_minute`);
+  
+  if (hourSelect && minuteSelect) {
+    const hour = hourSelect.value.padStart(2, '0');
+    const minute = minuteSelect.value.padStart(2, '0');
+    return `${hour}:${minute}`;
+  }
+  
+  return null;
+}
+
 // Preview functionality
 function updatePreview() {
   const turf = document.querySelector('#id_turf').value;
   const startDate = document.querySelector('#id_start_date').value;
   const endDate = document.querySelector('#id_end_date').value;
-  const startTime = document.querySelector('#id_start_time').value;
-  const endTime = document.querySelector('#id_end_time').value;
+  const startTime = getTimeValue('start_time');
+  const endTime = getTimeValue('end_time');
   const duration = document.querySelector('#id_slot_duration').value;
   const includeWeekdays = document.querySelector('#id_include_weekdays').checked;
   const includeWeekends = document.querySelector('#id_include_weekends').checked;
+  
+  // Get selected units count
+  const selectedUnits = document.querySelectorAll('input[name="units"]:checked');
+  const unitsCount = selectedUnits.length || 1; // Default to 1 if no units selected
   
   const preview = document.getElementById('preview-slots');
   
@@ -240,7 +274,11 @@ function updatePreview() {
   const startTimeParts = startTime.split(':');
   const endTimeParts = endTime.split(':');
   const startMinutes = parseInt(startTimeParts[0]) * 60 + parseInt(startTimeParts[1]);
-  const endMinutes = parseInt(endTimeParts[0]) * 60 + parseInt(endTimeParts[1]);
+  // Handle 23:59 as end time - treat as 24:00 (1440 minutes)
+  let endMinutes = parseInt(endTimeParts[0]) * 60 + parseInt(endTimeParts[1]);
+  if (endTimeParts[0] === '23' && endTimeParts[1] === '59') {
+    endMinutes = 24 * 60; // 1440 minutes for 24:00
+  }
   const durationMinutes = parseInt(duration); // already minutes from form choices
   
   // Check if it's 24-hour slots (00:00 to 23:59)
@@ -251,6 +289,10 @@ function updatePreview() {
     slotsPerDay = 24; // 24 slots for 24-hour mode
   } else {
     slotsPerDay = Math.floor((endMinutes - startMinutes) / durationMinutes);
+    // Ensure at least 1 slot per day
+    if (slotsPerDay < 1) {
+      slotsPerDay = 1;
+    }
   }
   
   let totalDays = 0;
@@ -267,15 +309,17 @@ function updatePreview() {
     current.setDate(current.getDate() + 1);
   }
   
-  const totalSlots = totalDays * slotsPerDay;
+  // Calculate total slots: slots per day * total days * number of units
+  const totalSlots = totalDays * slotsPerDay * unitsCount;
   
   preview.innerHTML = `
     <div class="space-y-2">
       <p><strong>Estimated slots to be created:</strong> ${totalSlots}</p>
-      <p><strong>Time range:</strong> ${startTime} - ${endTime}${is24Hour ? ' (24-hour mode)' : ''}</p>
+      <p><strong>Time range:</strong> ${startTime} - ${endTime === '23:59' ? '24:00 (midnight)' : endTime}${is24Hour ? ' (24-hour mode)' : ''}</p>
       <p><strong>Duration:</strong> ${is24Hour ? '1 hour (24 slots)' : duration/60 + ' hour(s)'}</p>
       <p><strong>Slots per day:</strong> ${slotsPerDay}</p>
       <p><strong>Total days:</strong> ${totalDays}</p>
+      <p><strong>Selected units:</strong> ${unitsCount}</p>
       <p><strong>Days:</strong> ${includeWeekdays ? 'Weekdays' : ''}${includeWeekdays && includeWeekends ? ', ' : ''}${includeWeekends ? 'Weekends' : ''}</p>
     </div>
   `;
@@ -285,11 +329,28 @@ function updatePreview() {
 document.querySelector('#id_turf').addEventListener('change', updatePreview);
 document.querySelector('#id_start_date').addEventListener('change', updatePreview);
 document.querySelector('#id_end_date').addEventListener('change', updatePreview);
-document.querySelector('#id_start_time').addEventListener('change', updatePreview);
-document.querySelector('#id_end_time').addEventListener('change', updatePreview);
+
+// Listen to time widget changes (hour and minute selects)
+if (document.querySelector('#id_start_time_hour')) {
+  document.querySelector('#id_start_time_hour').addEventListener('change', updatePreview);
+  document.querySelector('#id_start_time_minute').addEventListener('change', updatePreview);
+}
+if (document.querySelector('#id_end_time_hour')) {
+  document.querySelector('#id_end_time_hour').addEventListener('change', updatePreview);
+  document.querySelector('#id_end_time_minute').addEventListener('change', updatePreview);
+}
+
 document.querySelector('#id_slot_duration').addEventListener('change', updatePreview);
 document.querySelector('#id_include_weekdays').addEventListener('change', updatePreview);
 document.querySelector('#id_include_weekends').addEventListener('change', updatePreview);
+
+// Also listen to hidden inputs if they change
+if (document.querySelector('#id_start_time')) {
+  document.querySelector('#id_start_time').addEventListener('change', updatePreview);
+}
+if (document.querySelector('#id_end_time')) {
+  document.querySelector('#id_end_time').addEventListener('change', updatePreview);
+}
 
 // Progress bar functionality
 document.addEventListener('DOMContentLoaded', function() {
