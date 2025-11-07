@@ -36,7 +36,8 @@ def available_slots_for_unit(unit, date):
         .filter(
             is_blocked_by_booking=False,
             is_blocked_by_offline=False,
-            is_booked=False  # Also check the slot's is_booked field
+            is_booked=False,  # Also check the slot's is_booked field
+            is_held=False  # Exclude slots blocked by owner
         )
         .order_by("start_time")
     )

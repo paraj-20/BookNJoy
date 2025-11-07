@@ -447,21 +447,23 @@
                 <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
           </svg>
-                Morning (6:00 AM - 12:00 PM)
+                Morning (3:00 AM - 12:00 PM)
         </div>
               <div class="p-4">
                 <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1.5">
                   {% for slot in slots %}
-                    {% if slot.start_time.hour >= 6 and slot.start_time.hour < 12 %}
-                      <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                        <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
+                    {% if slot.start_time.hour >= 3 and slot.start_time.hour < 12 %}
+                      <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}border-red-200 bg-red-50{% elif slot.is_held %}border-yellow-200 bg-yellow-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                        <div class="{% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}bg-red-500{% elif slot.is_held %}bg-gradient-to-r from-yellow-400 to-yellow-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
                           <div class="text-xs sm:text-sm md:text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                           <div class="text-[10px] sm:text-xs md:text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                         </div>
                         <div class="p-1.5 sm:p-1.5 md:p-1.5 flex flex-col justify-between min-h-[3rem] gap-0.5">
                           <div class="flex items-center justify-center mb-0.5 sm:mb-1">
-                            {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                            {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                             <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                            {% elif slot.is_held %}
+                            <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
                             {% else %}
                             <div class="w-2 h-2 bg-green-500 rounded-full"></div>
         {% endif %}
@@ -469,9 +471,13 @@
                           <div class="text-center mb-0.5 sm:mb-1">
                             <div class="text-xs sm:text-sm md:text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
                           </div>
-                          {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                          {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                           <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-gray-200 text-gray-400 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
                             Booked
+                          </button>
+                          {% elif slot.is_held %}
+                          <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-yellow-200 text-yellow-800 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
+                            Blocked
                           </button>
                           {% else %}
                             {% if user.is_authenticated %}
@@ -507,15 +513,17 @@
                 <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1.5">
                   {% for slot in slots %}
                     {% if slot.start_time.hour >= 12 and slot.start_time.hour < 18 %}
-                      <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                        <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
+                      <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}border-red-200 bg-red-50{% elif slot.is_held %}border-yellow-200 bg-yellow-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                        <div class="{% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}bg-red-500{% elif slot.is_held %}bg-gradient-to-r from-yellow-400 to-yellow-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
                           <div class="text-xs sm:text-sm md:text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                           <div class="text-[10px] sm:text-xs md:text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                         </div>
                         <div class="p-1.5 sm:p-1.5 md:p-1.5 flex flex-col justify-between min-h-[3rem] gap-0.5">
                           <div class="flex items-center justify-center mb-1 sm:mb-2">
-                            {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                            {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                             <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                            {% elif slot.is_held %}
+                            <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
                             {% else %}
                             <div class="w-2 h-2 bg-green-500 rounded-full"></div>
                             {% endif %}
@@ -523,9 +531,13 @@
                           <div class="text-center mb-1 sm:mb-2">
                             <div class="text-xs sm:text-sm md:text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
                           </div>
-                          {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                          {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                           <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-gray-200 text-gray-400 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
                             Booked
+                          </button>
+                          {% elif slot.is_held %}
+                          <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-yellow-200 text-yellow-800 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
+                            Blocked
                           </button>
                           {% else %}
                             {% if user.is_authenticated %}
@@ -560,16 +572,18 @@
               <div class="p-4">
                 <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1.5">
                   {% for slot in slots %}
-                    {% if slot.start_time.hour >= 18 or slot.start_time.hour < 6 %}
-                      <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                        <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
+                    {% if slot.start_time.hour >= 18 %}
+                      <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}border-red-200 bg-red-50{% elif slot.is_held %}border-yellow-200 bg-yellow-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                        <div class="{% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}bg-red-500{% elif slot.is_held %}bg-gradient-to-r from-yellow-400 to-yellow-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
                           <div class="text-xs sm:text-sm md:text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                           <div class="text-[10px] sm:text-xs md:text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                         </div>
                         <div class="p-1.5 sm:p-1.5 md:p-1.5 flex flex-col justify-between min-h-[3rem] gap-0.5">
                           <div class="flex items-center justify-center mb-1 sm:mb-2">
-                            {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                            {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                             <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                            {% elif slot.is_held %}
+                            <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
                             {% else %}
                             <div class="w-2 h-2 bg-green-500 rounded-full"></div>
                             {% endif %}
@@ -577,9 +591,13 @@
                           <div class="text-center mb-1 sm:mb-2">
                             <div class="text-xs sm:text-sm md:text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
                           </div>
-                          {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                          {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                           <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-gray-200 text-gray-400 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
                             Booked
+                          </button>
+                          {% elif slot.is_held %}
+                          <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-yellow-200 text-yellow-800 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
+                            Blocked
                           </button>
                           {% else %}
                             {% if user.is_authenticated %}
@@ -603,28 +621,30 @@
           </div>
         </div>
         
-        <!-- Morning Slots (6:00 AM - 12:00 PM) -->
+        <!-- Morning Slots (3:00 AM - 12:00 PM) -->
         <div id="morning-slots" class="slots-container" style="display: none;">
         <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div class="w-full px-4 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-semibold flex items-center">
             <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
             </svg>
-            Morning (6:00 AM - 12:00 PM)
+            Morning (3:00 AM - 12:00 PM)
           </div>
           <div class="p-4">
             <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
               {% for slot in slots %}
-                {% if slot.start_time.hour >= 6 and slot.start_time.hour < 12 %}
-                  <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                    <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
+                {% if slot.start_time.hour >= 3 and slot.start_time.hour < 12 %}
+                  <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}border-red-200 bg-red-50{% elif slot.is_held %}border-yellow-200 bg-yellow-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                    <div class="{% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}bg-red-500{% elif slot.is_held %}bg-gradient-to-r from-yellow-400 to-yellow-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
                       <div class="text-xs sm:text-sm md:text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                       <div class="text-[10px] sm:text-xs md:text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                     </div>
                     <div class="p-1.5 sm:p-1.5 md:p-1.5 flex flex-col justify-between min-h-[3rem] gap-0.5">
                       <div class="flex items-center justify-center mb-0.5 sm:mb-1">
-                        {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                        {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                         <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                        {% elif slot.is_held %}
+                        <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
                         {% else %}
                         <div class="w-2 h-2 bg-green-500 rounded-full"></div>
                         {% endif %}
@@ -632,9 +652,13 @@
                       <div class="text-center mb-0.5 sm:mb-1">
                         <div class="text-xs sm:text-sm md:text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
                       </div>
-                      {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                      {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                       <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-gray-200 text-gray-400 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
                         Booked
+                      </button>
+                      {% elif slot.is_held %}
+                      <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-yellow-200 text-yellow-800 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
+                        Blocked
                       </button>
                       {% else %}
                         {% if user.is_authenticated %}
@@ -678,15 +702,17 @@
             <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
               {% for slot in slots %}
                 {% if slot.start_time.hour >= 12 and slot.start_time.hour < 18 %}
-                  <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                    <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
+                  <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}border-red-200 bg-red-50{% elif slot.is_held %}border-yellow-200 bg-yellow-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                    <div class="{% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}bg-red-500{% elif slot.is_held %}bg-gradient-to-r from-yellow-400 to-yellow-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
                       <div class="text-xs sm:text-sm md:text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                       <div class="text-[10px] sm:text-xs md:text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                     </div>
                     <div class="p-1.5 sm:p-1.5 md:p-1.5 flex flex-col justify-between min-h-[3rem] gap-0.5">
                       <div class="flex items-center justify-center mb-0.5 sm:mb-1">
-                        {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                        {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                         <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                        {% elif slot.is_held %}
+                        <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
                         {% else %}
                         <div class="w-2 h-2 bg-green-500 rounded-full"></div>
                         {% endif %}
@@ -694,9 +720,13 @@
                       <div class="text-center mb-0.5 sm:mb-1">
                         <div class="text-xs sm:text-sm md:text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
                       </div>
-                      {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                      {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                       <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-gray-200 text-gray-400 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
                         Booked
+                      </button>
+                      {% elif slot.is_held %}
+                      <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-yellow-200 text-yellow-800 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
+                        Blocked
                       </button>
                       {% else %}
                         {% if user.is_authenticated %}
@@ -727,28 +757,30 @@
           </div>
         </div>
         
-        <!-- Night Slots (6:00 PM - 6:00 AM) -->
+        <!-- Night Slots (6:00 PM - 12:00 AM) -->
         <div id="night-slots" class="slots-container" style="display: none;">
         <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div class="w-full px-4 py-3 bg-gradient-to-r from-indigo-500 to-blue-600 text-white font-semibold flex items-center">
             <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
             </svg>
-            Night (6:00 PM - 6:00 AM)
+            Night (6:00 PM - 12:00 AM)
           </div>
           <div class="p-4">
             <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
               {% for slot in slots %}
-                {% if slot.start_time.hour >= 18 or slot.start_time.hour < 6 %}
-                  <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}border-red-200 bg-red-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
-                    <div class="{% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}bg-red-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
+                {% if slot.start_time.hour >= 18 %}
+                  <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}border-red-200 bg-red-50{% elif slot.is_held %}border-yellow-200 bg-yellow-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
+                    <div class="{% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}bg-red-500{% elif slot.is_held %}bg-gradient-to-r from-yellow-400 to-yellow-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
                       <div class="text-xs sm:text-sm md:text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
                       <div class="text-[10px] sm:text-xs md:text-xs opacity-90">{{ slot.end_time|time:"H:i" }}</div>
                     </div>
                     <div class="p-1.5 sm:p-1.5 md:p-1.5 flex flex-col justify-between min-h-[3rem] gap-0.5">
                       <div class="flex items-center justify-center mb-0.5 sm:mb-1">
-                        {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                        {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                         <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                        {% elif slot.is_held %}
+                        <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
                         {% else %}
                         <div class="w-2 h-2 bg-green-500 rounded-full"></div>
                         {% endif %}
@@ -756,9 +788,13 @@
                       <div class="text-center mb-0.5 sm:mb-1">
                         <div class="text-xs sm:text-sm md:text-sm font-bold text-gray-900">Rs{{ slot.price|default:"0" }}</div>
                       </div>
-                      {% if slot.is_blocked or slot.has_offline_booking or slot.is_booked %}
+                      {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}
                       <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-gray-200 text-gray-400 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
                         Booked
+                      </button>
+                      {% elif slot.is_held %}
+                      <button disabled class="w-full px-1.5 py-1 sm:px-1.5 sm:py-1 md:px-1.5 md:py-1 bg-yellow-200 text-yellow-800 text-[10px] sm:text-xs md:text-xs font-medium rounded-md sm:rounded-lg cursor-not-allowed">
+                        Blocked
                       </button>
                       {% else %}
                         {% if user.is_authenticated %}

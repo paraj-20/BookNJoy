@@ -631,8 +631,16 @@ class Slot(models.Model):
         """Check if slot is available for booking"""
         if self.is_booked:
             return False
-        if self.is_held and self.held_until and self.held_until > timezone.now():
-            return False
+        # If slot is held (blocked by owner), it's not available
+        # Check if held_until is set and in the future (temporary hold) OR if is_held is True (permanent block)
+        if self.is_held:
+            if self.held_until:
+                # Temporary hold - check if it's still valid
+                if self.held_until > timezone.now():
+                    return False
+            else:
+                # Permanent block by owner (held_until is None)
+                return False
         return True
     
     def has_offline_booking(self):

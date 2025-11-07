@@ -31,16 +31,16 @@
 </div>
 
 <!-- Slot Statistics -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 mb-8">
+<div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-4 lg:gap-6 mb-4 sm:mb-8">
     <div class="owner-card">
-        <div class="owner-card-body">
+        <div class="owner-card-body p-3 sm:p-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm font-medium text-gray-600">Total Slots</p>
-                    <p class="text-3xl font-bold text-gray-900">{{ total_slots|default:0 }}</p>
+                    <p class="text-[10px] sm:text-sm font-medium text-gray-600">Total</p>
+                    <p class="text-xl sm:text-3xl font-bold text-gray-900">{{ total_slots|default:0 }}</p>
                 </div>
-                <div class="p-3 bg-blue-100 rounded-full">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="p-1.5 sm:p-3 bg-blue-100 rounded-full">
+                    <svg class="w-4 h-4 sm:w-6 sm:h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
@@ -49,14 +49,14 @@
     </div>
 
     <div class="owner-card">
-        <div class="owner-card-body">
+        <div class="owner-card-body p-3 sm:p-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm font-medium text-gray-600">Available</p>
-                    <p class="text-3xl font-bold text-green-600">{{ available_slots|default:0 }}</p>
+                    <p class="text-[10px] sm:text-sm font-medium text-gray-600">Available</p>
+                    <p class="text-xl sm:text-3xl font-bold text-green-600">{{ available_slots|default:0 }}</p>
                 </div>
-                <div class="p-3 bg-green-100 rounded-full">
-                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="p-1.5 sm:p-3 bg-green-100 rounded-full">
+                    <svg class="w-4 h-4 sm:w-6 sm:h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
@@ -65,14 +65,14 @@
     </div>
 
     <div class="owner-card">
-        <div class="owner-card-body">
+        <div class="owner-card-body p-3 sm:p-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm font-medium text-gray-600">Booked</p>
-                    <p class="text-3xl font-bold text-red-600">{{ booked_slots|default:0 }}</p>
+                    <p class="text-[10px] sm:text-sm font-medium text-gray-600">Booked</p>
+                    <p class="text-xl sm:text-3xl font-bold text-red-600">{{ booked_slots|default:0 }}</p>
                 </div>
-                <div class="p-3 bg-red-100 rounded-full">
-                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="p-1.5 sm:p-3 bg-red-100 rounded-full">
+                    <svg class="w-4 h-4 sm:w-6 sm:h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </div>
@@ -81,14 +81,14 @@
     </div>
 
     <div class="owner-card">
-        <div class="owner-card-body">
+        <div class="owner-card-body p-3 sm:p-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm font-medium text-gray-600">Blocked</p>
-                    <p class="text-3xl font-bold text-yellow-600">{{ blocked_slots|default:0 }}</p>
+                    <p class="text-[10px] sm:text-sm font-medium text-gray-600">Blocked</p>
+                    <p class="text-xl sm:text-3xl font-bold text-yellow-600">{{ blocked_slots|default:0 }}</p>
                 </div>
-                <div class="p-3 bg-yellow-100 rounded-full">
-                    <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="p-1.5 sm:p-3 bg-yellow-100 rounded-full">
+                    <svg class="w-4 h-4 sm:w-6 sm:h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
@@ -96,15 +96,15 @@
         </div>
     </div>
 
-    <div class="owner-card">
-        <div class="owner-card-body">
+    <div class="owner-card col-span-2 sm:col-span-1">
+        <div class="owner-card-body p-3 sm:p-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-sm font-medium text-gray-600">Occupancy</p>
-                    <p class="text-3xl font-bold text-purple-600">{{ occupancy_rate|default:0 }}%</p>
+                    <p class="text-[10px] sm:text-sm font-medium text-gray-600">Occupancy</p>
+                    <p class="text-xl sm:text-3xl font-bold text-purple-600">{{ occupancy_rate|default:0 }}%</p>
                 </div>
-                <div class="p-3 bg-purple-100 rounded-full">
-                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="p-1.5 sm:p-3 bg-purple-100 rounded-full">
+                    <svg class="w-4 h-4 sm:w-6 sm:h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                     </svg>
                 </div>
@@ -114,58 +114,58 @@
 </div>
 
 <!-- Filter and Search -->
-<div class="owner-card mb-8">
-    <div class="owner-card-header">
-        <h3 class="owner-card-title">Filter & Load Slots</h3>
-        <p class="owner-card-subtitle">Find specific slots by date, turf, or status</p>
+<div class="owner-card mb-4 sm:mb-8">
+    <div class="owner-card-header py-2 sm:py-4">
+        <h3 class="owner-card-title text-base sm:text-lg">Filter & Load Slots</h3>
+        <p class="owner-card-subtitle text-xs sm:text-sm hidden sm:block">Find specific slots by date, turf, or status</p>
     </div>
-    <div class="owner-card-body">
-        <form method="GET" action="{% url 'booking:owner_slots_management' %}" id="slot-filter-form" class="space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
-                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="owner-card-body p-3 sm:p-6">
+        <form method="GET" action="{% url 'booking:owner_slots_management' %}" id="slot-filter-form" class="space-y-3 sm:space-y-6">
+            <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-6">
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                         </svg>
-                        Select Turf
+                        Turf
                     </label>
-                    <select name="turf" id="turf-select" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors">
+                    <select name="turf" id="turf-select" class="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors">
                         <option value="">All Turfs</option>
                         {% for turf in user_turfs %}
                             <option value="{{ turf.id }}" {% if request.GET.turf == turf.id|stringformat:"s" %}selected{% endif %}>{{ turf.name }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
-                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                         </svg>
-                        Select Date
+                        Date
                     </label>
-                    <input type="date" name="date" id="date-select" value="{{ request.GET.date }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors">
+                    <input type="date" name="date" id="date-select" value="{{ request.GET.date }}" class="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors">
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">
-                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                         Status
                     </label>
-                    <select name="status" id="status-select" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors">
+                    <select name="status" id="status-select" class="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors">
                         <option value="">All Status</option>
                         <option value="available" {% if request.GET.status == 'available' %}selected{% endif %}>Available</option>
                         <option value="booked" {% if request.GET.status == 'booked' %}selected{% endif %}>Booked</option>
                         <option value="blocked" {% if request.GET.status == 'blocked' %}selected{% endif %}>Blocked</option>
                     </select>
                 </div>
-                <div class="flex items-end">
-                    <button type="submit" id="load-slots-btn" class="btn btn-primary w-full relative">
-                        <svg id="load-icon" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="col-span-2 sm:col-span-1 flex items-end">
+                    <button type="submit" id="load-slots-btn" class="btn btn-primary w-full relative text-xs sm:text-sm py-1.5 sm:py-2">
+                        <svg id="load-icon" class="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
                         <span id="load-text">Load Slots</span>
-                        <svg id="loading-spinner" class="w-4 h-4 mr-2 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg id="loading-spinner" class="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                         </svg>
                     </button>
@@ -224,44 +224,48 @@
 
 <!-- Bulk Operations -->
 {% if slots %}
-<div class="owner-card mb-6">
-    <div class="owner-card-header">
-        <h3 class="owner-card-title">Bulk Operations</h3>
-        <p class="owner-card-subtitle">Perform actions on all slots for the selected date</p>
+<div class="owner-card mb-4 sm:mb-6">
+    <div class="owner-card-header py-2 sm:py-4">
+        <h3 class="owner-card-title text-base sm:text-lg">Bulk Operations</h3>
+        <p class="owner-card-subtitle text-xs sm:text-sm hidden sm:block">Perform actions on all slots for the selected date</p>
     </div>
-    <div class="owner-card-body">
-        <div class="flex flex-col space-y-4">
+    <div class="owner-card-body p-3 sm:p-6">
+        <div class="flex flex-col space-y-2 sm:space-y-4">
             <div class="flex items-center space-x-2">
-                <input type="checkbox" id="selectAllSlots" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                <label for="selectAllSlots" class="text-sm font-medium text-gray-700">Select All Slots</label>
+                <input type="checkbox" id="selectAllSlots" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-4 h-4">
+                <label for="selectAllSlots" class="text-xs sm:text-sm font-medium text-gray-700">Select All Slots</label>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <button id="editAllSlots" class="btn btn-secondary w-full" disabled>
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+                <button id="editAllSlots" class="btn btn-secondary w-full text-xs sm:text-sm py-1.5 sm:py-2" disabled>
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>
-                    Edit All Selected
+                    <span class="hidden sm:inline">Edit All Selected</span>
+                    <span class="sm:hidden">Edit</span>
                 </button>
-                <button id="deleteAllSlots" class="btn btn-danger w-full" disabled>
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button id="deleteAllSlots" class="btn btn-danger w-full text-xs sm:text-sm py-1.5 sm:py-2" disabled>
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
-                    Delete All Selected
+                    <span class="hidden sm:inline">Delete All Selected</span>
+                    <span class="sm:hidden">Delete</span>
                 </button>
-                <button id="holdAllSlots" class="btn btn-warning w-full" disabled>
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button id="holdAllSlots" class="btn btn-warning w-full text-xs sm:text-sm py-1.5 sm:py-2" disabled>
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
-                    Block All Selected
+                    <span class="hidden sm:inline">Block All Selected</span>
+                    <span class="sm:hidden">Block</span>
                 </button>
-                <button id="releaseAllSlots" class="btn btn-success w-full" disabled>
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button id="releaseAllSlots" class="btn btn-success w-full text-xs sm:text-sm py-1.5 sm:py-2" disabled>
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
-                    Unblock All Selected
+                    <span class="hidden sm:inline">Unblock All Selected</span>
+                    <span class="sm:hidden">Unblock</span>
                 </button>
             </div>
-            <div class="text-sm text-gray-500 text-center sm:text-left">
+            <div class="text-xs sm:text-sm text-gray-500 text-center sm:text-left">
                 <span id="selectedCount">0</span> slots selected
             </div>
         </div>
@@ -277,114 +281,220 @@
     </div>
     <div class="owner-card-body">
         {% if slots %}
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                <input type="checkbox" id="selectAllSlotsHeader" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                            </th>
-                            <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Turf & Unit</th>
-                            <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
-                            <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
-                            <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                            <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        {% for slot in slots %}
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-3 sm:px-6 py-4 whitespace-nowrap">
-                                <input type="checkbox" class="slot-checkbox rounded border-gray-300 text-blue-600 focus:ring-blue-500" value="{{ slot.id }}">
-                            </td>
-                            <td class="px-3 sm:px-6 py-4 whitespace-nowrap">
-                                <div class="flex items-center">
-                                    <div class="w-8 h-8 sm:w-10 sm:h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Mobile View: Card Layout (below md breakpoint) -->
+            <div class="block md:hidden">
+                <!-- Mobile Select All Header -->
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <label class="flex items-center gap-2 text-xs font-medium text-gray-700">
+                        <input type="checkbox" id="selectAllSlotsMobile" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-4 h-4" onchange="selectAll(this.checked)">
+                        Select All
+                    </label>
+                </div>
+                <div class="space-y-2">
+                {% for slot in slots %}
+                <div class="bg-white border border-gray-200 rounded-lg p-2.5 shadow-sm hover:shadow-md transition-shadow" data-slot-id="{{ slot.id }}">
+                    <div class="flex items-start justify-between gap-2">
+                        <!-- Checkbox -->
+                        <div class="flex-shrink-0 pt-0.5">
+                            <input type="checkbox" class="slot-checkbox rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-4 h-4" value="{{ slot.id }}" {% if slot.is_booked or slot.has_offline_booking %}disabled data-booked="true"{% endif %}>
+                        </div>
+                        
+                        <!-- Main Content -->
+                        <div class="flex-1 min-w-0">
+                            <!-- Header Row: Turf/Unit and Status -->
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                    <div class="w-6 h-6 bg-green-100 rounded flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-3 h-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                         </svg>
                                     </div>
-                                    <div class="ml-2 sm:ml-4 min-w-0 flex-1">
-                                        <div class="text-sm font-medium text-gray-900 truncate">{{ slot.turf.name }}</div>
-                                        <div class="text-xs sm:text-sm text-gray-500 truncate">{{ slot.unit.name|default:"All Units" }}</div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-semibold text-gray-900 truncate">{{ slot.turf.name }}</div>
+                                        <div class="text-[10px] text-gray-500 truncate">{{ slot.unit.name|default:"All Units" }}</div>
                                     </div>
                                 </div>
-                            </td>
-                            <td class="px-3 sm:px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm text-gray-900">{{ slot.date|date:"M d, Y" }}</div>
-                                <div class="text-xs sm:text-sm text-gray-500">{{ slot.start_time }} - {{ slot.end_time }}</div>
-                            </td>
-                            <td class="px-3 sm:px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-gray-900">₹{{ slot.price }}</div>
-                            </td>
-                            <td class="px-3 sm:px-6 py-4 whitespace-nowrap">
-                                {% if slot.is_booked or slot.is_held or slot.has_offline_booking %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                        {% if slot.is_booked %}Booked{% elif slot.is_held %}Blocked{% elif slot.has_offline_booking %}Offline Booked{% endif %}
-                                    </span>
-                                {% else %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                        Available
-                                    </span>
-                                {% endif %}
-                            </td>
-                            <td class="px-3 sm:px-6 py-4 text-sm font-medium">
-                                <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-2">
-                                    <!-- Edit button - available for all slots -->
-                                    <button onclick="editSlot({{ slot.id }}, {{ slot.price }})" 
-                                            class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded-md hover:bg-blue-200 transition-colors w-full sm:w-auto justify-center" 
-                                            title="Edit Price">
-                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <!-- Status Badge -->
+                                <div class="flex-shrink-0">
+                                    {% if slot.is_booked or slot.has_offline_booking %}
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-100 text-red-800">
+                                            {% if slot.is_booked %}Booked{% elif slot.has_offline_booking %}Offline{% endif %}
+                                        </span>
+                                    {% elif slot.is_held %}
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-yellow-100 text-yellow-800">
+                                            Blocked
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-green-100 text-green-800">
+                                            Available
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Info Row: Date, Time, Price -->
+                            <div class="flex items-center justify-between gap-2 mb-2 text-[11px]">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-gray-600">{{ slot.date|date:"M d" }}</span>
+                                    <span class="text-gray-400">•</span>
+                                    <span class="text-gray-700 font-medium">{{ slot.start_time|time:"H:i" }}-{{ slot.end_time|time:"H:i" }}</span>
+                                </div>
+                                <div class="text-gray-900 font-semibold">₹{{ slot.price }}</div>
+                            </div>
+                            
+                            <!-- Actions Row -->
+                            <div class="flex items-center gap-1 flex-wrap">
+                                <!-- Edit button -->
+                                {% if slot.is_booked or slot.has_offline_booking %}
+                                    <button disabled class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium text-gray-400 bg-gray-100 rounded cursor-not-allowed" title="Cannot edit">
+                                        <svg class="w-2.5 h-2.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                         </svg>
                                         Edit
                                     </button>
+                                {% else %}
+                                    <button onclick="editSlot({{ slot.id }}, {{ slot.price }})" class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium text-blue-700 bg-blue-100 rounded hover:bg-blue-200 transition-colors" title="Edit">
+                                        <svg class="w-2.5 h-2.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                        Edit
+                                    </button>
+                                {% endif %}
+                                
+                                <!-- Block/Unblock button -->
+                                {% if not slot.is_booked and not slot.has_offline_booking %}
+                                    {% if slot.is_held %}
+                                        <button onclick="toggleSlotBlock({{ slot.id }}, false)" class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium text-green-700 bg-green-100 rounded hover:bg-green-200 transition-colors" title="Unblock">
+                                            <svg class="w-2.5 h-2.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                            Unblock
+                                        </button>
+                                    {% else %}
+                                        <button onclick="toggleSlotBlock({{ slot.id }}, true)" class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium text-yellow-700 bg-yellow-100 rounded hover:bg-yellow-200 transition-colors" title="Block">
+                                            <svg class="w-2.5 h-2.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                            Block
+                                        </button>
+                                    {% endif %}
                                     
-                                    <!-- Hold/Release button - only for available slots -->
+                                    <!-- Delete button -->
+                                    <button onclick="deleteSlot({{ slot.id }}, event)" class="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium text-red-700 bg-red-100 rounded hover:bg-red-200 transition-colors" title="Delete" data-slot-id="{{ slot.id }}">
+                                        <svg class="w-2.5 h-2.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                        Delete
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Desktop View: Compact Table (md and above) -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">
+                                <input type="checkbox" id="selectAllSlotsHeader" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-4 h-4">
+                            </th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">Turf & Unit</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">Date & Time</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">Price</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">Status</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for slot in slots %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-2 py-2 whitespace-nowrap border-r border-gray-200">
+                                <input type="checkbox" class="slot-checkbox rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-4 h-4" value="{{ slot.id }}" {% if slot.is_booked or slot.has_offline_booking %}disabled data-booked="true"{% endif %}>
+                            </td>
+                            <td class="px-3 py-2 whitespace-nowrap border-r border-gray-200">
+                                <div class="flex items-center">
+                                    <div class="w-7 h-7 bg-green-100 rounded flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="ml-2 min-w-0 flex-1">
+                                        <div class="text-sm font-medium text-gray-900 truncate">{{ slot.turf.name }}</div>
+                                        <div class="text-xs text-gray-500 truncate">{{ slot.unit.name|default:"All Units" }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-3 py-2 whitespace-nowrap border-r border-gray-200">
+                                <div class="text-sm text-gray-900">{{ slot.date|date:"M d, Y" }}</div>
+                                <div class="text-xs text-gray-500">{{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}</div>
+                            </td>
+                            <td class="px-3 py-2 whitespace-nowrap border-r border-gray-200">
+                                <div class="text-sm font-medium text-gray-900">₹{{ slot.price }}</div>
+                            </td>
+                            <td class="px-3 py-2 whitespace-nowrap border-r border-gray-200">
+                                {% if slot.is_booked or slot.has_offline_booking %}
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        {% if slot.is_booked %}Booked{% elif slot.has_offline_booking %}Offline Booked{% endif %}
+                                    </span>
+                                {% elif slot.is_held %}
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        Blocked
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Available
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-3 py-2 text-sm font-medium">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <!-- Edit button -->
+                                    {% if slot.is_booked or slot.has_offline_booking %}
+                                        <button disabled class="inline-flex items-center px-2 py-1 text-xs font-medium text-gray-400 bg-gray-100 rounded cursor-not-allowed" title="Cannot edit booked slots">
+                                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                            </svg>
+                                            Edit
+                                        </button>
+                                    {% else %}
+                                        <button onclick="editSlot({{ slot.id }}, {{ slot.price }})" class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded hover:bg-blue-200 transition-colors" title="Edit Price">
+                                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                            </svg>
+                                            Edit
+                                        </button>
+                                    {% endif %}
+                                    
+                                    <!-- Block/Unblock button -->
                                     {% if not slot.is_booked and not slot.has_offline_booking %}
                                         {% if slot.is_held %}
-                                            <button onclick="toggleSlotBlock({{ slot.id }}, false)" 
-                                                    class="inline-flex items-center px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded-md hover:bg-green-200 transition-colors w-full sm:w-auto justify-center" 
-                                                    title="Unblock Slot">
+                                            <button onclick="toggleSlotBlock({{ slot.id }}, false)" class="inline-flex items-center px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded hover:bg-green-200 transition-colors" title="Unblock Slot">
                                                 <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                                 </svg>
                                                 Unblock
                                             </button>
                                         {% else %}
-                                            <button onclick="toggleSlotBlock({{ slot.id }}, true)" 
-                                                    class="inline-flex items-center px-2 py-1 text-xs font-medium text-yellow-700 bg-yellow-100 rounded-md hover:bg-yellow-200 transition-colors w-full sm:w-auto justify-center" 
-                                                    title="Block Slot">
+                                            <button onclick="toggleSlotBlock({{ slot.id }}, true)" class="inline-flex items-center px-2 py-1 text-xs font-medium text-yellow-700 bg-yellow-100 rounded hover:bg-yellow-200 transition-colors" title="Block Slot">
                                                 <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                                 </svg>
                                                 Block
                                             </button>
                                         {% endif %}
-                                    {% endif %}
-                                    
-                                    <!-- Delete button - only for available slots -->
-                                    {% if not slot.is_booked and not slot.has_offline_booking %}
-                                        <button onclick="deleteSlot({{ slot.id }}, event)" 
-                                                class="inline-flex items-center px-2 py-1 text-xs font-medium text-red-700 bg-red-100 rounded-md hover:bg-red-200 transition-colors w-full sm:w-auto justify-center focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2" 
-                                                title="Delete Slot"
-                                                data-slot-id="{{ slot.id }}">
+                                        
+                                        <!-- Delete button -->
+                                        <button onclick="deleteSlot({{ slot.id }}, event)" class="inline-flex items-center px-2 py-1 text-xs font-medium text-red-700 bg-red-100 rounded hover:bg-red-200 transition-colors" title="Delete Slot" data-slot-id="{{ slot.id }}">
                                             <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                             </svg>
                                             Delete
                                         </button>
-                                    {% endif %}
-                                    
-                                    <!-- View details for booked slots -->
-                                    {% if slot.is_booked or slot.has_offline_booking %}
-                                        <span class="inline-flex items-center px-2 py-1 text-xs font-medium text-gray-500 bg-gray-100 rounded-md w-full sm:w-auto justify-center">
-                                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                                            </svg>
-                                            Booked
-                                        </span>
                                     {% endif %}
                                 </div>
                             </td>
@@ -627,13 +737,13 @@ function deleteSlot(slotId, event) {
             console.log('Response data:', data);
             if (data.success) {
                 showNotification('Slot deleted successfully!', 'success');
-                // Remove the slot row from the table without page refresh
-                const slotRow = deleteBtn.closest('tr');
+                // Remove the slot row/card from the view without page refresh
+                const slotRow = deleteBtn.closest('tr') || deleteBtn.closest('[data-slot-id]');
                 if (slotRow) {
                     slotRow.remove();
                     updateSlotCounters();
                 } else {
-                    // Fallback to page reload if row not found
+                    // Fallback to page reload if row/card not found
                     location.reload();
                 }
             } else {
@@ -653,12 +763,22 @@ function deleteSlot(slotId, event) {
 
 // Update slot price after edit
 function updateSlotPrice(slotId, newPrice) {
-    const slotRow = document.querySelector(`input[value="${slotId}"]`).closest('tr');
+    const checkbox = document.querySelector(`input.slot-checkbox[value="${slotId}"]`);
+    if (!checkbox) return;
+    
+    const slotRow = checkbox.closest('tr') || checkbox.closest('[data-slot-id]');
     if (!slotRow) return;
     
-    const priceCell = slotRow.querySelector('td:nth-child(4)'); // Price column
+    // Desktop: Update price in table cell
+    const priceCell = slotRow.querySelector('td:nth-child(4)');
     if (priceCell) {
         priceCell.innerHTML = `<div class="text-sm font-medium text-gray-900">₹${newPrice}</div>`;
+    }
+    
+    // Mobile: Update price in card
+    const priceElement = slotRow.querySelector('.text-gray-900.font-semibold');
+    if (priceElement && !priceCell) {
+        priceElement.textContent = `₹${newPrice}`;
     }
     
     // Update the edit button onclick to use the new price
@@ -670,58 +790,98 @@ function updateSlotPrice(slotId, newPrice) {
 
 // Update slot status after hold/release
 function updateSlotStatus(slotId, block) {
-    const slotRow = document.querySelector(`input[value="${slotId}"]`).closest('tr');
-    if (!slotRow) return;
+    // Try to find the slot row/card by checkbox value
+    const checkbox = document.querySelector(`input.slot-checkbox[value="${slotId}"]`);
+    if (!checkbox) {
+        console.warn(`Slot checkbox not found for slot ID: ${slotId}`);
+        return;
+    }
     
-    const statusCell = slotRow.querySelector('td:nth-child(5)'); // Status column
-    const actionsCell = slotRow.querySelector('td:nth-child(6)'); // Actions column
+    const slotRow = checkbox.closest('tr') || checkbox.closest('[data-slot-id]');
+    if (!slotRow) {
+        console.warn(`Slot row/card not found for slot ID: ${slotId}`);
+        return;
+    }
+    
+    // Uncheck the checkbox
+    checkbox.checked = false;
+    
+    // Desktop: Update table cells
+    const statusCell = slotRow.querySelector('td:nth-child(5)');
+    const actionsCell = slotRow.querySelector('td:nth-child(6)');
+    
+    // Mobile: Update card elements
+    const statusBadge = slotRow.querySelector('.inline-flex.items-center.px-1\\.5');
+    const blockBtn = slotRow.querySelector('button[onclick*="toggleSlotBlock"]');
     
     if (block) {
         // Update status to "Blocked"
-        statusCell.innerHTML = `
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                Blocked
-            </span>
-        `;
+        if (statusCell) {
+            // Desktop
+            statusCell.innerHTML = `
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                    Blocked
+                </span>
+            `;
+        } else if (statusBadge) {
+            // Mobile
+            statusBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-yellow-100 text-yellow-800';
+            statusBadge.textContent = 'Blocked';
+        }
         
         // Update button to "Unblock"
-        const blockBtn = actionsCell.querySelector('button[onclick*="toggleSlotBlock"]');
         if (blockBtn) {
             blockBtn.innerHTML = `
-                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-2.5 h-2.5 md:w-3 md:h-3 mr-0.5 md:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
                 Unblock
             `;
-            blockBtn.className = 'inline-flex items-center px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded-md hover:bg-green-200 transition-colors w-full sm:w-auto justify-center focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2';
-            blockBtn.setAttribute('onclick', `toggleSlotBlock(${slotId}, false, event)`);
+            blockBtn.className = blockBtn.className.replace(/text-yellow-700 bg-yellow-100/, 'text-green-700 bg-green-100').replace(/hover:bg-yellow-200/, 'hover:bg-green-200');
+            blockBtn.setAttribute('onclick', `toggleSlotBlock(${slotId}, false)`);
+            blockBtn.setAttribute('title', 'Unblock Slot');
         }
     } else {
         // Update status to "Available"
-        statusCell.innerHTML = `
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                Available
-            </span>
-        `;
+        if (statusCell) {
+            // Desktop
+            statusCell.innerHTML = `
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    Available
+                </span>
+            `;
+        } else if (statusBadge) {
+            // Mobile
+            statusBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-green-100 text-green-800';
+            statusBadge.textContent = 'Available';
+        }
         
         // Update button to "Block"
-        const blockBtn = actionsCell.querySelector('button[onclick*="toggleSlotBlock"]');
         if (blockBtn) {
             blockBtn.innerHTML = `
-                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-2.5 h-2.5 md:w-3 md:h-3 mr-0.5 md:mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
                 Block
             `;
-            blockBtn.className = 'inline-flex items-center px-2 py-1 text-xs font-medium text-yellow-700 bg-yellow-100 rounded-md hover:bg-yellow-200 transition-colors w-full sm:w-auto justify-center focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2';
-            blockBtn.setAttribute('onclick', `toggleSlotBlock(${slotId}, true, event)`);
+            blockBtn.className = blockBtn.className.replace(/text-green-700 bg-green-100/, 'text-yellow-700 bg-yellow-100').replace(/hover:bg-green-200/, 'hover:bg-yellow-200');
+            blockBtn.setAttribute('onclick', `toggleSlotBlock(${slotId}, true)`);
+            blockBtn.setAttribute('title', 'Block Slot');
         }
+    }
+    
+    // Update selection count
+    if (typeof updateSelectionState === 'function') {
+        updateSelectionState();
     }
 }
 
 // Update slot counters after deletion
 function updateSlotCounters() {
-    const totalSlots = document.querySelectorAll('tbody tr').length;
+    // Count slots in both desktop (tr) and mobile (div[data-slot-id]) views
+    const desktopSlots = document.querySelectorAll('tbody tr').length;
+    const mobileSlots = document.querySelectorAll('[data-slot-id]').length;
+    const totalSlots = Math.max(desktopSlots, mobileSlots);
     const selectedCount = document.querySelectorAll('.slot-checkbox:checked').length;
     
     // Update selected count display
@@ -735,6 +895,8 @@ function updateSlotCounters() {
     if (paginationInfo && totalSlots === 0) {
         // Show empty state if no slots
         const tableBody = document.querySelector('tbody');
+        const mobileContainer = document.querySelector('.block.md\\:hidden');
+        
         if (tableBody && tableBody.children.length === 0) {
             tableBody.innerHTML = `
                 <tr>
@@ -748,6 +910,18 @@ function updateSlotCounters() {
                         </div>
                     </td>
                 </tr>
+            `;
+        }
+        
+        if (mobileContainer && mobileContainer.children.length === 0) {
+            mobileContainer.innerHTML = `
+                <div class="text-center py-12">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <p class="text-lg font-medium text-gray-900 mb-2">No slots found</p>
+                    <p class="text-gray-500">Create some slots to get started.</p>
+                </div>
             `;
         }
     }
@@ -852,6 +1026,7 @@ document.getElementById('edit-slot-modal').addEventListener('click', function(e)
 document.addEventListener('DOMContentLoaded', function() {
     const selectAllCheckbox = document.getElementById('selectAllSlots');
     const selectAllHeaderCheckbox = document.getElementById('selectAllSlotsHeader');
+    const selectAllMobileCheckbox = document.getElementById('selectAllSlotsMobile');
     const slotCheckboxes = document.querySelectorAll('.slot-checkbox');
     const editAllBtn = document.getElementById('editAllSlots');
     const deleteAllBtn = document.getElementById('deleteAllSlots');
@@ -862,7 +1037,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Update selected count and button states
     function updateSelectionState() {
         const checkedBoxes = document.querySelectorAll('.slot-checkbox:checked');
-        const count = checkedBoxes.length;
+        // Only count non-booked slots
+        const nonBookedChecked = Array.from(checkedBoxes).filter(cb => !cb.disabled && cb.dataset.booked !== 'true');
+        const count = nonBookedChecked.length;
         
         selectedCountSpan.textContent = count;
         
@@ -873,23 +1050,25 @@ document.addEventListener('DOMContentLoaded', function() {
         holdAllBtn.disabled = !hasSelection;
         releaseAllBtn.disabled = !hasSelection;
         
-        // Update select all checkbox state
-        if (count === 0) {
-            selectAllCheckbox.checked = false;
-            selectAllHeaderCheckbox.checked = false;
-        } else if (count === slotCheckboxes.length) {
-            selectAllCheckbox.checked = true;
-            selectAllHeaderCheckbox.checked = true;
-        } else {
-            selectAllCheckbox.checked = false;
-            selectAllHeaderCheckbox.checked = false;
-        }
+        // Count only selectable (non-booked) checkboxes
+        const selectableCheckboxes = Array.from(slotCheckboxes).filter(cb => !cb.disabled && cb.dataset.booked !== 'true');
+        
+        // Update all select all checkboxes state
+        const allSelected = count === selectableCheckboxes.length && selectableCheckboxes.length > 0;
+        const noneSelected = count === 0;
+        
+        if (selectAllCheckbox) selectAllCheckbox.checked = allSelected;
+        if (selectAllHeaderCheckbox) selectAllHeaderCheckbox.checked = allSelected;
+        if (selectAllMobileCheckbox) selectAllMobileCheckbox.checked = allSelected;
     }
 
-    // Select all functionality
+    // Select all functionality - skip booked slots
     function selectAll(checked) {
         slotCheckboxes.forEach(checkbox => {
-            checkbox.checked = checked;
+            // Only check/uncheck slots that are not booked
+            if (!checkbox.disabled && checkbox.dataset.booked !== 'true') {
+                checkbox.checked = checked;
+            }
         });
         updateSelectionState();
     }
@@ -903,6 +1082,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (selectAllHeaderCheckbox) {
         selectAllHeaderCheckbox.addEventListener('change', function() {
+            selectAll(this.checked);
+        });
+    }
+
+    if (selectAllMobileCheckbox) {
+        selectAllMobileCheckbox.addEventListener('change', function() {
             selectAll(this.checked);
         });
     }
@@ -930,29 +1115,46 @@ document.addEventListener('DOMContentLoaded', function() {
     // Bulk Delete functionality
     if (deleteAllBtn) {
         deleteAllBtn.addEventListener('click', function() {
-            const selectedSlots = Array.from(document.querySelectorAll('.slot-checkbox:checked')).map(cb => cb.value);
+            const checkedBoxes = Array.from(document.querySelectorAll('.slot-checkbox:checked'));
+            const bookedSlots = checkedBoxes.filter(cb => cb.disabled || cb.dataset.booked === 'true');
+            const selectedSlots = checkedBoxes.filter(cb => !cb.disabled && cb.dataset.booked !== 'true').map(cb => cb.value);
             
             if (selectedSlots.length === 0) {
-                showNotification('Please select slots to delete', 'warning');
+                if (bookedSlots.length > 0) {
+                    showNotification('Cannot delete booked slots. Please select only available slots.', 'error');
+                } else {
+                    showNotification('Please select slots to delete', 'warning');
+                }
                 return;
             }
 
             // Show confirmation modal
-            showBulkDeleteModal(selectedSlots);
+            showBulkDeleteModal(selectedSlots, bookedSlots.length);
         });
     }
 
     // Bulk Hold functionality
     if (holdAllBtn) {
         holdAllBtn.addEventListener('click', function() {
-            const selectedSlots = Array.from(document.querySelectorAll('.slot-checkbox:checked')).map(cb => cb.value);
+            const checkedBoxes = Array.from(document.querySelectorAll('.slot-checkbox:checked'));
+            const bookedSlots = checkedBoxes.filter(cb => cb.disabled || cb.dataset.booked === 'true');
+            const selectedSlots = checkedBoxes.filter(cb => !cb.disabled && cb.dataset.booked !== 'true').map(cb => cb.value);
             
             if (selectedSlots.length === 0) {
-                showNotification('Please select slots to hold', 'warning');
+                if (bookedSlots.length > 0) {
+                    showNotification('Cannot block booked slots. Please select only available slots.', 'error');
+                } else {
+                    showNotification('Please select slots to block', 'warning');
+                }
                 return;
             }
 
-            if (confirm(`Are you sure you want to block ${selectedSlots.length} selected slots?`)) {
+            let confirmMessage = `Are you sure you want to block ${selectedSlots.length} selected slots?`;
+            if (bookedSlots.length > 0) {
+                confirmMessage += `\n\nNote: ${bookedSlots.length} booked slot(s) will be skipped.`;
+            }
+
+            if (confirm(confirmMessage)) {
                 blockSelectedSlots(selectedSlots);
             }
         });
@@ -1059,13 +1261,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Show bulk delete confirmation modal
-    function showBulkDeleteModal(slotIds) {
+    function showBulkDeleteModal(slotIds, bookedCount = 0) {
         console.log('Showing bulk delete modal for slots:', slotIds);
         const modal = document.getElementById('bulk-delete-modal');
         const countElement = document.getElementById('bulk-delete-count');
         
         if (countElement) {
-            countElement.textContent = slotIds.length;
+            let message = slotIds.length;
+            if (bookedCount > 0) {
+                message += ` (${bookedCount} booked slot(s) excluded)`;
+            }
+            countElement.textContent = message;
         } else {
             console.error('Bulk delete count element not found!');
         }
@@ -1129,14 +1335,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 showNotification(data.message, 'success');
                 closeBulkDeleteModal();
                 
-                // Remove deleted slots from the table without page refresh
+                // Remove deleted slots from the table/cards without page refresh
                 slotIds.forEach(slotId => {
-                    const slotRow = document.querySelector(`input[value="${slotId}"]`).closest('tr');
-                    if (slotRow) {
-                        slotRow.remove();
-                        console.log(`Removed slot ${slotId} from table`);
+                    const checkbox = document.querySelector(`input.slot-checkbox[value="${slotId}"]`);
+                    if (checkbox) {
+                        const slotRow = checkbox.closest('tr') || checkbox.closest('[data-slot-id]');
+                        if (slotRow) {
+                            slotRow.remove();
+                            console.log(`Removed slot ${slotId} from view`);
+                        } else {
+                            console.warn(`Could not find row/card for slot ${slotId}`);
+                        }
                     } else {
-                        console.warn(`Could not find row for slot ${slotId}`);
+                        console.warn(`Could not find checkbox for slot ${slotId}`);
                     }
                 });
                 updateSlotCounters();
@@ -1170,64 +1381,116 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Block selected slots
     function blockSelectedSlots(slotIds) {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (!csrfToken) {
+            showNotification('CSRF token not found', 'error');
+            return;
+        }
+        
         const promises = slotIds.map(slotId => {
             return fetch(`{% url 'booking:owner_slot_toggle_block' 0 %}`.replace('0', slotId), {
                 method: 'POST',
                 headers: {
-                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'X-CSRFToken': csrfToken.value,
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ block: true })
-            });
+            })
+            .then(response => response.json().then(data => ({ ok: response.ok, data: data })))
+            .catch(error => ({ ok: false, data: { success: false, message: error.message } }));
         });
         
         Promise.all(promises)
-            .then(responses => {
-                const allSuccessful = responses.every(response => response.ok);
-                if (allSuccessful) {
+            .then(results => {
+                const successful = results.filter(r => r.ok && r.data.success);
+                const failed = results.filter(r => !r.ok || !r.data.success);
+                
+                if (successful.length === slotIds.length) {
                     showNotification(`Successfully blocked ${slotIds.length} slots`, 'success');
+                    // Update UI for each successful slot
+                    slotIds.forEach(slotId => {
+                        updateSlotStatus(slotId, true);
+                    });
                     // Refresh the page to show updated data
                     setTimeout(() => {
                         window.location.reload();
-                    }, 1000);
+                    }, 1500);
+                } else if (successful.length > 0) {
+                    showNotification(`Blocked ${successful.length} slots. ${failed.length} slots could not be blocked.`, 'warning');
+                    // Update UI for successful slots
+                    results.forEach((result, index) => {
+                        if (result.ok && result.data.success) {
+                            updateSlotStatus(slotIds[index], true);
+                        }
+                    });
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
                 } else {
-                    showNotification('Some slots could not be blocked', 'error');
+                    const errorMsg = failed[0]?.data?.message || 'Unknown error';
+                    showNotification(`Error blocking slots: ${errorMsg}`, 'error');
                 }
             })
             .catch(error => {
-                console.error('Error holding slots:', error);
-                showNotification('Error blocking slots', 'error');
+                console.error('Error blocking slots:', error);
+                showNotification('Error blocking slots: ' + error.message, 'error');
             });
     }
 
     function unblockSelectedSlots(slotIds) {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (!csrfToken) {
+            showNotification('CSRF token not found', 'error');
+            return;
+        }
+        
         const promises = slotIds.map(slotId => {
             return fetch(`{% url 'booking:owner_slot_toggle_block' 0 %}`.replace('0', slotId), {
                 method: 'POST',
                 headers: {
-                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'X-CSRFToken': csrfToken.value,
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ block: false })
-            });
+            })
+            .then(response => response.json().then(data => ({ ok: response.ok, data: data })))
+            .catch(error => ({ ok: false, data: { success: false, message: error.message } }));
         });
         
         Promise.all(promises)
-            .then(responses => {
-                const allSuccessful = responses.every(response => response.ok);
-                if (allSuccessful) {
+            .then(results => {
+                const successful = results.filter(r => r.ok && r.data.success);
+                const failed = results.filter(r => !r.ok || !r.data.success);
+                
+                if (successful.length === slotIds.length) {
                     showNotification(`Successfully unblocked ${slotIds.length} slots`, 'success');
+                    // Update UI for each successful slot
+                    slotIds.forEach(slotId => {
+                        updateSlotStatus(slotId, false);
+                    });
                     // Refresh the page to show updated data
                     setTimeout(() => {
                         window.location.reload();
-                    }, 1000);
+                    }, 1500);
+                } else if (successful.length > 0) {
+                    showNotification(`Unblocked ${successful.length} slots. ${failed.length} slots could not be unblocked.`, 'warning');
+                    // Update UI for successful slots
+                    results.forEach((result, index) => {
+                        if (result.ok && result.data.success) {
+                            updateSlotStatus(slotIds[index], false);
+                        }
+                    });
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
                 } else {
-                    showNotification('Some slots could not be unblocked', 'error');
+                    const errorMsg = failed[0]?.data?.message || 'Unknown error';
+                    showNotification(`Error unblocking slots: ${errorMsg}`, 'error');
                 }
             })
             .catch(error => {
-                console.error('Error releasing slots:', error);
-                showNotification('Error unblocking slots', 'error');
+                console.error('Error unblocking slots:', error);
+                showNotification('Error unblocking slots: ' + error.message, 'error');
             });
     }
 

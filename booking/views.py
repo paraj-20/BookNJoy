@@ -2215,8 +2215,8 @@ def checkout_success(request, ref):
                             bookings_list.append(existing_booking)
                             continue
                         
-                        # Check if slot is still available (if not, we'll still create booking but mark appropriately)
-                        slot_available = not slot.is_booked
+                        # Check if slot is still available (not booked, not held/blocked by owner)
+                        slot_available = slot.is_available
                         
                         # Create booking
                         booking = Booking.objects.create(
@@ -4609,6 +4609,10 @@ def owner_slot_edit(request, slot_id):
         return redirect('booking:owner_slots_management')
     
     if request.method == 'POST':
+        # Check if slot is booked - cannot edit booked slots
+        if slot.is_booked:
+            return JsonResponse({'success': False, 'message': 'Cannot edit slots that are booked'})
+        
         new_price = request.POST.get('price')
         if new_price:
             try:
@@ -4682,8 +4686,14 @@ def owner_slot_toggle_block(request, slot_id):
             if slot.is_booked:
                 return JsonResponse({'success': False, 'message': 'Cannot block/unblock slots that are booked'})
             
-            slot.is_blocked = block
-            slot.save()
+            # Use is_held field instead of is_blocked
+            if block:
+                slot.is_held = True
+                slot.held_until = None  # Set to None for permanent block
+            else:
+                slot.is_held = False
+                slot.held_until = None
+            slot.save(update_fields=['is_held', 'held_until'])
             
             action = 'blocked' if block else 'unblocked'
             return JsonResponse({'success': True, 'message': f'Slot {action} successfully'})
@@ -6243,26 +6253,60 @@ def owner_slots_management(request):
     # Filter by status if specified
     status_filter = request.GET.get('status')
     if status_filter == 'available':
-        slots = slots.filter(is_booked=False, is_blocked=False)
+        slots = slots.filter(is_booked=False, is_blocked=False, is_held=False)
     elif status_filter == 'booked':
         slots = slots.filter(is_booked=True)
     elif status_filter == 'blocked':
-        slots = slots.filter(is_blocked=True)
+        # Blocked includes both is_blocked (from bookings) and is_held (from bulk operations)
+        slots = slots.filter(Q(is_blocked=True) | Q(is_held=True))
     
-    # Pagination
+    # Filter out past slots (slots where date + start_time is in the past)
+    from datetime import datetime, date as date_type
+    current_date = now.date()
+    current_time = now.time()
+    
+    # First, filter out slots with dates in the past at the database level
+    slots = slots.filter(date__gte=current_date)
+    
+    # For today's slots, we need to filter by time as well
+    # Convert queryset to list to filter by datetime for today's slots
+    slots_list = []
+    for slot in slots:
+        # Create datetime for slot start time
+        slot_datetime = timezone.datetime.combine(slot.date, slot.start_time)
+        slot_datetime = timezone.make_aware(slot_datetime)
+        
+        # Only include slots that haven't started yet
+        if slot_datetime > now:
+            slots_list.append(slot)
+    
+    # Paginate the filtered list
     from django.core.paginator import Paginator
-    paginator = Paginator(slots, 20)
+    paginator = Paginator(slots_list, 20)
     page_number = request.GET.get('page')
     slots = paginator.get_page(page_number)
     
-    # Calculate statistics - need to use the same annotation for consistency
-    total_slots_qs = Slot.objects.filter(turf__owner=request.user).annotate(
+    # Calculate statistics - filter past slots from statistics too
+    total_slots_qs = Slot.objects.filter(
+        turf__owner=request.user,
+        date__gte=current_date
+    ).annotate(
         is_blocked=Exists(active_booking_qs)
     )
-    total_slots = total_slots_qs.count()
-    available_slots = total_slots_qs.filter(is_booked=False, is_blocked=False).count()
-    booked_slots = total_slots_qs.filter(is_booked=True).count()
-    blocked_slots = total_slots_qs.filter(is_blocked=True).count()
+    
+    # Filter by datetime for today's slots
+    total_slots_list = []
+    for slot in total_slots_qs:
+        slot_datetime = timezone.datetime.combine(slot.date, slot.start_time)
+        slot_datetime = timezone.make_aware(slot_datetime)
+        if slot_datetime > now:
+            total_slots_list.append(slot)
+    
+    total_slots = len(total_slots_list)
+    available_slots = len([s for s in total_slots_list if not s.is_booked and not s.is_blocked and not s.is_held])
+    booked_slots = len([s for s in total_slots_list if s.is_booked])
+    # Blocked slots include both is_blocked (from bookings) and is_held (from bulk operations), but exclude booked slots
+    blocked_slots = len([s for s in total_slots_list if (s.is_blocked or s.is_held) and not s.is_booked])
     occupancy_rate = round((booked_slots / total_slots * 100) if total_slots > 0 else 0, 1)
     
     return render(request, 'booking/owner/owner_slots_management.html', {
@@ -8109,9 +8153,14 @@ def unit_slots(request, unit_id):
                     status=OfflineBooking.STATUS_CONFIRMED
                 ).exists()
                 
-                # Set blocking status
+                # Check if slot is blocked by owner (is_held)
+                # Keep is_held separate from is_blocked so template can differentiate
+                # is_blocked = blocked by bookings/pending payments
+                # is_held = blocked by owner bulk operations
                 slot.is_blocked = is_blocked or is_pending
                 slot.has_offline_booking = has_offline_booking
+                # is_held is a model field on Slot, so it's automatically accessible
+                # No need to set it explicitly - it comes from the database
                 
                 slots.append(slot)
         else:
@@ -8137,9 +8186,14 @@ def unit_slots(request, unit_id):
                     status=OfflineBooking.STATUS_CONFIRMED
                 ).exists()
                 
-                # Set blocking status
+                # Check if slot is blocked by owner (is_held)
+                # Keep is_held separate from is_blocked so template can differentiate
+                # is_blocked = blocked by bookings/pending payments
+                # is_held = blocked by owner bulk operations
                 slot.is_blocked = is_blocked or is_pending
                 slot.has_offline_booking = has_offline_booking
+                # is_held is a model field on Slot, so it's automatically accessible
+                # No need to set it explicitly - it comes from the database
                 
                 slots.append(slot)
         
@@ -8153,14 +8207,18 @@ def unit_slots(request, unit_id):
                 is_weekend = False
                 
                 # Determine time slot and weekend status with error handling
+                # New time ranges:
+                # Morning: 3:00 to 12:00 (3 AM to 12 PM)
+                # Afternoon: 12:00 to 18:00 (12 PM to 6 PM)
+                # Night: 18:00 to 23:59 (6 PM to 12 AM)
                 try:
                     hour = slot.start_time.hour if slot.start_time else 12
-                    if 6 <= hour < 12:
+                    if 3 <= hour < 12:
                         time_slot = 'morning'
                     elif 12 <= hour < 18:
                         time_slot = 'afternoon'
-                    else:
-                        time_slot = 'evening'
+                    else:  # 18:00 to 23:59
+                        time_slot = 'night'
                 except Exception as e:
                     print(f"DEBUG: Error determining time slot for slot {slot.id}: {e}")
                     time_slot = 'morning'  # Default fallback
