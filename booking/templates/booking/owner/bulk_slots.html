@@ -381,11 +381,45 @@ document.addEventListener('DOMContentLoaded', function() {
             btnSpinner.classList.remove('hidden');
             createBtn.classList.add('opacity-75', 'cursor-not-allowed');
             
-            // Start 3-second progress animation
+            // Start slot creation immediately in parallel with progress bar
+            startSlotCreation();
+            
+            // Start 3-second progress animation (kept as is per user request)
             startProgressAnimation();
             
             // Scroll to progress bar
             progressContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    }
+    
+    function startSlotCreation() {
+        // Create FormData from the form
+        const formData = new FormData(form);
+        
+        // Start async slot creation immediately
+        fetch('{% url "booking:bulk_slots_create_async" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.operation_id) {
+                // Slot creation started, it will complete in background
+                // The progress bar animation will continue independently
+                console.log('Slot creation started with operation ID:', data.operation_id);
+            } else {
+                console.error('Failed to start slot creation:', data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error starting slot creation:', error);
+            // Fallback: submit form normally if async fails
+            setTimeout(() => {
+                form.submit();
+            }, 3000);
         });
     }
     
@@ -418,17 +452,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 progressBar.style.width = '100%';
                 progressPercentage.textContent = '100%';
                 
-                // Submit the form after 3 seconds
+                // Redirect after progress bar completes
                 setTimeout(() => {
-                    // Re-enable the form elements temporarily for submission
-                    const formElements = form.querySelectorAll('input, select, textarea, button');
-                    formElements.forEach(element => {
-                        element.disabled = false;
-                    });
-                    
-                    // Submit the original form
-                    form.submit();
-                }, 100); // Small delay to show 100% completion
+                    window.location.href = '{% url "booking:owner_slots_management" %}';
+                }, 500); // Small delay to show 100% completion
                 
                 return;
             }

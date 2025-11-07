@@ -121,7 +121,7 @@
     </div>
     <div class="owner-card-body p-3 sm:p-6">
         <form method="GET" action="{% url 'booking:owner_slots_management' %}" id="slot-filter-form" class="space-y-3 sm:space-y-6">
-            <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-6">
+            <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-4 lg:gap-6">
                 <div class="col-span-2 sm:col-span-1">
                     <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">
                         <svg class="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -133,6 +133,20 @@
                         <option value="">All Turfs</option>
                         {% for turf in user_turfs %}
                             <option value="{{ turf.id }}" {% if request.GET.turf == turf.id|stringformat:"s" %}selected{% endif %}>{{ turf.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                        </svg>
+                        Court
+                    </label>
+                    <select name="unit" id="unit-select" class="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors">
+                        <option value="">All Courts</option>
+                        {% for unit in user_units %}
+                            <option value="{{ unit.id }}" {% if request.GET.unit == unit.id|stringformat:"s" %}selected{% endif %}>{% if not request.GET.turf %}{{ unit.turf.name }} - {% endif %}{{ unit.name }}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -177,7 +191,7 @@
 </div>
 
 <!-- Filter Summary -->
-{% if request.GET.turf or request.GET.date or request.GET.status %}
+{% if request.GET.turf or request.GET.unit or request.GET.date or request.GET.status %}
 <div class="owner-card mb-6">
     <div class="owner-card-body">
         <div class="flex items-center justify-between">
@@ -192,6 +206,18 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                     </svg>
                                     {{ turf.name }}
+                                </span>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    {% if request.GET.unit %}
+                        {% for unit in user_units %}
+                            {% if request.GET.unit == unit.id|stringformat:"s" %}
+                                <span class="inline-flex items-center px-2 py-1 text-xs font-medium bg-indigo-100 text-indigo-800 rounded-full">
+                                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                                    </svg>
+                                    {% if not request.GET.turf %}{{ unit.turf.name }} - {% endif %}{{ unit.name }}
                                 </span>
                             {% endif %}
                         {% endfor %}
@@ -512,10 +538,10 @@
                 </div>
                 <div class="flex space-x-2">
                     {% if slots.has_previous %}
-                        <a href="?page={{ slots.previous_page_number }}{% if request.GET.turf %}&turf={{ request.GET.turf }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="btn btn-secondary btn-sm">Previous</a>
+                        <a href="?page={{ slots.previous_page_number }}{% if request.GET.turf %}&turf={{ request.GET.turf }}{% endif %}{% if request.GET.unit %}&unit={{ request.GET.unit }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="btn btn-secondary btn-sm">Previous</a>
                     {% endif %}
                     {% if slots.has_next %}
-                        <a href="?page={{ slots.next_page_number }}{% if request.GET.turf %}&turf={{ request.GET.turf }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="btn btn-secondary btn-sm">Next</a>
+                        <a href="?page={{ slots.next_page_number }}{% if request.GET.turf %}&turf={{ request.GET.turf }}{% endif %}{% if request.GET.unit %}&unit={{ request.GET.unit }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="btn btn-secondary btn-sm">Next</a>
                     {% endif %}
                 </div>
             </div>
@@ -882,7 +908,16 @@ function updateSlotCounters() {
     const desktopSlots = document.querySelectorAll('tbody tr').length;
     const mobileSlots = document.querySelectorAll('[data-slot-id]').length;
     const totalSlots = Math.max(desktopSlots, mobileSlots);
-    const selectedCount = document.querySelectorAll('.slot-checkbox:checked').length;
+    
+    // Get unique selected slot IDs (remove duplicates from desktop and mobile views)
+    const checkedBoxes = document.querySelectorAll('.slot-checkbox:checked');
+    const selectedSlotIds = new Set();
+    checkedBoxes.forEach(cb => {
+        if (!cb.disabled && cb.dataset.booked !== 'true') {
+            selectedSlotIds.add(cb.value);
+        }
+    });
+    const selectedCount = selectedSlotIds.size;
     
     // Update selected count display
     const selectedCountElement = document.getElementById('selectedCount');
@@ -1037,30 +1072,47 @@ document.addEventListener('DOMContentLoaded', function() {
     // Update selected count and button states
     function updateSelectionState() {
         const checkedBoxes = document.querySelectorAll('.slot-checkbox:checked');
-        // Only count non-booked slots
-        const nonBookedChecked = Array.from(checkedBoxes).filter(cb => !cb.disabled && cb.dataset.booked !== 'true');
-        const count = nonBookedChecked.length;
+        // Get unique slot IDs (remove duplicates that may exist in both desktop and mobile views)
+        const selectedSlotIds = new Set();
+        checkedBoxes.forEach(cb => {
+            if (!cb.disabled && cb.dataset.booked !== 'true') {
+                selectedSlotIds.add(cb.value);
+            }
+        });
+        const count = selectedSlotIds.size;
         
-        selectedCountSpan.textContent = count;
+        // Update selected count display
+        if (selectedCountSpan) {
+            selectedCountSpan.textContent = count;
+        }
         
         // Enable/disable bulk action buttons
         const hasSelection = count > 0;
-        editAllBtn.disabled = !hasSelection;
-        deleteAllBtn.disabled = !hasSelection;
-        holdAllBtn.disabled = !hasSelection;
-        releaseAllBtn.disabled = !hasSelection;
+        if (editAllBtn) editAllBtn.disabled = !hasSelection;
+        if (deleteAllBtn) deleteAllBtn.disabled = !hasSelection;
+        if (holdAllBtn) holdAllBtn.disabled = !hasSelection;
+        if (releaseAllBtn) releaseAllBtn.disabled = !hasSelection;
         
-        // Count only selectable (non-booked) checkboxes
-        const selectableCheckboxes = Array.from(slotCheckboxes).filter(cb => !cb.disabled && cb.dataset.booked !== 'true');
+        // Count only selectable (non-booked) checkboxes - use unique IDs
+        const selectableSlotIds = new Set();
+        slotCheckboxes.forEach(cb => {
+            if (!cb.disabled && cb.dataset.booked !== 'true') {
+                selectableSlotIds.add(cb.value);
+            }
+        });
+        const selectableCount = selectableSlotIds.size;
         
         // Update all select all checkboxes state
-        const allSelected = count === selectableCheckboxes.length && selectableCheckboxes.length > 0;
+        const allSelected = count === selectableCount && selectableCount > 0;
         const noneSelected = count === 0;
         
         if (selectAllCheckbox) selectAllCheckbox.checked = allSelected;
         if (selectAllHeaderCheckbox) selectAllHeaderCheckbox.checked = allSelected;
         if (selectAllMobileCheckbox) selectAllMobileCheckbox.checked = allSelected;
     }
+    
+    // Call updateSelectionState on page load to initialize the count
+    updateSelectionState();
 
     // Select all functionality - skip booked slots
     function selectAll(checked) {
@@ -1100,7 +1152,16 @@ document.addEventListener('DOMContentLoaded', function() {
     // Bulk Edit functionality
     if (editAllBtn) {
         editAllBtn.addEventListener('click', function() {
-            const selectedSlots = Array.from(document.querySelectorAll('.slot-checkbox:checked')).map(cb => cb.value);
+            const checkedBoxes = Array.from(document.querySelectorAll('.slot-checkbox:checked'));
+            
+            // Get unique slot IDs (remove duplicates from desktop and mobile views)
+            const selectedSlotIds = new Set();
+            checkedBoxes.forEach(cb => {
+                if (!cb.disabled && cb.dataset.booked !== 'true') {
+                    selectedSlotIds.add(cb.value);
+                }
+            });
+            const selectedSlots = Array.from(selectedSlotIds);
             
             if (selectedSlots.length === 0) {
                 showNotification('Please select slots to edit', 'warning');
@@ -1116,11 +1177,26 @@ document.addEventListener('DOMContentLoaded', function() {
     if (deleteAllBtn) {
         deleteAllBtn.addEventListener('click', function() {
             const checkedBoxes = Array.from(document.querySelectorAll('.slot-checkbox:checked'));
-            const bookedSlots = checkedBoxes.filter(cb => cb.disabled || cb.dataset.booked === 'true');
-            const selectedSlots = checkedBoxes.filter(cb => !cb.disabled && cb.dataset.booked !== 'true').map(cb => cb.value);
+            
+            // Get unique slot IDs for booked slots (remove duplicates)
+            const bookedSlotIds = new Set();
+            // Get unique slot IDs for deletable slots (remove duplicates)
+            const selectedSlotIds = new Set();
+            
+            checkedBoxes.forEach(cb => {
+                const slotId = cb.value;
+                if (cb.disabled || cb.dataset.booked === 'true') {
+                    bookedSlotIds.add(slotId);
+                } else {
+                    selectedSlotIds.add(slotId);
+                }
+            });
+            
+            const selectedSlots = Array.from(selectedSlotIds);
+            const bookedCount = bookedSlotIds.size;
             
             if (selectedSlots.length === 0) {
-                if (bookedSlots.length > 0) {
+                if (bookedCount > 0) {
                     showNotification('Cannot delete booked slots. Please select only available slots.', 'error');
                 } else {
                     showNotification('Please select slots to delete', 'warning');
@@ -1129,7 +1205,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // Show confirmation modal
-            showBulkDeleteModal(selectedSlots, bookedSlots.length);
+            showBulkDeleteModal(selectedSlots, bookedCount);
         });
     }
 
@@ -1137,11 +1213,26 @@ document.addEventListener('DOMContentLoaded', function() {
     if (holdAllBtn) {
         holdAllBtn.addEventListener('click', function() {
             const checkedBoxes = Array.from(document.querySelectorAll('.slot-checkbox:checked'));
-            const bookedSlots = checkedBoxes.filter(cb => cb.disabled || cb.dataset.booked === 'true');
-            const selectedSlots = checkedBoxes.filter(cb => !cb.disabled && cb.dataset.booked !== 'true').map(cb => cb.value);
+            
+            // Get unique slot IDs for booked slots (remove duplicates)
+            const bookedSlotIds = new Set();
+            // Get unique slot IDs for selectable slots (remove duplicates)
+            const selectedSlotIds = new Set();
+            
+            checkedBoxes.forEach(cb => {
+                const slotId = cb.value;
+                if (cb.disabled || cb.dataset.booked === 'true') {
+                    bookedSlotIds.add(slotId);
+                } else {
+                    selectedSlotIds.add(slotId);
+                }
+            });
+            
+            const selectedSlots = Array.from(selectedSlotIds);
+            const bookedCount = bookedSlotIds.size;
             
             if (selectedSlots.length === 0) {
-                if (bookedSlots.length > 0) {
+                if (bookedCount > 0) {
                     showNotification('Cannot block booked slots. Please select only available slots.', 'error');
                 } else {
                     showNotification('Please select slots to block', 'warning');
@@ -1150,8 +1241,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             let confirmMessage = `Are you sure you want to block ${selectedSlots.length} selected slots?`;
-            if (bookedSlots.length > 0) {
-                confirmMessage += `\n\nNote: ${bookedSlots.length} booked slot(s) will be skipped.`;
+            if (bookedCount > 0) {
+                confirmMessage += `\n\nNote: ${bookedCount} booked slot(s) will be skipped.`;
             }
 
             if (confirm(confirmMessage)) {
@@ -1163,7 +1254,16 @@ document.addEventListener('DOMContentLoaded', function() {
     // Bulk Release functionality
     if (releaseAllBtn) {
         releaseAllBtn.addEventListener('click', function() {
-            const selectedSlots = Array.from(document.querySelectorAll('.slot-checkbox:checked')).map(cb => cb.value);
+            const checkedBoxes = Array.from(document.querySelectorAll('.slot-checkbox:checked'));
+            
+            // Get unique slot IDs (remove duplicates from desktop and mobile views)
+            const selectedSlotIds = new Set();
+            checkedBoxes.forEach(cb => {
+                if (!cb.disabled && cb.dataset.booked !== 'true') {
+                    selectedSlotIds.add(cb.value);
+                }
+            });
+            const selectedSlots = Array.from(selectedSlotIds);
             
             if (selectedSlots.length === 0) {
                 showNotification('Please select slots to release', 'warning');
@@ -1335,36 +1435,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 showNotification(data.message, 'success');
                 closeBulkDeleteModal();
                 
-                // Remove deleted slots from the table/cards without page refresh
-                slotIds.forEach(slotId => {
-                    const checkbox = document.querySelector(`input.slot-checkbox[value="${slotId}"]`);
-                    if (checkbox) {
-                        const slotRow = checkbox.closest('tr') || checkbox.closest('[data-slot-id]');
-                        if (slotRow) {
-                            slotRow.remove();
-                            console.log(`Removed slot ${slotId} from view`);
-                        } else {
-                            console.warn(`Could not find row/card for slot ${slotId}`);
-                        }
-                    } else {
-                        console.warn(`Could not find checkbox for slot ${slotId}`);
-                    }
-                });
-                updateSlotCounters();
-                
-                // Show detailed error messages if some slots failed
-                if (data.failed_slots && data.failed_slots.length > 0) {
-                    setTimeout(() => {
-                        showNotification(`Failed to delete: ${data.failed_slots.join(', ')}`, 'warning');
-                    }, 2000);
-                }
+                // Reload the page to reflect changes on unit slots page and refresh all data
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
             } else {
                 showNotification(data.message, 'error');
                 if (data.failed_slots && data.failed_slots.length > 0) {
                     setTimeout(() => {
-                        showNotification(`Failed slots: ${data.failed_slots.join(', ')}`, 'warning');
+                        showNotification(`Failed slots: ${data.failed_slots.length} slot(s) could not be deleted`, 'warning');
                     }, 2000);
                 }
+                // Reset button state on error
+                deleteBtn.disabled = false;
+                deleteText.classList.remove('hidden');
+                deleteLoading.classList.add('hidden');
             }
         })
         .catch(error => {

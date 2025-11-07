@@ -567,12 +567,12 @@
                 <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                   <path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
                 </svg>
-                Night (6:00 PM - 12:00 AM)
+                Night (6:00 PM - 3:00 AM)
               </div>
               <div class="p-4">
                 <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1.5">
                   {% for slot in slots %}
-                    {% if slot.start_time.hour >= 18 %}
+                    {% if slot.start_time.hour >= 18 or slot.start_time.hour < 3 %}
                       <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}border-red-200 bg-red-50{% elif slot.is_held %}border-yellow-200 bg-yellow-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
                         <div class="{% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}bg-red-500{% elif slot.is_held %}bg-gradient-to-r from-yellow-400 to-yellow-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
                           <div class="text-xs sm:text-sm md:text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>
@@ -764,12 +764,12 @@
             <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
             </svg>
-            Night (6:00 PM - 12:00 AM)
+            Night (6:00 PM - 3:00 AM)
           </div>
           <div class="p-4">
             <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
               {% for slot in slots %}
-                {% if slot.start_time.hour >= 18 %}
+                {% if slot.start_time.hour >= 18 or slot.start_time.hour < 3 %}
                   <div class="bg-white rounded-xl sm:rounded-xl md:rounded-xl border-2 transition-all duration-200 overflow-hidden hover:shadow-md [touch-action:manipulation] {% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}border-red-200 bg-red-50{% elif slot.is_held %}border-yellow-200 bg-yellow-50{% else %}border-gray-200 hover:border-green-400 hover:bg-green-50{% endif %}" data-slot-id="{{ slot.id }}" data-price="{{ slot.price|default:0 }}">
                     <div class="{% if slot.is_booked or slot.has_offline_booking or slot.is_blocked %}bg-red-500{% elif slot.is_held %}bg-gradient-to-r from-yellow-400 to-yellow-500{% else %}bg-gradient-to-r from-green-500 to-green-600{% endif %} text-white px-1.5 py-1.5 sm:px-1.5 sm:py-1.5 md:px-1.5 md:py-1.5 text-center rounded-t-xl">
                       <div class="text-xs sm:text-sm md:text-sm font-bold">{{ slot.start_time|time:"H:i" }}</div>

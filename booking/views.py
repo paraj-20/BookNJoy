@@ -3110,16 +3110,17 @@ def my_bookings(request):
         user_email = request.user.email.lower().strip() if request.user.email else ""
         if is_owner_user:
             # Owners see offline bookings for their turfs
+            # Check both single slot (slot) and multiple slots (slots) relationships
             offline_bookings = OfflineBooking.objects.filter(
-                slots__turf__owner=request.user,
+                Q(slot__turf__owner=request.user) | Q(slots__turf__owner=request.user),
                 status='confirmed'  # Only show confirmed offline bookings
-            ).select_related('owner').prefetch_related('slots__turf').order_by('-created_at').distinct()
+            ).select_related('owner', 'slot__turf', 'slot__unit').prefetch_related('slots__turf', 'slots__unit').order_by('-created_at').distinct()
         else:
             # Regular users see offline bookings made for them
             offline_bookings = OfflineBooking.objects.filter(
                 customer_email__iexact=user_email,
                 status='confirmed'  # Only show confirmed offline bookings
-            ).select_related('slot__turf', 'owner').order_by('-created_at')
+            ).select_related('slot__turf', 'slot__unit', 'owner').prefetch_related('slots__turf', 'slots__unit').order_by('-created_at')
         
         # Clean up expired pending payments first
         try:
@@ -4638,9 +4639,10 @@ def owner_slot_edit(request, slot_id):
 @user_passes_test(is_owner)
 def owner_slot_delete(request, slot_id):
     """Delete individual slot - Owner version"""
-    from .models import Slot
-    from django.contrib import messages
+    from .models import Slot, Booking, OfflineBooking
     from django.http import JsonResponse
+    from django.db.models import Q
+    from django.utils import timezone
     
     try:
         slot = Slot.objects.get(id=slot_id)
@@ -4650,9 +4652,32 @@ def owner_slot_delete(request, slot_id):
     except Slot.DoesNotExist:
         return JsonResponse({'success': False, 'message': 'Slot not found'})
     
-    # Check if slot is booked
+    # Comprehensive check: Cannot delete if slot is booked
     if slot.is_booked:
         return JsonResponse({'success': False, 'message': 'Cannot delete slots that are booked'})
+    
+    # Check for active bookings (paid or pending with valid hold)
+    now = timezone.now()
+    has_active_booking = Booking.objects.filter(
+        slot=slot
+    ).exclude(
+        status__in=[Booking.STATUS_CANCELLED, Booking.STATUS_EXPIRED]
+    ).filter(
+        Q(status=Booking.STATUS_PAID) |
+        Q(status=Booking.STATUS_PENDING, hold_expires_at__gt=now)
+    ).exists()
+    
+    if has_active_booking:
+        return JsonResponse({'success': False, 'message': 'Cannot delete slot with active bookings'})
+    
+    # Check for offline bookings
+    has_offline_booking = OfflineBooking.objects.filter(
+        slot=slot,
+        status=OfflineBooking.STATUS_CONFIRMED
+    ).exists()
+    
+    if has_offline_booking:
+        return JsonResponse({'success': False, 'message': 'Cannot delete slot with offline bookings'})
     
     try:
         slot.delete()
@@ -4710,8 +4735,12 @@ def owner_slot_toggle_block(request, slot_id):
 @user_passes_test(is_owner)
 def owner_bulk_slot_delete(request):
     """Bulk delete slots - Owner version"""
-    from .models import Slot
+    from .models import Slot, Booking, OfflineBooking
     from django.http import JsonResponse
+    from django.db.models import Q, Exists, OuterRef
+    from django.utils import timezone
+    from operator import or_ as operator_or
+    from functools import reduce
     import json
     
     if request.method == 'POST':
@@ -4728,23 +4757,110 @@ def owner_bulk_slot_delete(request):
                 turf__owner=request.user
             )
             
-            # Check if any slots are booked
-            booked_slots = slots.filter(is_booked=True)
-            if booked_slots.exists():
-                booked_ids = list(booked_slots.values_list('id', flat=True))
+            # Check for active bookings
+            now = timezone.now()
+            active_booking_qs = (
+                Booking.objects
+                .filter(slot=OuterRef("pk"))
+                .exclude(status__in=[Booking.STATUS_CANCELLED, Booking.STATUS_EXPIRED])
+                .filter(
+                    reduce(operator_or, [
+                        Q(status=Booking.STATUS_PAID),
+                        Q(status=Booking.STATUS_PENDING, hold_expires_at__gt=now)
+                    ])
+                )
+            )
+            
+            # Check for offline bookings
+            offline_booking_qs = OfflineBooking.objects.filter(
+                slot=OuterRef('pk'),
+                status=OfflineBooking.STATUS_CONFIRMED
+            )
+            
+            # Annotate slots with booking status
+            slots = slots.annotate(
+                has_active_booking=Exists(active_booking_qs),
+                has_offline_booking=Exists(offline_booking_qs)
+            )
+            
+            # Get all slot IDs first
+            all_slot_ids = list(slots.values_list('id', flat=True))
+            
+            # Filter out slots that cannot be deleted
+            non_deletable_slots = slots.filter(
+                Q(is_booked=True) | 
+                Q(has_active_booking=True) | 
+                Q(has_offline_booking=True)
+            )
+            
+            if non_deletable_slots.exists():
+                non_deletable_ids = list(non_deletable_slots.values_list('id', flat=True))
                 return JsonResponse({
                     'success': False, 
-                    'message': f'Cannot delete booked slots: {booked_ids}',
-                    'failed_slots': booked_ids
+                    'message': f'Cannot delete booked slots. {len(non_deletable_ids)} slot(s) have active bookings.',
+                    'failed_slots': non_deletable_ids
                 })
             
-            # Delete the slots
-            deleted_count = slots.count()
-            slots.delete()
+            # Get deletable slot IDs (slots that are not booked and have no active/offline bookings)
+            deletable_slot_ids = []
+            for slot in slots:
+                if not slot.is_booked and not slot.has_active_booking and not slot.has_offline_booking:
+                    deletable_slot_ids.append(slot.id)
+            
+            if not deletable_slot_ids:
+                return JsonResponse({
+                    'success': False, 
+                    'message': 'No deletable slots found. All selected slots are booked.'
+                })
+            
+            # Verify slots exist and belong to owner before deletion
+            slots_to_delete = Slot.objects.filter(
+                id__in=deletable_slot_ids,
+                turf__owner=request.user
+            )
+            
+            # Double-check that none of these slots have bookings
+            slots_with_bookings = []
+            for slot in slots_to_delete:
+                # Check for active bookings
+                has_active = Booking.objects.filter(
+                    slot=slot
+                ).exclude(
+                    status__in=[Booking.STATUS_CANCELLED, Booking.STATUS_EXPIRED]
+                ).filter(
+                    Q(status=Booking.STATUS_PAID) |
+                    Q(status=Booking.STATUS_PENDING, hold_expires_at__gt=now)
+                ).exists()
+                
+                # Check for offline bookings
+                has_offline = OfflineBooking.objects.filter(
+                    slot=slot,
+                    status=OfflineBooking.STATUS_CONFIRMED
+                ).exists()
+                
+                if slot.is_booked or has_active or has_offline:
+                    slots_with_bookings.append(slot.id)
+            
+            # Remove slots with bookings from deletion list
+            final_deletable_ids = [sid for sid in deletable_slot_ids if sid not in slots_with_bookings]
+            
+            if not final_deletable_ids:
+                return JsonResponse({
+                    'success': False, 
+                    'message': 'No deletable slots found. All selected slots have active bookings.'
+                })
+            
+            # Permanently delete the slots using delete() which returns (deleted_count, deleted_objects_dict)
+            result = Slot.objects.filter(
+                id__in=final_deletable_ids,
+                turf__owner=request.user
+            ).delete()
+            
+            deleted_count = result[0] if isinstance(result, tuple) else result
             
             return JsonResponse({
                 'success': True, 
-                'message': f'Successfully deleted {deleted_count} slot(s)'
+                'message': f'Successfully deleted {deleted_count} slot(s) permanently'
             })
             
         except json.JSONDecodeError:
@@ -6245,6 +6361,11 @@ def owner_slots_management(request):
     if turf_filter:
         slots = slots.filter(turf_id=turf_filter)
     
+    # Filter by unit (court) if specified
+    unit_filter = request.GET.get('unit')
+    if unit_filter:
+        slots = slots.filter(unit_id=unit_filter)
+    
     # Filter by date if specified
     date_filter = request.GET.get('date')
     if date_filter:
@@ -6282,15 +6403,32 @@ def owner_slots_management(request):
     
     # Paginate the filtered list
     from django.core.paginator import Paginator
-    paginator = Paginator(slots_list, 20)
+    paginator = Paginator(slots_list, 24)
     page_number = request.GET.get('page')
     slots = paginator.get_page(page_number)
     
     # Calculate statistics - filter past slots from statistics too
+    # Apply the same filters as the main queryset (turf, date, unit)
     total_slots_qs = Slot.objects.filter(
         turf__owner=request.user,
         date__gte=current_date
-    ).annotate(
+    )
+    
+    # Apply turf filter if specified
+    if turf_filter:
+        total_slots_qs = total_slots_qs.filter(turf_id=turf_filter)
+    
+    # Apply unit filter if specified
+    if unit_filter:
+        total_slots_qs = total_slots_qs.filter(unit_id=unit_filter)
+    
+    # Apply date filter if specified
+    if date_filter:
+        total_slots_qs = total_slots_qs.filter(date=date_filter)
+    
+    # Annotate with booking status (same as main queryset)
+    total_slots_qs = total_slots_qs.annotate(
+        has_offline_booking=Exists(offline_booking_qs),
         is_blocked=Exists(active_booking_qs)
     )
     
@@ -6303,15 +6441,39 @@ def owner_slots_management(request):
             total_slots_list.append(slot)
     
     total_slots = len(total_slots_list)
-    available_slots = len([s for s in total_slots_list if not s.is_booked and not s.is_blocked and not s.is_held])
-    booked_slots = len([s for s in total_slots_list if s.is_booked])
-    # Blocked slots include both is_blocked (from bookings) and is_held (from bulk operations), but exclude booked slots
-    blocked_slots = len([s for s in total_slots_list if (s.is_blocked or s.is_held) and not s.is_booked])
+    
+    # Available slots: not booked, not blocked, not held, and no offline bookings
+    available_slots = len([s for s in total_slots_list 
+                          if not s.is_booked 
+                          and not s.has_offline_booking 
+                          and not s.is_blocked 
+                          and not s.is_held])
+    
+    # Booked slots: includes both is_booked and has_offline_booking
+    booked_slots = len([s for s in total_slots_list 
+                       if s.is_booked or s.has_offline_booking])
+    
+    # Blocked slots: includes both is_blocked (from bookings) and is_held (from bulk operations), 
+    # but excludes booked slots (both is_booked and has_offline_booking)
+    blocked_slots = len([s for s in total_slots_list 
+                        if (s.is_blocked or s.is_held) 
+                        and not s.is_booked 
+                        and not s.has_offline_booking])
+    
+    # Occupancy rate: booked slots / total slots * 100
     occupancy_rate = round((booked_slots / total_slots * 100) if total_slots > 0 else 0, 1)
+    
+    # Get units for the selected turf (or all units if no turf selected)
+    from .models import TurfUnit
+    if turf_filter:
+        user_units = TurfUnit.objects.filter(turf_id=turf_filter, turf__owner=request.user, is_active=True).order_by('name')
+    else:
+        user_units = TurfUnit.objects.filter(turf__owner=request.user, is_active=True).order_by('turf__name', 'name')
     
     return render(request, 'booking/owner/owner_slots_management.html', {
         'slots': slots,
         'user_turfs': user_turfs,
+        'user_units': user_units,
         'total_slots': total_slots,
         'available_slots': available_slots,
         'booked_slots': booked_slots,
@@ -7164,6 +7326,18 @@ def _do_bulk_create(data, request, redirect_to):
         if deleted_count > 0:
             messages.info(request, f"Deleted {deleted_count} existing non-booked slots before creating new ones.")
     
+    # OPTIMIZATION: Fetch all existing slots in bulk first to avoid individual queries
+    existing_slots = Slot.objects.filter(
+        turf=turf,
+        unit__in=units,
+        date__range=[start_date, end_date]
+    ).values_list('unit_id', 'date', 'start_time')
+    
+    # Create a set of (unit_id, date, start_time) tuples for fast O(1) lookup
+    existing_slot_keys = set((unit_id, date, start_time) for unit_id, date, start_time in existing_slots)
+    
+    # Build list of slots to create in bulk
+    slots_to_create = []
     created = 0
     skipped = 0
     current = start_date
@@ -7201,6 +7375,12 @@ def _do_bulk_create(data, request, redirect_to):
                     else:
                         end_slot_time = time(hour + 1, 0)
                     
+                    # Check if slot already exists
+                    slot_key = (unit.id, current, current_time)
+                    if slot_key in existing_slot_keys:
+                        skipped += 1
+                        continue
+                    
                     # Auto-detect session based on start time
                     session = detect_session_for_time(current_time)
                     
@@ -7210,29 +7390,19 @@ def _do_bulk_create(data, request, redirect_to):
                         None, None, None, None  # No manual pricing for 24-hour slots
                     )
                     
-                    try:
-                        # Use get_or_create to handle duplicates gracefully
-                        slot, was_created = Slot.objects.get_or_create(
-                            turf=turf,
-                            unit=unit,
-                            date=current,
-                            start_time=current_time,
-                            defaults={
-                                'end_time': end_slot_time,
-                                'session': session,
-                                'day_type': day_type,
-                                'price': slot_price
-                            }
-                        )
-                        
-                        if was_created:
-                            created += 1
-                        else:
-                            skipped += 1
-                            
-                    except Exception as e:
-                        print(f"Error creating slot: {e}")
-                        continue
+                    # Create Slot object (not saved yet)
+                    slots_to_create.append(Slot(
+                        turf=turf,
+                        unit=unit,
+                        date=current,
+                        start_time=current_time,
+                        end_time=end_slot_time,
+                        session=session,
+                        day_type=day_type,
+                        price=slot_price,
+                        is_booked=False
+                    ))
+                    created += 1
             else:
                 # Regular slot creation logic
                 # Handle 24:00 end time specially - treat as end of day
@@ -7264,8 +7434,16 @@ def _do_bulk_create(data, request, redirect_to):
                     # Check if we've reached or passed the end time (for non-24:00 cases)
                     if not is_24_00_end and current_time >= effective_end_time:
                         break
-                
-                    # Skip existing slots if requested (handled by get_or_create below)
+                    
+                    # Check if slot already exists
+                    slot_key = (unit.id, current, current_time)
+                    if slot_key in existing_slot_keys:
+                        skipped += 1
+                        current_time = end_slot_time
+                        # If we just created the last slot (ending at 23:59:59), exit the loop
+                        if is_24_00_end and end_slot_time == time(23, 59, 59):
+                            break
+                        continue
                     
                     # Auto-detect session based on start time
                     session = detect_session_for_time(current_time)
@@ -7276,29 +7454,19 @@ def _do_bulk_create(data, request, redirect_to):
                         None, None, None, None  # No manual pricing
                     )
                     
-                    try:
-                        # Use get_or_create to handle duplicates gracefully
-                        slot, was_created = Slot.objects.get_or_create(
-                            turf=turf,
-                            unit=unit,
-                            date=current,
-                            start_time=current_time,
-                            defaults={
-                                'end_time': end_slot_time,
-                                'session': session,
-                                'day_type': day_type,
-                                'price': slot_price
-                            }
-                        )
-                        
-                        if was_created:
-                            created += 1
-                        else:
-                            skipped += 1
-                            
-                    except Exception as e:
-                        print(f"Error creating slot: {e}")
-                        continue
+                    # Create Slot object (not saved yet)
+                    slots_to_create.append(Slot(
+                        turf=turf,
+                        unit=unit,
+                        date=current,
+                        start_time=current_time,
+                        end_time=end_slot_time,
+                        session=session,
+                        day_type=day_type,
+                        price=slot_price,
+                        is_booked=False
+                    ))
+                    created += 1
                     
                     # Move to next slot
                     current_time = end_slot_time
@@ -7308,6 +7476,13 @@ def _do_bulk_create(data, request, redirect_to):
                         break
         
         current += timedelta(days=1)
+    
+    # OPTIMIZATION: Bulk create all slots in batches for better performance
+    if slots_to_create:
+        batch_size = 500  # Create slots in batches of 500
+        for i in range(0, len(slots_to_create), batch_size):
+            batch = slots_to_create[i:i + batch_size]
+            Slot.objects.bulk_create(batch, ignore_conflicts=True)
 
     # Create success message with details
     if created > 0:
@@ -7965,9 +8140,25 @@ def unit_slots(request, unit_id):
             date=selected_date
         ).count()
         
-        # Auto-create slots if they don't exist for today or future dates (within 90 days)
+        # Check if this unit has any slots on other dates (to determine if it's a new unit or slots were deleted)
+        unit_has_slots_on_other_dates = Slot.objects.filter(
+            unit=unit
+        ).exclude(date=selected_date).exists()
+        
+        # Auto-create slots only if:
+        # 1. No slots exist for this date
+        # 2. Date is in the future (within 90 days)
+        # 3. Either this is a new unit (no slots on other dates) OR the date is far in the future (7+ days)
+        # This prevents auto-creating slots that were intentionally deleted for near-term dates
         days_ahead = (selected_date - current_date).days
-        if existing_slots_count == 0 and days_ahead >= 0 and days_ahead <= 90:
+        should_auto_create = (
+            existing_slots_count == 0 and 
+            days_ahead >= 0 and  # Today or future
+            days_ahead <= 90 and
+            (not unit_has_slots_on_other_dates or days_ahead >= 7)  # New unit OR far future date (7+ days)
+        )
+        
+        if should_auto_create:
             print(f"DEBUG: No slots found for {selected_date}, auto-creating slots...")
             try:
                 # Use the bulk slots creation logic to create slots
@@ -8080,15 +8271,16 @@ def unit_slots(request, unit_id):
                 import traceback
                 traceback.print_exc()
         
-        # If selected date is today, filter slots to show only current time onwards
+        # Get all slots for the selected date (including 00:00-03:00 which are part of the same date's night)
         if selected_date == current_date:
-            # Get all slots for today first
+            # Get all slots for today
             all_slots = Slot.objects.filter(
                 unit=unit,
                 date=selected_date
             ).select_related('session', 'day_type').order_by('start_time')
             
             # Filter slots to show only upcoming slots (slots that haven't started yet)
+            # This will automatically exclude 00:00-03:00 if current time is past 03:00
             filtered_slots = []
             for slot in all_slots:
                 # Create datetime for slot start time (timezone-aware)
@@ -8097,19 +8289,29 @@ def unit_slots(request, unit_id):
                 
                 # Only include slots that start AFTER current time (upcoming slots)
                 # Slots that have already started or passed are hidden
+                # This means if it's 18:50, 00:00-03:00 slots from today won't show (they're in the past)
                 if slot_datetime > now:
                     filtered_slots.append(slot)
                 else:
                     print(f"DEBUG: HIDING slot {slot.start_time} because it's in the past or has already started (current: {now.time()}, slot: {slot.start_time})")
             
+            # Sort night slots: 18:00-23:59 first, then 00:00-03:00
+            # This ensures night section shows evening slots before early morning slots
+            # Sort key: (hour < 18, start_time) means slots with hour >= 18 come first (False < True)
+            filtered_slots.sort(key=lambda s: (s.start_time.hour < 18, s.start_time))
+            
             # Convert back to queryset-like behavior
             all_slots = filtered_slots
         else:
-            # For future dates, show all slots
+            # For future dates, show all slots for selected date (including 00:00-03:00)
             all_slots = Slot.objects.filter(
                 unit=unit,
                 date=selected_date
             ).select_related('session', 'day_type').order_by('start_time')
+            
+            # Convert to list and sort night slots: 18:00-23:59 first, then 00:00-03:00
+            all_slots = list(all_slots)
+            all_slots.sort(key=lambda s: (s.start_time.hour < 18, s.start_time))
         
         # Check for slots in active pending payments
         from django.db.models import JSONField
@@ -8210,14 +8412,14 @@ def unit_slots(request, unit_id):
                 # New time ranges:
                 # Morning: 3:00 to 12:00 (3 AM to 12 PM)
                 # Afternoon: 12:00 to 18:00 (12 PM to 6 PM)
-                # Night: 18:00 to 23:59 (6 PM to 12 AM)
+                # Night: 18:00 to 23:59 (6 PM to 12 AM) and 00:00 to 03:00 (12 AM to 3 AM)
                 try:
                     hour = slot.start_time.hour if slot.start_time else 12
                     if 3 <= hour < 12:
                         time_slot = 'morning'
                     elif 12 <= hour < 18:
                         time_slot = 'afternoon'
-                    else:  # 18:00 to 23:59
+                    else:  # 18:00 to 23:59 OR 00:00 to 03:00
                         time_slot = 'night'
                 except Exception as e:
                     print(f"DEBUG: Error determining time slot for slot {slot.id}: {e}")
@@ -9494,6 +9696,18 @@ def _do_bulk_create_async(operation_id, data):
         
         ProgressTracker.update_progress(operation_id, 4, "Starting slot creation...")
         
+        # OPTIMIZATION: Fetch all existing slots in bulk first to avoid individual queries
+        existing_slots = Slot.objects.filter(
+            turf=turf,
+            unit__in=units,
+            date__range=[start_date, end_date]
+        ).values_list('unit_id', 'date', 'start_time')
+        
+        # Create a set of (unit_id, date, start_time) tuples for fast O(1) lookup
+        existing_slot_keys = set((unit_id, date, start_time) for unit_id, date, start_time in existing_slots)
+        
+        # Build list of slots to create in bulk
+        slots_to_create = []
         created = 0
         skipped = 0
         current = start_date
@@ -9525,6 +9739,13 @@ def _do_bulk_create_async(operation_id, data):
                         current_time = time(hour, 0)
                         end_slot_time = time(hour + 1, 0) if hour < 23 else time(0, 0)
                         
+                        # Check if slot already exists
+                        slot_key = (unit.id, current, current_time)
+                        if slot_key in existing_slot_keys:
+                            skipped += 1
+                            step += 1
+                            continue
+                        
                         # Auto-detect session based on start time
                         session = detect_session_for_time(current_time)
                         
@@ -9534,43 +9755,26 @@ def _do_bulk_create_async(operation_id, data):
                             None, None, None, None
                         )
                         
-                        try:
-                            slot, was_created = Slot.objects.get_or_create(
-                                turf=turf,
-                                unit=unit,
-                                date=current,
-                                start_time=current_time,
-                                defaults={
-                                    'end_time': end_slot_time,
-                                    'session': session,
-                                    'day_type': day_type,
-                                    'price': slot_price,
-                                    'is_booked': False
-                                }
-                            )
-                            
-                            if was_created:
-                                created += 1
-                            else:
-                                if not skip_existing:
-                                    slot.end_time = end_slot_time
-                                    slot.session = session
-                                    slot.day_type = day_type
-                                    slot.price = slot_price
-                                    slot.save()
-                                    created += 1
-                                else:
-                                    skipped += 1
-                        except Exception as e:
-                            logger.error(f"Error creating slot: {e}")
-                            skipped += 1
-                        
+                        # Create Slot object (not saved yet)
+                        slots_to_create.append(Slot(
+                            turf=turf,
+                            unit=unit,
+                            date=current,
+                            start_time=current_time,
+                            end_time=end_slot_time,
+                            session=session,
+                            day_type=day_type,
+                            price=slot_price,
+                            is_booked=False
+                        ))
+                        created += 1
                         step += 1
-                        if step % 10 == 0:  # Update progress every 10 slots
+                        
+                        if step % 50 == 0:  # Update progress every 50 slots
                             ProgressTracker.update_progress(
                                 operation_id, 
                                 step, 
-                                f"Created {created} slots, skipped {skipped}..."
+                                f"Prepared {created} slots, skipped {skipped}..."
                             )
                 else:
                     # Regular time range slots
@@ -9583,6 +9787,14 @@ def _do_bulk_create_async(operation_id, data):
                         if end_slot_time <= current_time:
                             break
                         
+                        # Check if slot already exists
+                        slot_key = (unit.id, current, current_time)
+                        if slot_key in existing_slot_keys:
+                            skipped += 1
+                            current_time = end_slot_time
+                            step += 1
+                            continue
+                        
                         # Auto-detect session
                         session = detect_session_for_time(current_time)
                         
@@ -9592,47 +9804,45 @@ def _do_bulk_create_async(operation_id, data):
                             None, None, None, None
                         )
                         
-                        try:
-                            slot, was_created = Slot.objects.get_or_create(
-                                turf=turf,
-                                unit=unit,
-                                date=current,
-                                start_time=current_time,
-                                defaults={
-                                    'end_time': end_slot_time,
-                                    'session': session,
-                                    'day_type': day_type,
-                                    'price': slot_price,
-                                    'is_booked': False
-                                }
-                            )
-                            
-                            if was_created:
-                                created += 1
-                            else:
-                                if not skip_existing:
-                                    slot.end_time = end_slot_time
-                                    slot.session = session
-                                    slot.day_type = day_type
-                                    slot.price = slot_price
-                                    slot.save()
-                                    created += 1
-                                else:
-                                    skipped += 1
-                        except Exception as e:
-                            logger.error(f"Error creating slot: {e}")
-                            skipped += 1
-                        
+                        # Create Slot object (not saved yet)
+                        slots_to_create.append(Slot(
+                            turf=turf,
+                            unit=unit,
+                            date=current,
+                            start_time=current_time,
+                            end_time=end_slot_time,
+                            session=session,
+                            day_type=day_type,
+                            price=slot_price,
+                            is_booked=False
+                        ))
+                        created += 1
                         current_time = end_slot_time
                         step += 1
-                        if step % 10 == 0:  # Update progress every 10 slots
+                        
+                        if step % 50 == 0:  # Update progress every 50 slots
                             ProgressTracker.update_progress(
                                 operation_id, 
                                 step, 
-                                f"Created {created} slots, skipped {skipped}..."
+                                f"Prepared {created} slots, skipped {skipped}..."
                             )
             
             current += timedelta(days=1)
+        
+        # OPTIMIZATION: Bulk create all slots in batches for better performance
+        if slots_to_create:
+            ProgressTracker.update_progress(operation_id, step, f"Creating {len(slots_to_create)} slots in bulk...")
+            batch_size = 500  # Create slots in batches of 500
+            total_batches = (len(slots_to_create) + batch_size - 1) // batch_size
+            for i in range(0, len(slots_to_create), batch_size):
+                batch = slots_to_create[i:i + batch_size]
+                Slot.objects.bulk_create(batch, ignore_conflicts=True)
+                step += 1
+                ProgressTracker.update_progress(
+                    operation_id, 
+                    step, 
+                    f"Created batch {i // batch_size + 1}/{total_batches} ({len(batch)} slots)..."
+                )
         
         # Complete progress
         ProgressTracker.complete_progress(

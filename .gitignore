@@ -63,6 +63,7 @@ db.sqlite3-journal
 db.sqlite3-shm
 db.sqlite3-wal
 
+
 # Flask stuff:
 instance/
 .webassets-cache
