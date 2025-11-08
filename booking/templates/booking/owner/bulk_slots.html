@@ -7,7 +7,7 @@
 {% block page_subtitle %}Create multiple time slots for your turfs at once{% endblock %}
 
 {% block content %}
-<div class="animate-fade-in">
+<div>
   <!-- Form -->
   <div class="max-w-6xl mx-auto">
     <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
@@ -136,13 +136,13 @@
             </div>
             
             <div class="w-full bg-gray-200 rounded-full h-3 mb-4">
-              <div id="progress-bar" class="bg-cyan-600 h-3 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+              <div id="progress-bar" class="bg-cyan-600 h-3 rounded-full" style="width: 0%"></div>
             </div>
             
             <div class="flex items-center justify-between">
               <span id="progress-status" class="text-sm text-gray-600">Initializing...</span>
               <div class="flex items-center space-x-2">
-                <div class="w-2 h-2 bg-cyan-600 rounded-full animate-pulse"></div>
+                <div class="w-2 h-2 bg-cyan-600 rounded-full"></div>
                 <span class="text-xs text-gray-500">Processing</span>
               </div>
             </div>
@@ -151,10 +151,10 @@
 
         <!-- Form Actions -->
         <div class="flex items-center justify-end space-x-4 mt-8 pt-6 border-t border-gray-200">
-          <a href="{% url 'booking:owner_slots_management' %}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors duration-200 inline-flex items-center justify-center">
+          <a href="{% url 'booking:owner_slots_management' %}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 inline-flex items-center justify-center">
             Cancel
           </a>
-          <button type="submit" id="create-slots-btn" class="px-6 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition-colors duration-200 relative">
+          <button type="submit" id="create-slots-btn" class="px-6 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 relative">
             <span id="btn-text">Create Slots</span>
             <svg id="btn-spinner" class="w-4 h-4 ml-2 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -352,6 +352,28 @@ if (document.querySelector('#id_end_time')) {
   document.querySelector('#id_end_time').addEventListener('change', updatePreview);
 }
 
+// Make skip_existing and create_all_new checkboxes mutually exclusive
+document.addEventListener('DOMContentLoaded', function() {
+    const skipExistingCheckbox = document.querySelector('#id_skip_existing');
+    const createAllNewCheckbox = document.querySelector('#id_create_all_new');
+    
+    if (skipExistingCheckbox && createAllNewCheckbox) {
+        // When skip_existing is checked, uncheck create_all_new
+        skipExistingCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                createAllNewCheckbox.checked = false;
+            }
+        });
+        
+        // When create_all_new is checked, uncheck skip_existing
+        createAllNewCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                skipExistingCheckbox.checked = false;
+            }
+        });
+    }
+});
+
 // Progress bar functionality
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.querySelector('form');
@@ -364,7 +386,64 @@ document.addEventListener('DOMContentLoaded', function() {
     const progressStatus = document.getElementById('progress-status');
     
     if (form && createBtn) {
+        let useAsync = false; // Set to true to use async, false for normal submission
+        
         form.addEventListener('submit', function(e) {
+            // If form has data attribute set, allow normal submission
+            if (form.dataset.submittingNormally === 'true') {
+                form.dataset.submittingNormally = 'false';
+                return true; // Allow normal submission
+            }
+            
+            if (!useAsync) {
+                // Use normal form submission - just show progress bar for visual feedback
+                console.log('=== FORM SUBMISSION STARTED (NORMAL MODE) ===');
+                console.log('Form element:', form);
+                console.log('Form action:', form.action);
+                console.log('Form method:', form.method);
+                
+                // Log all form fields
+                console.log('Form fields:');
+                const formData = new FormData(form);
+                for (let [key, value] of formData.entries()) {
+                    console.log(`  ${key}: ${value}`);
+                }
+                
+                // Verify required fields
+                const turf = form.querySelector('#id_turf')?.value;
+                const startDate = form.querySelector('#id_start_date')?.value;
+                const endDate = form.querySelector('#id_end_date')?.value;
+                const startTime = form.querySelector('#id_start_time')?.value || 
+                                 (form.querySelector('#id_start_time_hour')?.value + ':' + form.querySelector('#id_start_time_minute')?.value);
+                const endTime = form.querySelector('#id_end_time')?.value || 
+                               (form.querySelector('#id_end_time_hour')?.value + ':' + form.querySelector('#id_end_time_minute')?.value);
+                const units = Array.from(form.querySelectorAll('input[name="units"]:checked')).map(cb => cb.value);
+                
+                console.log('Required fields check:');
+                console.log(`  Turf: ${turf}`);
+                console.log(`  Start Date: ${startDate}`);
+                console.log(`  End Date: ${endDate}`);
+                console.log(`  Start Time: ${startTime}`);
+                console.log(`  End Time: ${endTime}`);
+                console.log(`  Units: ${units.length} selected - ${units.join(', ')}`);
+                
+                if (!turf || !startDate || !endDate || !startTime || !endTime || units.length === 0) {
+                    console.error('MISSING REQUIRED FIELDS!');
+                    alert('Please fill in all required fields and select at least one unit.');
+                    return false;
+                }
+                
+                progressContainer.classList.remove('hidden');
+                btnText.textContent = 'Creating...';
+                btnSpinner.classList.remove('hidden');
+                createBtn.classList.add('opacity-75', 'cursor-not-allowed');
+                startProgressAnimation();
+                
+                console.log('Allowing form to submit normally...');
+                // Allow form to submit normally
+                return true;
+            }
+            
             e.preventDefault(); // Prevent immediate form submission
             
             // Show progress bar
@@ -393,10 +472,157 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function startSlotCreation() {
+        // Update time hidden inputs before submission to ensure they're current
+        const startTimeHour = document.querySelector('#id_start_time_hour');
+        const startTimeMinute = document.querySelector('#id_start_time_minute');
+        const startTimeHiddenInput = document.querySelector('#id_start_time');
+        if (startTimeHour && startTimeMinute && startTimeHiddenInput) {
+            const hour = startTimeHour.value.padStart(2, '0');
+            const minute = startTimeMinute.value.padStart(2, '0');
+            startTimeHiddenInput.value = `${hour}:${minute}`;
+        }
+        
+        const endTimeHour = document.querySelector('#id_end_time_hour');
+        const endTimeMinute = document.querySelector('#id_end_time_minute');
+        const endTimeHiddenInput = document.querySelector('#id_end_time');
+        if (endTimeHour && endTimeMinute && endTimeHiddenInput) {
+            const hour = endTimeHour.value.padStart(2, '0');
+            const minute = endTimeMinute.value.padStart(2, '0');
+            endTimeHiddenInput.value = `${hour}:${minute}`;
+        }
+        
+        // Validate that at least one unit is selected
+        const selectedUnits = document.querySelectorAll('input[name="units"]:checked');
+        if (selectedUnits.length === 0) {
+            alert('Please select at least one unit to create slots for.');
+            // Re-enable form
+            const formElements = form.querySelectorAll('input, select, textarea, button');
+            formElements.forEach(element => {
+                element.disabled = false;
+            });
+            progressContainer.classList.add('hidden');
+            btnText.textContent = 'Create Slots';
+            btnSpinner.classList.add('hidden');
+            createBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            return;
+        }
+        
         // Create FormData from the form
         const formData = new FormData(form);
         
-        // Start async slot creation immediately
+        // Explicitly ensure all required fields are included
+        // Get turf value
+        const turfField = document.querySelector('#id_turf');
+        if (turfField && turfField.value) {
+            formData.set('turf', turfField.value);
+        }
+        
+        // Get start_date value
+        const startDateField = document.querySelector('#id_start_date');
+        if (startDateField && startDateField.value) {
+            formData.set('start_date', startDateField.value);
+        }
+        
+        // Get end_date value
+        const endDateField = document.querySelector('#id_end_date');
+        if (endDateField && endDateField.value) {
+            formData.set('end_date', endDateField.value);
+        }
+        
+        // Get start_time value (from hidden input or construct from selects)
+        if (startTimeHiddenInput && startTimeHiddenInput.value) {
+            formData.set('start_time', startTimeHiddenInput.value);
+        } else if (startTimeHour && startTimeMinute) {
+            // Fallback: construct from hour and minute selects
+            const hour = startTimeHour.value.padStart(2, '0');
+            const minute = startTimeMinute.value.padStart(2, '0');
+            formData.set('start_time', `${hour}:${minute}`);
+        }
+        
+        // Get end_time value (from hidden input or construct from selects)
+        if (endTimeHiddenInput && endTimeHiddenInput.value) {
+            formData.set('end_time', endTimeHiddenInput.value);
+        } else if (endTimeHour && endTimeMinute) {
+            // Fallback: construct from hour and minute selects
+            const hour = endTimeHour.value.padStart(2, '0');
+            const minute = endTimeMinute.value.padStart(2, '0');
+            formData.set('end_time', `${hour}:${minute}`);
+        }
+        
+        // Get slot_duration value
+        const slotDurationField = document.querySelector('#id_slot_duration');
+        if (slotDurationField && slotDurationField.value) {
+            formData.set('slot_duration', slotDurationField.value);
+        }
+        
+        // Ensure all checked units are included in FormData
+        // Clear existing units and add only checked ones
+        formData.delete('units'); // Remove all existing units entries
+        const unitValues = [];
+        selectedUnits.forEach(checkbox => {
+            unitValues.push(checkbox.value);
+            // Explicitly append to ensure it's included
+            formData.append('units', checkbox.value);
+        });
+        
+        // Ensure create_all_new is included if checked
+        const createAllNewCheckbox = document.querySelector('#id_create_all_new');
+        if (createAllNewCheckbox && createAllNewCheckbox.checked) {
+            formData.append('create_all_new', 'on');
+        }
+        
+        // Ensure skip_existing is included if checked
+        const skipExistingCheckbox = document.querySelector('#id_skip_existing');
+        if (skipExistingCheckbox && skipExistingCheckbox.checked) {
+            formData.append('skip_existing', 'on');
+        }
+        
+        // Ensure include_weekdays is included if checked
+        const includeWeekdaysCheckbox = document.querySelector('#id_include_weekdays');
+        if (includeWeekdaysCheckbox && includeWeekdaysCheckbox.checked) {
+            formData.append('include_weekdays', 'on');
+        }
+        
+        // Ensure include_weekends is included if checked
+        const includeWeekendsCheckbox = document.querySelector('#id_include_weekends');
+        if (includeWeekendsCheckbox && includeWeekendsCheckbox.checked) {
+            formData.append('include_weekends', 'on');
+        }
+        
+        // Debug: Log form data
+        console.log('Submitting form with units:', unitValues);
+        console.log('Create All New:', createAllNewCheckbox ? createAllNewCheckbox.checked : 'not found');
+        
+        // Debug: Log all form data to check what's being sent
+        console.log('Form data being sent:');
+        for (let [key, value] of formData.entries()) {
+            console.log(`${key}: ${value}`);
+        }
+        
+        // Verify all required fields are present
+        const requiredFields = ['turf', 'start_date', 'end_date', 'start_time', 'end_time', 'slot_duration'];
+        const missingFields = [];
+        requiredFields.forEach(field => {
+            if (!formData.has(field) || !formData.get(field)) {
+                missingFields.push(field);
+            }
+        });
+        
+        if (missingFields.length > 0) {
+            alert('Missing required fields: ' + missingFields.join(', ') + '. Please fill in all required fields.');
+            // Re-enable form
+            const formElements = form.querySelectorAll('input, select, textarea, button');
+            formElements.forEach(element => {
+                element.disabled = false;
+            });
+            progressContainer.classList.add('hidden');
+            btnText.textContent = 'Create Slots';
+            btnSpinner.classList.add('hidden');
+            createBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            return;
+        }
+        
+        // Try async first, but if it fails, submit normally
         fetch('{% url "booking:bulk_slots_create_async" %}', {
             method: 'POST',
             body: formData,
@@ -404,23 +630,59 @@ document.addEventListener('DOMContentLoaded', function() {
                 'X-CSRFToken': formData.get('csrfmiddlewaretoken')
             }
         })
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
         .then(data => {
             if (data.success && data.operation_id) {
                 // Slot creation started, it will complete in background
                 // The progress bar animation will continue independently
                 console.log('Slot creation started with operation ID:', data.operation_id);
+                // After progress animation completes, redirect will happen
             } else {
                 console.error('Failed to start slot creation:', data.error);
+                // Fallback to normal submission
+                submitFormNormally();
             }
         })
         .catch(error => {
             console.error('Error starting slot creation:', error);
-            // Fallback: submit form normally if async fails
-            setTimeout(() => {
-                form.submit();
-            }, 3000);
+            // Fallback to normal submission
+            submitFormNormally();
         });
+        
+        function submitFormNormally() {
+            console.log('Submitting form normally (non-async)...');
+            // Mark that form is being submitted normally
+            form.dataset.submittingNormally = 'true';
+            
+            // Re-enable form temporarily to allow submission
+            const formElements = form.querySelectorAll('input, select, textarea, button');
+            formElements.forEach(element => {
+                element.disabled = false;
+            });
+            
+            // Hide progress bar
+            progressContainer.classList.add('hidden');
+            btnText.textContent = 'Create Slots';
+            btnSpinner.classList.add('hidden');
+            createBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            
+            // Create a new form submission (bypass the event listener)
+            const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+            Object.defineProperty(submitEvent, 'defaultPrevented', { value: false, writable: true });
+            
+            // Submit the form normally by creating a submit button and clicking it
+            const submitBtn = document.createElement('button');
+            submitBtn.type = 'submit';
+            submitBtn.style.display = 'none';
+            form.appendChild(submitBtn);
+            submitBtn.click();
+            form.removeChild(submitBtn);
+        }
     }
     
     function startProgressAnimation() {
@@ -477,6 +739,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
 {% block extra_css %}
 <style>
+/* Disable all animations and transitions for smooth performance */
+* {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Keep spinner animation for loading states */
+.animate-spin {
+  animation: spin 1s linear infinite !important;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* Mobile-responsive adjustments for turf dropdown */
 @media (max-width: 640px) {
   /* Ensure form container doesn't overflow */

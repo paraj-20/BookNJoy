@@ -117,6 +117,7 @@ urlpatterns = [
     path('dashboard/admin/slots/', views.admin_slots_management, name='admin_slots_management'),
     path('dashboard/admin/slots/by-date/', views.admin_slots_by_date, name='admin_slots_by_date'),
     path('dashboard/admin/slots/bulk-operations/', views.admin_slots_bulk_operations, name='admin_slots_bulk_operations'),
+    path('dashboard/admin/slots/clear-turf-slots/', views.admin_clear_turf_slots, name='admin_clear_turf_slots'),
     path('dashboard/admin/slots/<int:slot_id>/edit/', views.admin_slot_edit, name='admin_slot_edit'),
     path('dashboard/admin/slots/<int:slot_id>/delete/', views.admin_slot_delete, name='admin_slot_delete'),
     path('dashboard/admin/pricing/', views.admin_pricing_management, name='admin_pricing_management'),

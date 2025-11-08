@@ -122,21 +122,25 @@
     .chart-tabs {
         display: flex;
         gap: 0.5rem;
+        flex-wrap: wrap;
     }
     
     .chart-tab {
-        padding: 0.5rem 1rem;
-        border-radius: 8px;
+        padding: 0.625rem 1.25rem;
+        border-radius: 12px;
         font-size: 0.875rem;
         font-weight: 600;
         cursor: pointer;
         transition: all 0.2s ease;
         border: 1px solid transparent;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
     
     .chart-tab.active {
         background: #3b82f6;
         color: white;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
     }
     
     .chart-tab:not(.active) {
@@ -146,6 +150,21 @@
     
     .chart-tab:not(.active):hover {
         background: #e2e8f0;
+        color: #374151;
+    }
+    
+    @media (max-width: 768px) {
+        .chart-tab {
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .chart-tab {
+            padding: 0.5rem 0.875rem;
+            font-size: 0.7rem;
+        }
     }
     
     .profit-breakdown-card {
@@ -504,24 +523,28 @@
         <!-- Profit Margin Chart -->
         <div class="chart-container">
             <div class="chart-header">
-                <h3 class="chart-title">Profit Margin Trend</h3>
+                <h3 class="chart-title">Profit Distribution</h3>
             </div>
             <div class="h-80">
-                <canvas id="profitMarginChart"></canvas>
+                <canvas id="profitDistributionChart"></canvas>
             </div>
         </div>
     </div>
 
     <!-- Detailed Analytics Tabs -->
     <div class="chart-container">
-        <div class="chart-header">
+        <div class="chart-header mb-4">
             <h3 class="chart-title">Detailed Analytics</h3>
-            <div class="chart-tabs">
-                <button onclick="showTab('overview')" class="chart-tab active">Overview</button>
-                <button onclick="showTab('units')" class="chart-tab">Unit Analytics</button>
-                <button onclick="showTab('customers')" class="chart-tab">Customer Insights</button>
-                <button onclick="showTab('revenue')" class="chart-tab">Revenue Analysis</button>
-                <button onclick="showTab('profit')" class="chart-tab">Profit Breakdown</button>
+        </div>
+        
+        <!-- Tab Buttons - Below Detailed Analytics heading -->
+        <div class="mb-6">
+            <div class="flex flex-wrap gap-2 md:gap-3 justify-center md:justify-start overflow-x-auto pb-2">
+                <button type="button" onclick="window.showTab('overview', this)" class="chart-tab active" data-tab="overview">Overview</button>
+                <button type="button" onclick="window.showTab('units', this)" class="chart-tab" data-tab="units">Unit Analytics</button>
+                <button type="button" onclick="window.showTab('customers', this)" class="chart-tab" data-tab="customers">Customer Insights</button>
+                <button type="button" onclick="window.showTab('revenue', this)" class="chart-tab" data-tab="revenue">Revenue Analysis</button>
+                <button type="button" onclick="window.showTab('profit', this)" class="chart-tab" data-tab="profit">Profit Breakdown</button>
             </div>
         </div>
 
@@ -630,18 +653,32 @@
                     <div class="p-4 border border-gray-200 rounded-lg">
                         <h5 class="font-semibold text-gray-800 mb-4">Customer Segments</h5>
                         <div class="space-y-3">
-                            <div class="flex justify-between items-center">
-                                <span class="text-gray-600">New Customers</span>
-                                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">25%</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <span class="text-gray-600">Regular Customers</span>
-                                <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-sm">60%</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <span class="text-gray-600">VIP Customers</span>
-                                <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">15%</span>
-                            </div>
+                            {% if loyalty_analysis %}
+                                {% if loyalty_analysis.total_customers > 0 %}
+                                    {% widthratio loyalty_analysis.new_customers loyalty_analysis.total_customers 100 as new_percent %}
+                                    {% widthratio loyalty_analysis.repeat_customers loyalty_analysis.total_customers 100 as repeat_percent %}
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">New Customers</span>
+                                        <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">{{ new_percent }}%</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Repeat Customers</span>
+                                        <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-sm">{{ repeat_percent }}%</span>
+                                    </div>
+                                    <div class="flex justify-between items-center pt-2 border-t border-gray-200">
+                                        <span class="text-gray-700 font-medium">Total Customers</span>
+                                        <span class="text-sm font-semibold text-gray-900">{{ loyalty_analysis.total_customers }}</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-700 font-medium">Loyalty Rate</span>
+                                        <span class="text-sm font-semibold text-green-600">{{ loyalty_analysis.loyalty_rate|floatformat:1 }}%</span>
+                                    </div>
+                                {% else %}
+                                    <p class="text-gray-500 text-center py-2">No customer data available</p>
+                                {% endif %}
+                            {% else %}
+                                <p class="text-gray-500 text-center py-2">No customer data available</p>
+                            {% endif %}
                         </div>
                     </div>
 
@@ -664,24 +701,36 @@
                     <div class="p-4 border border-gray-200 rounded-lg">
                         <h5 class="font-semibold text-gray-800 mb-4">Payment Methods</h5>
                         <div class="space-y-3">
-                            <div class="flex justify-between items-center">
-                                <span class="text-gray-600">Online Payments</span>
-                                <div class="flex items-center space-x-2">
-                                    <div class="w-20 bg-gray-200 rounded-full h-2">
-                                        <div class="bg-green-600 h-2 rounded-full" style="width: 70%"></div>
-                                    </div>
-                                    <span class="text-sm font-medium">70%</span>
-                                </div>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <span class="text-gray-600">Venue Payments</span>
-                                <div class="flex items-center space-x-2">
-                                    <div class="w-20 bg-gray-200 rounded-full h-2">
-                                        <div class="bg-blue-600 h-2 rounded-full" style="width: 30%"></div>
-                                    </div>
-                                    <span class="text-sm font-medium">30%</span>
-                                </div>
-                            </div>
+                            {% if revenue_breakdown.payment_types.online or revenue_breakdown.payment_types.venue %}
+                                {% with total=revenue_breakdown.payment_types.online|add:revenue_breakdown.payment_types.venue %}
+                                    {% if total > 0 %}
+                                        {% widthratio revenue_breakdown.payment_types.online total 100 as online_percent %}
+                                        {% widthratio revenue_breakdown.payment_types.venue total 100 as venue_percent %}
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-gray-600">Online Payments</span>
+                                            <div class="flex items-center space-x-2">
+                                                <div class="w-20 bg-gray-200 rounded-full h-2">
+                                                    <div class="bg-green-600 h-2 rounded-full" style="width: {{ online_percent }}%"></div>
+                                                </div>
+                                                <span class="text-sm font-medium">{{ online_percent }}%</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-gray-600">Venue Payments</span>
+                                            <div class="flex items-center space-x-2">
+                                                <div class="w-20 bg-gray-200 rounded-full h-2">
+                                                    <div class="bg-blue-600 h-2 rounded-full" style="width: {{ venue_percent }}%"></div>
+                                                </div>
+                                                <span class="text-sm font-medium">{{ venue_percent }}%</span>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <p class="text-gray-500 text-center py-2">No payment data available</p>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                <p class="text-gray-500 text-center py-2">No payment data available</p>
+                            {% endif %}
                         </div>
                     </div>
 
@@ -748,8 +797,8 @@
                     <!-- Profit Margin Chart -->
                     <div class="p-4 border border-gray-200 rounded-lg">
                         <h5 class="font-semibold text-gray-800 mb-4">Profit Margin Trend</h5>
-                        <div class="h-48">
-                            <canvas id="profitMarginChart"></canvas>
+                        <div class="h-64">
+                            <canvas id="profitMarginTrendChart"></canvas>
                         </div>
                     </div>
                 </div>
@@ -763,7 +812,7 @@
 
 <script>
 // Global variables
-let revenueChart, unitChart, customerTrendChart, profitMarginChart;
+let revenueChart, unitChart, customerTrendChart, profitMarginTrendChart, profitDistributionChart;
 let currentTurfId = {{ selected_turf.id }};
 let currentDateRange = '{{ date_range }}';
 
@@ -777,95 +826,29 @@ function initializeCharts() {
     initializeRevenueChart();
     initializeUnitChart();
     initializeCustomerTrendChart();
-    initializeProfitMarginChart();
+    initializeProfitDistributionChart();
+    // Profit margin trend chart will be initialized when tab is shown
 }
 
 // Revenue Trend Chart
 function initializeRevenueChart() {
-    const ctx = document.getElementById('revenueChart').getContext('2d');
+    const ctx = document.getElementById('revenueChart');
+    if (!ctx) return;
     
-    // Get initial data
-    fetch(`/booking/api/analytics/?turf_id=${currentTurfId}&date_range=${currentDateRange}&chart_type=revenue`)
-        .then(response => response.json())
-        .then(data => {
-            revenueChart = new Chart(ctx, {
-                type: 'line',
-                data: data,
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: true,
-                            position: 'top',
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return '₹' + value.toLocaleString();
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        });
-}
-
-// Unit Performance Chart
-function initializeUnitChart() {
-    const ctx = document.getElementById('unitChart').getContext('2d');
+    const dates = {{ daily_data.dates|safe }};
+    const revenueData = {{ daily_data.revenue|safe }};
     
-    fetch(`/booking/api/analytics/?turf_id=${currentTurfId}&date_range=${currentDateRange}&chart_type=units`)
-        .then(response => response.json())
-        .then(data => {
-            unitChart = new Chart(ctx, {
-                type: 'bar',
-                data: data,
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return '₹' + value.toLocaleString();
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        });
-}
-
-// Customer Trend Chart
-function initializeCustomerTrendChart() {
-    const ctx = document.getElementById('customerTrendChart').getContext('2d');
-    
-    customerTrendChart = new Chart(ctx, {
+    revenueChart = new Chart(ctx.getContext('2d'), {
         type: 'line',
         data: {
-            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            labels: dates,
             datasets: [{
-                label: 'New Customers',
-                data: [12, 19, 15, 25],
-                borderColor: 'rgb(75, 192, 192)',
-                backgroundColor: 'rgba(75, 192, 192, 0.2)',
-            }, {
-                label: 'Returning Customers',
-                data: [8, 12, 18, 22],
-                borderColor: 'rgb(255, 99, 132)',
-                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                label: 'Revenue',
+                data: revenueData,
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.4,
+                fill: true
             }]
         },
         options: {
@@ -875,22 +858,163 @@ function initializeCustomerTrendChart() {
                 legend: {
                     display: true,
                     position: 'top',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Revenue: ₹' + context.parsed.y.toLocaleString('en-IN');
+                        }
+                    }
                 }
             },
             scales: {
+                x: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Date'
+                    }
+                },
                 y: {
-                    beginAtZero: true
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Amount (₹)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString('en-IN');
+                        }
+                    }
                 }
             }
         }
     });
 }
 
-// Profit Margin Chart
-function initializeProfitMarginChart() {
-    const ctx = document.getElementById('profitMarginChart').getContext('2d');
+// Unit Performance Chart
+function initializeUnitChart() {
+    const ctx = document.getElementById('unitChart');
+    if (!ctx) return;
     
-    profitMarginChart = new Chart(ctx, {
+    // Prepare unit performance data
+    const unitLabels = [];
+    const unitData = [];
+    const colors = [
+        'rgba(59, 130, 246, 0.8)',
+        'rgba(16, 185, 129, 0.8)',
+        'rgba(245, 158, 11, 0.8)',
+        'rgba(239, 68, 68, 0.8)',
+        'rgba(139, 92, 246, 0.8)'
+    ];
+    
+    {% for unit in unit_performance %}
+        unitLabels.push('{{ unit.unit.name }}');
+        unitData.push({{ unit.total_revenue|floatformat:0 }});
+    {% endfor %}
+    
+    if (unitLabels.length === 0) {
+        unitLabels.push('No Units');
+        unitData.push(0);
+    }
+    
+    unitChart = new Chart(ctx.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: unitLabels,
+            datasets: [{
+                data: unitData,
+                backgroundColor: colors.slice(0, unitLabels.length),
+                borderColor: colors.slice(0, unitLabels.length).map(color => color.replace('0.8', '1')),
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ₹' + context.parsed.toLocaleString('en-IN');
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Customer Trend Chart
+function initializeCustomerTrendChart() {
+    const ctx = document.getElementById('customerTrendChart');
+    if (!ctx) return;
+    
+    // Use daily data dates and bookings count as customer trend proxy
+    const dates = {{ daily_data.dates|safe }};
+    const bookingsData = {{ daily_data.bookings|safe }};
+    
+    customerTrendChart = new Chart(ctx.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Daily Bookings (Customer Activity)',
+                data: bookingsData,
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Bookings: ' + context.parsed.y;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Date'
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Number of Bookings'
+                    },
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Profit Distribution Chart (Doughnut)
+function initializeProfitDistributionChart() {
+    const ctx = document.getElementById('profitDistributionChart');
+    if (!ctx) return;
+    
+    profitDistributionChart = new Chart(ctx.getContext('2d'), {
         type: 'doughnut',
         data: {
             labels: ["Owner's Profit (Venue)", 'Paid to BookNJoy Online'],
@@ -913,7 +1037,100 @@ function initializeProfitMarginChart() {
             plugins: {
                 legend: {
                     position: 'bottom',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            label += '₹' + context.parsed.toLocaleString('en-IN');
+                            return label;
+                        }
+                    }
                 }
+            }
+        }
+    });
+}
+
+// Profit Margin Trend Chart (Line Chart)
+function initializeProfitMarginTrendChart() {
+    const ctx = document.getElementById('profitMarginTrendChart');
+    if (!ctx) return;
+    
+    // Destroy existing chart if it exists
+    if (profitMarginTrendChart) {
+        profitMarginTrendChart.destroy();
+    }
+    
+    const dates = {{ daily_data.dates|safe }};
+    const profitData = {{ daily_data.profit|safe }};
+    const onlineData = {{ daily_data.online_payments|safe }};
+    
+    profitMarginTrendChart = new Chart(ctx.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: "Owner's Profit (Venue)",
+                data: profitData,
+                borderColor: 'rgba(34, 197, 94, 1)',
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'Online Payments',
+                data: onlineData,
+                borderColor: 'rgba(147, 51, 234, 1)',
+                backgroundColor: 'rgba(147, 51, 234, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ₹' + context.parsed.y.toLocaleString('en-IN');
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Date'
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Amount (₹)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '₹' + value.toLocaleString('en-IN');
+                        }
+                    }
+                }
+            },
+            interaction: {
+                mode: 'nearest',
+                axis: 'x',
+                intersect: false
             }
         }
     });
@@ -938,254 +1155,53 @@ function updateChart(chartType) {
     }
 }
 
-// Tab switching
-function showTab(tabName) {
+// Tab switching function - Make it globally accessible
+window.showTab = function(tabName, buttonElement) {
+    console.log('showTab called with:', tabName, buttonElement);
+    
     // Hide all tab contents
     document.querySelectorAll('.tab-content').forEach(tab => {
         tab.classList.add('hidden');
     });
     
     // Remove active class from all tab buttons
-    document.querySelectorAll('.tab-button').forEach(button => {
-        button.classList.remove('active', 'border-blue-500', 'text-blue-600');
-        button.classList.add('border-transparent', 'text-gray-500');
-    });
-    
-    // Show selected tab content
-    document.getElementById(tabName + '-tab').classList.remove('hidden');
-    
-    // Add active class to selected tab button
-    event.target.classList.add('active', 'border-blue-500', 'text-blue-600');
-    event.target.classList.remove('border-transparent', 'text-gray-500');
-}
-
-// Turf selector change
-document.getElementById('turf-selector').addEventListener('change', function() {
-    currentTurfId = this.value;
-    location.href = `?turf_id=${currentTurfId}&date_range=${currentDateRange}`;
-});
-
-// Date range selector change
-document.getElementById('date-range-selector').addEventListener('change', function() {
-    currentDateRange = this.value;
-    location.href = `?turf_id=${currentTurfId}&date_range=${currentDateRange}`;
-});
-
-// Generate report
-function generateReport() {
-    window.open('/booking/owner/generate-report/', '_blank');
-}
-
-// Export data
-function exportData() {
-    const exportType = prompt('Export type (csv/excel):', 'csv');
-    if (exportType) {
-        window.open(`/booking/owner/export-analytics/?turf_id=${currentTurfId}&export_type=${exportType}&data_type=bookings`, '_blank');
-    }
-}
-
-    </div>
-    
-    <!-- Navigation Tabs -->
-    <div class="navigation-tabs">
-        <div class="flex justify-center">
-            <button onclick="showTab('overview')" class="nav-tab active">Overview</button>
-            <button onclick="showTab('units')" class="nav-tab">Unit Analytics</button>
-            <button onclick="showTab('customers')" class="nav-tab">Customer Insights</button>
-            <button onclick="showTab('revenue')" class="nav-tab">Revenue Analysis</button>
-            <button onclick="showTab('profit')" class="nav-tab">Profit Breakdown</button>
-        </div>
-    </div>
-</div>
-
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-let revenueChart, unitChart, profitMarginChart;
-let currentTurfId = {{ selected_turf.id }};
-let currentDateRange = '{{ date_range }}';
-
-// Initialize charts when page loads
-document.addEventListener('DOMContentLoaded', function() {
-    initializeRevenueChart();
-    initializeUnitChart();
-    initializeProfitMarginChart();
-});
-
-// Revenue Chart
-function initializeRevenueChart() {
-    const ctx = document.getElementById('revenueChart').getContext('2d');
-    
-    revenueChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: {{ daily_data.dates|safe }},
-            datasets: [{
-                label: 'Revenue',
-                data: {{ daily_data.revenue|safe }},
-                borderColor: 'rgb(59, 130, 246)',
-                backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                tension: 0.3,
-                fill: true
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'top',
-                },
-                title: {
-                    display: true,
-                    text: 'Daily Revenue Trend'
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return '₹' + value;
-                        }
-                    }
-                }
-            }
-        }
-    });
-}
-
-// Unit Performance Chart
-function initializeUnitChart() {
-    const ctx = document.getElementById('unitChart').getContext('2d');
-    
-    // Prepare unit performance data
-    const unitLabels = [];
-    const unitData = [];
-    const colors = [
-        'rgba(59, 130, 246, 0.8)',
-        'rgba(16, 185, 129, 0.8)',
-        'rgba(245, 158, 11, 0.8)',
-        'rgba(239, 68, 68, 0.8)',
-        'rgba(139, 92, 246, 0.8)'
-    ];
-    
-    {% for unit in unit_performance %}
-        unitLabels.push('{{ unit.unit.name }}');
-        unitData.push({{ unit.total_revenue|floatformat:0 }});
-    {% endfor %}
-    
-    unitChart = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: unitLabels,
-            datasets: [{
-                data: unitData,
-                backgroundColor: colors.slice(0, unitLabels.length),
-                borderColor: colors.slice(0, unitLabels.length).map(color => color.replace('0.8', '1')),
-                borderWidth: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                },
-                title: {
-                    display: true,
-                    text: 'Unit Performance Distribution'
-                }
-            }
-        }
-    });
-}
-
-// Profit Margin Chart
-function initializeProfitMarginChart() {
-    const ctx = document.getElementById('profitMarginChart').getContext('2d');
-    
-    profitMarginChart = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: ["Owner's Profit (Venue)", 'Paid to BookNJoy Online'],
-            datasets: [{
-                data: [{{ summary_metrics.venue_payments|floatformat:0 }}, {{ summary_metrics.online_payments|floatformat:0 }}],
-                backgroundColor: [
-                    'rgba(34, 197, 94, 0.8)',
-                    'rgba(139, 92, 246, 0.8)'
-                ],
-                borderColor: [
-                    'rgba(34, 197, 94, 1)',
-                    'rgba(139, 92, 246, 1)'
-                ],
-                borderWidth: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                },
-                title: {
-                    display: true,
-                    text: 'Profit Distribution'
-                }
-            }
-        }
-    });
-}
-
-// Chart tab switching
-function switchChartTab(type) {
-    // Remove active class from all tabs
-    document.querySelectorAll('.chart-tab').forEach(tab => {
-        tab.classList.remove('active');
-    });
-    
-    // Add active class to clicked tab
-    event.target.classList.add('active');
-    
-    // Update chart based on type
-    updateChart(type);
-}
-
-// Update chart data
-function updateChart(type) {
-    if (type === 'revenue') {
-        // Update revenue chart
-        revenueChart.data.datasets[0].label = 'Revenue';
-        revenueChart.data.data = {{ daily_data.revenue|safe }};
-    } else if (type === 'bookings') {
-        // Update bookings chart
-        revenueChart.data.datasets[0].label = 'Bookings';
-        revenueChart.data.data = {{ daily_data.bookings|safe }};
-    }
-    
-    revenueChart.update();
-}
-
-// Tab switching
-function showTab(tabName) {
-    // Hide all tab contents
-    document.querySelectorAll('.tab-content').forEach(content => {
-        content.classList.add('hidden');
-    });
-    
-    // Remove active class from all tab buttons
-    document.querySelectorAll('.chart-tab').forEach(button => {
+    document.querySelectorAll('.chart-tab, .nav-tab').forEach(button => {
         button.classList.remove('active');
     });
     
     // Show selected tab content
-    document.getElementById(tabName + '-tab').classList.remove('hidden');
+    const tabContent = document.getElementById(tabName + '-tab');
+    if (tabContent) {
+        tabContent.classList.remove('hidden');
+        console.log('Tab content shown:', tabName + '-tab');
+        
+        // Initialize charts when specific tabs are shown
+        if (tabName === 'profit') {
+            // Initialize profit margin trend chart when profit tab is shown
+            setTimeout(function() {
+                initializeProfitMarginTrendChart();
+            }, 100);
+        } else if (tabName === 'customers') {
+            // Re-initialize customer trend chart if needed
+            if (customerTrendChart) {
+                customerTrendChart.resize();
+            }
+        }
+    } else {
+        console.error('Tab content not found:', tabName + '-tab');
+    }
     
     // Add active class to selected tab button
-    event.target.classList.add('active');
-}
+    if (buttonElement) {
+        buttonElement.classList.add('active');
+    } else {
+        // Fallback: find button by data-tab attribute
+        const btn = document.querySelector(`[data-tab="${tabName}"]`);
+        if (btn) {
+            btn.classList.add('active');
+        }
+    }
+};
 
 // Turf selector change
 document.getElementById('turf-selector').addEventListener('change', function() {
@@ -1211,14 +1227,6 @@ function exportData() {
         window.open(`/booking/owner/export-analytics/?turf_id=${currentTurfId}&export_type=${exportType}&data_type=bookings`, '_blank');
     }
 }
-
-// Auto-refresh data every 5 minutes
-setInterval(function() {
-    // Refresh charts
-    if (revenueChart) {
-        updateChart('revenue');
-    }
-}, 300000); // 5 minutes
 </script>
 
 <style>
@@ -1244,6 +1252,92 @@ setInterval(function() {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+/* Mobile compact styles for advanced analytics */
+@media (max-width: 768px) {
+    .analytics-container {
+        padding: 0.75rem !important;
+    }
+    
+    .dashboard-header {
+        padding: 1rem !important;
+        margin-bottom: 1rem !important;
+    }
+    
+    .controls-section {
+        padding: 0.75rem !important;
+        margin-bottom: 1rem !important;
+    }
+    
+    .metric-card {
+        padding: 0.75rem !important;
+    }
+    
+    .text-2xl, .text-3xl {
+        font-size: 1.25rem !important;
+    }
+    
+    .text-xl {
+        font-size: 1rem !important;
+    }
+    
+    .text-lg {
+        font-size: 0.875rem !important;
+    }
+    
+    .text-sm {
+        font-size: 0.75rem !important;
+    }
+    
+    .gap-4, .gap-6 {
+        gap: 0.5rem !important;
+    }
+    
+    .p-4, .p-6 {
+        padding: 0.75rem !important;
+    }
+    
+    .mb-4, .mb-6 {
+        margin-bottom: 0.5rem !important;
+    }
+    
+    /* Mobile tab buttons */
+    .chart-tab {
+        padding: 0.5rem 1rem !important;
+        font-size: 0.75rem !important;
+    }
+    
+    /* Ensure tab buttons are scrollable on mobile */
+    .flex.flex-wrap {
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+@media (max-width: 480px) {
+    .analytics-container {
+        padding: 0.5rem !important;
+    }
+    
+    .dashboard-header {
+        padding: 0.75rem !important;
+    }
+    
+    .controls-section, .metric-card {
+        padding: 0.5rem !important;
+    }
+    
+    .text-2xl, .text-3xl {
+        font-size: 1rem !important;
+    }
+    
+    .gap-4, .gap-6 {
+        gap: 0.375rem !important;
+    }
+    
+    .p-4, .p-6 {
+        padding: 0.5rem !important;
     }
 }
 </style>

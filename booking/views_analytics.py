@@ -69,6 +69,15 @@ def advanced_analytics_dashboard(request):
     # Get daily data for charts
     daily_data = get_daily_data(selected_turf, start_date, end_date)
     
+    # Get revenue breakdown by time periods
+    revenue_breakdown = get_revenue_breakdown(selected_turf, start_date, end_date)
+    
+    # Get loyalty analysis for customer insights
+    loyalty_analysis = get_loyalty_analysis(selected_turf, start_date, end_date)
+    
+    # Get customer trends for chart
+    customer_trends = get_customer_trends(selected_turf, start_date, end_date)
+    
     context = {
         'turfs': turfs,
         'selected_turf': selected_turf,
@@ -80,6 +89,9 @@ def advanced_analytics_dashboard(request):
         'top_customers': top_customers,
         'unit_performance': unit_performance,
         'daily_data': daily_data,
+        'revenue_breakdown': revenue_breakdown,
+        'loyalty_analysis': loyalty_analysis,
+        'customer_trends': customer_trends,
     }
     
     return render(request, 'booking/owner/advanced_analytics_dashboard.html', context)
@@ -547,35 +559,49 @@ def get_revenue_breakdown(turf, start_date, end_date):
         slot__turf=turf,
         slot__date__range=[start_date, end_date],
         status=Booking.STATUS_PAID
-    )
+    ).select_related('slot')
     
     offline_bookings = OfflineBooking.objects.filter(
         slot__turf=turf,
         slot__date__range=[start_date, end_date],
         status=OfflineBooking.STATUS_CONFIRMED
-    )
+    ).select_related('slot')
     
     # Revenue by payment type
     online_revenue = sum(booking.price for booking in bookings if booking.payment)
     venue_revenue = sum(booking.total_amount for booking in offline_bookings)
     
-    # Revenue by time of day
-    morning_revenue = sum(
-        booking.price for booking in bookings 
-        if 6 <= booking.slot.start_time.hour < 12
-    )
-    afternoon_revenue = sum(
-        booking.price for booking in bookings 
-        if 12 <= booking.slot.start_time.hour < 18
-    )
-    evening_revenue = sum(
-        booking.price for booking in bookings 
-        if 18 <= booking.slot.start_time.hour < 22
-    )
-    night_revenue = sum(
-        booking.price for booking in bookings 
-        if booking.slot.start_time.hour >= 22
-    )
+    # Revenue by time of day - include both online and offline bookings
+    morning_revenue = Decimal('0')
+    afternoon_revenue = Decimal('0')
+    evening_revenue = Decimal('0')
+    night_revenue = Decimal('0')
+    
+    # Calculate from online bookings
+    for booking in bookings:
+        if booking.slot and booking.slot.start_time:
+            hour = booking.slot.start_time.hour
+            if 6 <= hour < 12:
+                morning_revenue += booking.price
+            elif 12 <= hour < 18:
+                afternoon_revenue += booking.price
+            elif 18 <= hour < 22:
+                evening_revenue += booking.price
+            elif hour >= 22 or hour < 6:  # 22-23 or 0-5 (night period: 10PM-6AM)
+                night_revenue += booking.price
+    
+    # Calculate from offline bookings
+    for booking in offline_bookings:
+        if booking.slot and booking.slot.start_time:
+            hour = booking.slot.start_time.hour
+            if 6 <= hour < 12:
+                morning_revenue += booking.total_amount
+            elif 12 <= hour < 18:
+                afternoon_revenue += booking.total_amount
+            elif 18 <= hour < 22:
+                evening_revenue += booking.total_amount
+            elif hour >= 22 or hour < 6:  # 22-23 or 0-5 (night period: 10PM-6AM)
+                night_revenue += booking.total_amount
     
     return {
         'payment_types': {
@@ -848,11 +874,13 @@ def get_loyalty_analysis(turf, start_date, end_date):
     # Calculate loyalty metrics
     total_customers = len(customer_loyalty)
     repeat_customers = len([c for c in customer_loyalty.values() if c['bookings'] > 1])
+    new_customers = total_customers - repeat_customers
     loyalty_rate = (repeat_customers / total_customers * 100) if total_customers > 0 else 0
     
     return {
         'total_customers': total_customers,
         'repeat_customers': repeat_customers,
+        'new_customers': new_customers,
         'loyalty_rate': loyalty_rate,
         'average_bookings_per_customer': sum(c['bookings'] for c in customer_loyalty.values()) / total_customers if total_customers > 0 else 0
     }
@@ -1098,34 +1126,68 @@ def get_unit_performance(turf, start_date, end_date):
     return performance_data
 
 def get_daily_data(turf, start_date, end_date):
-    """Get daily data for charts"""
+    """Get daily data for charts including profit data"""
     from datetime import timedelta
     
     dates = []
     revenue_data = []
     bookings_data = []
+    profit_data = []  # Owner's profit (venue payments)
+    online_payments_data = []  # Online payments
     
     current_date = start_date
     while current_date <= end_date:
+        # Online bookings
         daily_bookings = Booking.objects.filter(
             slot__turf=turf,
             slot__date=current_date,
             status=Booking.STATUS_PAID
+        ).select_related('payment')
+        
+        # Offline bookings
+        daily_offline_bookings = OfflineBooking.objects.filter(
+            slot__turf=turf,
+            slot__date=current_date,
+            status=OfflineBooking.STATUS_CONFIRMED
         )
         
+        # Calculate daily revenue
         daily_revenue = sum(booking.price for booking in daily_bookings)
-        daily_count = daily_bookings.count()
+        daily_revenue += sum(booking.total_amount for booking in daily_offline_bookings)
+        
+        # Calculate daily online payments
+        daily_online = Decimal('0')
+        for booking in daily_bookings:
+            if booking.payment:
+                if booking.payment.payment_type == 'full':
+                    daily_online += booking.payment.amount
+                elif booking.payment.payment_type == 'advance':
+                    daily_online += booking.payment.advance_amount
+        daily_online += sum(booking.online_payment for booking in daily_offline_bookings if booking.online_payment)
+        
+        # Calculate daily venue payments (owner's profit)
+        daily_venue = Decimal('0')
+        for booking in daily_bookings:
+            if booking.payment and booking.payment.payment_type == 'advance':
+                daily_venue += booking.payment.venue_amount if booking.payment.venue_amount else Decimal('0')
+        daily_venue += sum(booking.venue_payment for booking in daily_offline_bookings if booking.venue_payment)
+        
+        daily_count = daily_bookings.count() + daily_offline_bookings.count()
         
         dates.append(current_date.strftime('%Y-%m-%d'))
         revenue_data.append(float(daily_revenue))
         bookings_data.append(daily_count)
+        profit_data.append(float(daily_venue))
+        online_payments_data.append(float(daily_online))
         
         current_date += timedelta(days=1)
     
     return {
         'dates': dates,
         'revenue': revenue_data,
-        'bookings': bookings_data
+        'bookings': bookings_data,
+        'profit': profit_data,
+        'online_payments': online_payments_data
     }
 
 def calculate_system_metrics(start_date, end_date):
