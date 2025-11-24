@@ -1,0 +1,305 @@
+<!-- Turfs Page -->
+<div x-data="turfsPage()" x-cloak>
+    <!-- Heading Section -->
+    <section class="py-6 md:py-8 px-4 bg-gray-900">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-pink-500 to-sky-400 bg-clip-text text-transparent font-momo">
+                Choose Your Arena
+            </h1>
+        </div>
+    </section>
+
+    <!-- Cards Section -->
+    <section class="py-8 md:py-16 px-4 bg-gradient-to-b from-gray-50 to-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-10 lg:gap-12">
+                <!-- ====================================================================
+                     ARENA CARD CLICK HANDLERS
+                     ====================================================================
+                     RULE: When adding a new arena card, update the @click handler:
+                     1. URL format: '/turfs/<arena-name>/'
+                     2. Use lowercase and hyphens for multi-word names
+                     3. Examples:
+                        * '/turfs/box-cricket/' (current)
+                        * '/turfs/360-ground/' (for 360 degree Ground)
+                        * '/turfs/cricket-coaching-classes/' (for Cricket Coaching Classes)
+                     ==================================================================== -->
+                <!-- Card 1: Box Cricket -->
+                <div 
+                    @click="window.location.href='/turfs/box-cricket/'"
+                    class="group relative bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-500 cursor-pointer transform hover:scale-[1.02] hover:-translate-y-2 overflow-hidden border-2 border-black">
+                    <!-- Gradient overlay on hover -->
+                    <div class="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-purple-500/0 group-hover:from-blue-500/5 group-hover:to-purple-500/5 transition-all duration-500"></div>
+                    
+                    <!-- Status dots -->
+                    <div class="absolute top-3 left-3 flex gap-1.5 z-10">
+                        <span class="bg-blue-500 inline-block w-2.5 h-2.5 rounded-full shadow-lg pulse-scale"></span>
+                        <span class="bg-purple-500 inline-block w-2.5 h-2.5 rounded-full shadow-lg pulse-scale" style="animation-delay: 0.2s;"></span>
+                        <span class="bg-pink-500 inline-block w-2.5 h-2.5 rounded-full shadow-lg pulse-scale" style="animation-delay: 0.4s;"></span>
+                    </div>
+                    
+                    <!-- Card content -->
+                    <div class="p-4 md:p-8 flex flex-col items-center justify-center min-h-[220px] md:min-h-[320px]">
+                        <div class="text-center space-y-2 md:space-y-4">
+                            <!-- Icon with animated background -->
+                            <div class="mb-2 md:mb-4 flex justify-center">
+                                <div class="relative">
+                                    <div class="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-2xl opacity-60 group-hover:opacity-70 transition-opacity duration-500"></div>
+                                    <div class="relative bg-gradient-to-br from-blue-50 to-purple-50 p-3 md:p-5 rounded-lg md:rounded-xl group-hover:scale-110 transition-transform duration-500 border-2 border-black icon-pulse-border shadow-2xl" style="box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);">
+                                        <span class="material-icons text-4xl md:text-6xl bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">sports_cricket</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3 class="text-lg md:text-2xl font-bold text-gray-800 font-momo group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-blue-600 group-hover:to-purple-600 group-hover:bg-clip-text transition-all duration-500">
+                                Box Cricket
+                            </h3>
+                            <p class="text-gray-500 text-xs md:text-sm mt-0.5 md:mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                                Book your slot now
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Bottom accent line -->
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                </div>
+
+                <!-- Card 2: 360 degree Ground -->
+                <!-- TODO: When implementing, change @click to: window.location.href='/turfs/360-ground/' -->
+                <div 
+                    @click="showComingSoon('Coming soon')"
+                    class="group relative bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-500 cursor-pointer transform hover:scale-[1.02] hover:-translate-y-2 overflow-hidden border-2 border-black">
+                    <!-- Gradient overlay on hover -->
+                    <div class="absolute inset-0 bg-gradient-to-br from-green-500/0 to-teal-500/0 group-hover:from-green-500/5 group-hover:to-teal-500/5 transition-all duration-500"></div>
+                    
+                    <!-- Status dots -->
+                    <div class="absolute top-3 left-3 flex gap-1.5 z-10">
+                        <span class="bg-blue-500 inline-block w-2.5 h-2.5 rounded-full shadow-lg pulse-scale"></span>
+                        <span class="bg-purple-500 inline-block w-2.5 h-2.5 rounded-full shadow-lg pulse-scale" style="animation-delay: 0.2s;"></span>
+                        <span class="bg-pink-500 inline-block w-2.5 h-2.5 rounded-full shadow-lg pulse-scale" style="animation-delay: 0.4s;"></span>
+                    </div>
+                    
+                    <!-- Card content -->
+                    <div class="p-4 md:p-8 flex flex-col items-center justify-center min-h-[220px] md:min-h-[320px]">
+                        <div class="text-center space-y-2 md:space-y-4">
+                            <!-- Icon with animated background -->
+                            <div class="mb-2 md:mb-4 flex justify-center">
+                                <div class="relative">
+                                    <div class="absolute inset-0 bg-gradient-to-r from-green-500 to-teal-500 rounded-full blur-2xl opacity-60 group-hover:opacity-70 transition-opacity duration-500"></div>
+                                    <div class="relative bg-gradient-to-br from-green-50 to-teal-50 p-3 md:p-5 rounded-lg md:rounded-xl group-hover:scale-110 transition-transform duration-500 border-2 border-black icon-pulse-border shadow-2xl" style="box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);">
+                                        <span class="material-icons text-4xl md:text-6xl bg-gradient-to-r from-green-500 to-teal-500 bg-clip-text text-transparent">360</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3 class="text-lg md:text-2xl font-bold text-gray-800 font-momo group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-green-600 group-hover:to-teal-600 group-hover:bg-clip-text transition-all duration-500">
+                                360 degree Ground
+                            </h3>
+                            <p class="text-gray-500 text-xs md:text-sm mt-0.5 md:mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                                Coming soon
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Bottom accent line -->
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-green-500 via-teal-500 to-cyan-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                </div>
+
+                <!-- Card 3: Cricket Coaching Classes -->
+                <!-- TODO: When implementing, change @click to: window.location.href='/turfs/cricket-coaching-classes/' -->
+                <div 
+                    @click="showComingSoon('Coming soon')"
+                    class="group relative bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-500 cursor-pointer transform hover:scale-[1.02] hover:-translate-y-2 overflow-hidden border-2 border-black">
+                    <!-- Gradient overlay on hover -->
+                    <div class="absolute inset-0 bg-gradient-to-br from-orange-500/0 to-red-500/0 group-hover:from-orange-500/5 group-hover:to-red-500/5 transition-all duration-500"></div>
+                    
+                    <!-- Status dots -->
+                    <div class="absolute top-3 left-3 flex gap-1.5 z-10">
+                        <span class="bg-blue-500 inline-block w-2.5 h-2.5 rounded-full shadow-lg pulse-scale"></span>
+                        <span class="bg-purple-500 inline-block w-2.5 h-2.5 rounded-full shadow-lg pulse-scale" style="animation-delay: 0.2s;"></span>
+                        <span class="bg-pink-500 inline-block w-2.5 h-2.5 rounded-full shadow-lg pulse-scale" style="animation-delay: 0.4s;"></span>
+                    </div>
+                    
+                    <!-- Card content -->
+                    <div class="p-4 md:p-8 flex flex-col items-center justify-center min-h-[220px] md:min-h-[320px]">
+                        <div class="text-center space-y-2 md:space-y-4">
+                            <!-- Icon with animated background -->
+                            <div class="mb-2 md:mb-4 flex justify-center">
+                                <div class="relative">
+                                    <div class="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 rounded-full blur-2xl opacity-60 group-hover:opacity-70 transition-opacity duration-500"></div>
+                                    <div class="relative bg-gradient-to-br from-orange-50 to-red-50 p-3 md:p-5 rounded-lg md:rounded-xl group-hover:scale-110 transition-transform duration-500 border-2 border-black icon-pulse-border shadow-2xl" style="box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);">
+                                        <span class="material-icons text-4xl md:text-6xl bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">school</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3 class="text-lg md:text-2xl font-bold text-gray-800 font-momo group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-orange-600 group-hover:to-red-600 group-hover:bg-clip-text transition-all duration-500">
+                                Cricket Coaching Classes
+                            </h3>
+                            <p class="text-gray-500 text-xs md:text-sm mt-0.5 md:mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                                Coming soon
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Bottom accent line -->
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+    /* Pulse scale animation for status dots */
+    @keyframes pulse-scale {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.3);
+        }
+    }
+    
+    .pulse-scale {
+        animation: pulse-scale 1.5s ease-in-out infinite;
+    }
+    
+    /* Pulse border animation for icons */
+    @keyframes pulse-border {
+        0%, 100% {
+            border-width: 2px;
+            opacity: 1;
+        }
+        50% {
+            border-width: 3px;
+            opacity: 0.8;
+        }
+    }
+    
+    .icon-pulse-border {
+        animation: pulse-border 2s ease-in-out infinite;
+    }
+    
+    /* Notification Styles for Coming Soon */
+    .notification-container {
+        position: fixed;
+        top: 4.5rem;
+        right: 1rem;
+        z-index: 9999;
+        max-width: 90%;
+        width: 100%;
+        max-width: 400px;
+    }
+    
+    @media (min-width: 768px) {
+        .notification-container {
+            top: 5rem;
+        }
+    }
+
+    .notification {
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-left: 4px solid #f59e0b;
+        opacity: 0;
+        transform: translateX(100%);
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        margin-bottom: 0.5rem;
+    }
+
+    .notification.show {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .notification.fade-out {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+
+    .notification-icon {
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fef3c7;
+        border-radius: 50%;
+        color: #f59e0b;
+    }
+
+    .notification-icon .material-icons {
+        font-size: 1.125rem;
+    }
+
+    .notification-message {
+        flex: 1;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: #1f2937;
+        font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+        .notification-container {
+            top: 4.5rem;
+            right: 0.75rem;
+            left: 0.75rem;
+            max-width: 100%;
+        }
+        
+        .notification {
+            padding: 0.875rem 1rem;
+        }
+        
+        .notification-message {
+            font-size: 0.8125rem;
+        }
+    }
+</style>
+
+<script>
+function turfsPage() {
+    return {
+        showComingSoon(message) {
+            // Get existing notification container from main template
+            const container = document.getElementById('notificationContainer');
+            if (!container) {
+                console.warn('Notification container not found');
+                return;
+            }
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = '<div class="notification-icon" style="background: #fef3c7; color: #f59e0b;"><span class="material-icons">info</span></div><div class="notification-message">' + message + '</div>';
+            
+            // Add notification to container
+            container.appendChild(notification);
+            
+            // Trigger animation
+            setTimeout(() => {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        notification.classList.add('show');
+                    });
+                });
+            }, 10);
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.add('fade-out');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 400);
+            }, 3000);
+        }
+    };
+}
+</script>

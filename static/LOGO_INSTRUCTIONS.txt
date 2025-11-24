@@ -1,0 +1,19 @@
+LOGO SETUP INSTRUCTIONS
+=======================
+
+To add your logo to the navbar:
+
+1. Place your logo file (PNG, JPG, or SVG) in this static folder
+2. Name it "logo.png" (or update the filename in templates/core/index.html)
+3. The logo will automatically display in the navbar
+4. If the logo file is not found, a text fallback will be shown
+
+Recommended logo dimensions:
+- Height: 80-100px for best quality on desktop
+- Width: Auto (maintain aspect ratio)
+- Format: PNG with transparent background (preferred) or SVG
+
+The navbar will automatically resize the logo:
+- Mobile: 64px height (h-16)
+- Desktop: 80px height (h-20)
+

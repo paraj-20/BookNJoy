@@ -1,0 +1,1055 @@
+{% extends 'base.html' %}
+{% load static %}
+
+<!-- ====================================================================
+     SLOTS PAGE TEMPLATE
+     ====================================================================
+     RULE: This template displays the slots page for a specific turf owner.
+     - All users (users, owners, admins) can view this page
+     - Only the turf owner and admins can modify this page
+     - Currently the page is blank (placeholder for future development)
+     ==================================================================== -->
+
+{% block title %}{{ owner.business_name }} - Slots - BookNJoy{% endblock %}
+
+{% block content %}
+<div x-data="{ 
+    mobileMenuOpen: false,
+    userDropdownOpen: false,
+    controlPanelOpen: false,
+    userClosedPanel: false,
+    currentPage: 'box-cricket-slots',
+    isAdminPage: {% if is_admin_page %}true{% else %}false{% endif %},
+    isOwnerPage: {% if is_owner_page %}true{% else %}false{% endif %},
+    basePath: '{% if is_admin_page %}/admin{% elif is_owner_page %}/owner{% else %}{% endif %}',
+    navigate(page) {
+        if (this.currentPage === page) return; // Prevent unnecessary transitions
+        this.currentPage = page;
+        this.mobileMenuOpen = false;
+        
+        // PC VIEW ONLY: Keep control panel open when navigating between control panel pages
+        const adminControlPanelPages = ['users-owners', 'owner-request', 'testing', 'analytics', 'turf-management', 'slots-management', 'bookings', 'booking-receipts', 'carousel-control'];
+        const ownerDashboardPages = ['analytics', 'manage-turf', 'manage-slots', 'manage-gallery', 'settings'];
+        const controlPanelPages = {% if is_owner_page %}ownerDashboardPages{% else %}adminControlPanelPages{% endif %};
+        if (controlPanelPages.includes(page)) {
+            if (!this.userClosedPanel) {
+                this.controlPanelOpen = true;
+                sessionStorage.setItem('controlPanelOpen', 'true');
+                sessionStorage.setItem('userClosedPanel', 'false');
+            }
+        }
+    },
+    toggleControlPanel() {
+        this.controlPanelOpen = !this.controlPanelOpen;
+        if (this.controlPanelOpen) {
+            this.userClosedPanel = false;
+            sessionStorage.setItem('userClosedPanel', 'false');
+        }
+        sessionStorage.setItem('controlPanelOpen', this.controlPanelOpen.toString());
+    },
+    closeControlPanel() {
+        this.controlPanelOpen = false;
+        this.userClosedPanel = true;
+        sessionStorage.setItem('userClosedPanel', 'true');
+        sessionStorage.setItem('controlPanelOpen', 'false');
+    }
+}" 
+x-init="
+    // Determine current page from URL path
+    const path = window.location.pathname;
+    const pageMap = {
+        '/': 'home',
+        '/user/': 'home',
+        '/admin/': 'home',
+        '/admin/home/': 'home',
+        '/owner/': 'home',
+        '/owner/home/': 'home',
+        '/about/': 'about',
+        '/admin/about/': 'about',
+        '/owner/about/': 'about',
+        '/blog/': 'blog',
+        '/admin/blog/': 'blog',
+        '/owner/blog/': 'blog',
+        '/service/': 'services',
+        '/admin/service/': 'services',
+        '/owner/service/': 'services',
+        '/contact/': 'contact',
+        '/admin/contact/': 'contact',
+        '/owner/contact/': 'contact',
+        '/turfs/': 'turfs',
+        '/admin/turfs/': 'turfs',
+        '/owner/turfs/': 'turfs',
+        '/turfs/box-cricket/': 'box-cricket',
+        '/admin/control-panel/': 'control-panel',
+        '/owner/control-panel/': 'control-panel',
+        '/admin/users-owners/': 'users-owners',
+        '/owner/users-owners/': 'users-owners',
+        '/admin/owner-request/': 'owner-request',
+        '/owner/owner-request/': 'owner-request',
+        '/admin/testing/': 'testing',
+        '/owner/testing/': 'testing'
+    };
+    const initialPage = pageMap[path] || 'box-cricket-slots';
+    currentPage = initialPage;
+    
+    // PC VIEW ONLY: Keep control panel open when on control panel pages
+    const savedPanelState = sessionStorage.getItem('controlPanelOpen');
+    const controlPanelPages = ['users-owners', 'owner-request', 'testing', 'analytics', 'turf-management', 'slots-management', 'bookings', 'booking-receipts', 'carousel-control'];
+    if (controlPanelPages.includes(initialPage)) {
+        const userClosedPanel = sessionStorage.getItem('userClosedPanel') === 'true';
+        if (!userClosedPanel) {
+            this.controlPanelOpen = true;
+        } else if (savedPanelState === 'true') {
+            this.controlPanelOpen = true;
+        }
+    } else if (savedPanelState === 'true') {
+        this.controlPanelOpen = true;
+    }
+" 
+class="min-h-screen">
+    <!-- Notification Container -->
+    <div class="notification-container" id="notificationContainer">
+        {% if show_admin_welcome %}
+        <div class="notification" id="adminWelcomeNotification">
+            <div class="notification-icon" style="background: #fef3c7; color: #f59e0b;">
+                <span class="material-icons">shield</span>
+            </div>
+            <div class="notification-message">Welcome Commander to Control Center</div>
+        </div>
+        {% endif %}
+        {% if show_admin_security %}
+        <div class="notification" id="adminSecurityNotification" style="margin-top: 0.5rem;">
+            <div class="notification-icon" style="background: #fee2e2; color: #dc2626;">
+                <span class="material-icons">security</span>
+            </div>
+            <div class="notification-message">We are at high security</div>
+        </div>
+        {% endif %}
+        {% if show_owner_welcome %}
+        <div class="notification" id="ownerWelcomeNotification">
+            <div class="notification-icon" style="background: #d1fae5; color: #059669;">
+                <span class="material-icons">business_center</span>
+            </div>
+            <div class="notification-message">Welcome Owner to Your Dashboard</div>
+        </div>
+        {% endif %}
+        {% if show_owner_security %}
+        <div class="notification" id="ownerSecurityNotification" style="margin-top: 0.5rem;">
+            <div class="notification-icon" style="background: #fee2e2; color: #dc2626;">
+                <span class="material-icons">security</span>
+            </div>
+            <div class="notification-message">Your account is secure</div>
+        </div>
+        {% endif %}
+        {% if show_welcome and not show_admin_welcome and not show_owner_welcome %}
+        <div class="notification" id="welcomeNotification">
+            <div class="notification-icon">
+                <span class="material-icons">check_circle</span>
+            </div>
+            <div class="notification-message">Welcome back.</div>
+        </div>
+        {% elif show_signup_success %}
+        <div class="notification" id="signupNotification">
+            <div class="notification-icon">
+                <span class="material-icons">check_circle</span>
+            </div>
+            <div class="notification-message">Account created successfully</div>
+        </div>
+        {% elif show_logout_success %}
+        <div class="notification" id="logoutNotification">
+            <div class="notification-icon">
+                <span class="material-icons">check_circle</span>
+            </div>
+            <div class="notification-message">Logged out successfully</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Fixed Navbar - EXACT COPY FROM box_cricket.html -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white shadow-lg overflow-visible">
+        <div class="max-w-7xl mx-auto px-1 sm:px-2 lg:px-3">
+            <div class="flex items-center justify-between h-14 md:h-16 overflow-visible">
+                <!-- Logo and Navigation (Left Side) -->
+                <div class="flex items-center gap-2 md:gap-3">
+                    <!-- Logo -->
+                    <div class="flex-shrink-0 -my-2 md:-my-3 overflow-visible">
+                        <a :href="isAdminPage ? '/admin/home/' : (isOwnerPage ? '/owner/home/' : '/')" 
+                           @click="navigate('home')" 
+                           class="flex items-center">
+                            <img src="{% static 'images/logo.svg' %}" alt="BookNJoy Logo" class="h-28 md:h-32 w-auto" loading="eager" fetchpriority="high" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <!-- Fallback text logo if image not found -->
+                            <div class="h-28 md:h-32 w-auto flex items-center" style="display: none;">
+                                <span class="text-gray-900 text-5xl md:text-6xl font-bold font-momo">BookNJoy</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Desktop Navigation (Center) -->
+                    <div class="hidden md:flex items-center" :class="(isAdminPage || isOwnerPage) ? 'gap-2 lg:gap-3' : 'gap-4 lg:gap-6'">
+                        <a :href="isAdminPage ? '/admin/home/' : (isOwnerPage ? '/owner/home/' : '/')" 
+                            @click="navigate('home')" 
+                            :class="currentPage === 'home' ? 'nav-button-active' : 'nav-button'"
+                            class="flex items-center gap-1.5">
+                            <span class="material-icons text-sm">home</span>
+                            <span>Home</span>
+                        </a>
+                        <a :href="isAdminPage ? '/admin/about/' : (isOwnerPage ? '/owner/about/' : '/about/')" 
+                            @click="navigate('about')" 
+                            :class="currentPage === 'about' ? 'nav-button-active' : 'nav-button'"
+                            class="flex items-center gap-1.5">
+                            <span class="material-icons text-sm">info</span>
+                            <span>About</span>
+                        </a>
+                        <a :href="isAdminPage ? '/admin/blog/' : (isOwnerPage ? '/owner/blog/' : '/blog/')" 
+                            @click="navigate('blog')" 
+                            :class="currentPage === 'blog' ? 'nav-button-active' : 'nav-button'"
+                            class="flex items-center gap-1.5">
+                            <span class="material-icons text-sm">article</span>
+                            <span>Blog</span>
+                        </a>
+                        <a :href="isAdminPage ? '/admin/turfs/' : (isOwnerPage ? '/owner/turfs/' : '/turfs/')" 
+                            @click="navigate('turfs')" 
+                            :class="currentPage === 'turfs' ? 'nav-button-active' : 'nav-button'"
+                            class="flex items-center gap-1.5">
+                            <span class="material-icons text-sm">sports_cricket</span>
+                            <span>Turfs</span>
+                        </a>
+                        <a :href="isAdminPage ? '/admin/service/' : (isOwnerPage ? '/owner/service/' : '/service/')" 
+                            @click="navigate('services')" 
+                            :class="currentPage === 'services' ? 'nav-button-active' : 'nav-button'"
+                            class="flex items-center gap-1.5">
+                            <span class="material-icons text-sm">build</span>
+                            <span>Services</span>
+                        </a>
+                        <a :href="isAdminPage ? '/admin/contact/' : (isOwnerPage ? '/owner/contact/' : '/contact/')" 
+                            @click="navigate('contact')" 
+                            :class="currentPage === 'contact' ? 'nav-button-active' : 'nav-button'"
+                            class="flex items-center gap-1.5">
+                            <span class="material-icons text-sm">mail</span>
+                            <span>Contact</span>
+                        </a>
+                        {% if is_admin_page or is_owner_page %}
+                        <button 
+                            @click="toggleControlPanel()" 
+                            :class="controlPanelOpen ? 'control-panel-button-active' : 'control-panel-button'"
+                            class="flex items-center gap-1.5">
+                            <span class="material-icons text-sm">dashboard</span>
+                            <span>{% if is_owner_page %}Dashboard{% else %}Control Panel{% endif %}</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Right Side: Login/Signup and Mobile Menu -->
+                <div class="flex items-center">
+                    <!-- User Info Button - Desktop (shown when logged in on all pages) -->
+                    {% if user.is_authenticated %}
+                    <div class="hidden md:flex items-center">
+                        <div class="relative inline-flex items-center justify-center gap-4 group" 
+                             @mouseenter="userDropdownOpen = true" 
+                             @mouseleave="userDropdownOpen = false"
+                             @click.away="userDropdownOpen = false">
+                            <div class="absolute inset-0 duration-1000 opacity-60 transition-all bg-gradient-to-r from-indigo-500 via-pink-500 to-yellow-400 rounded-xl blur-lg filter group-hover:opacity-100 group-hover:duration-200"></div>
+                            <div role="button" 
+                                 @click="userDropdownOpen = !userDropdownOpen"
+                                 class="group relative inline-flex items-center gap-2.5 rounded-xl bg-gray-900 px-4 py-2 font-semibold text-white transition-all duration-200 hover:bg-gray-800 hover:shadow-lg hover:-translate-y-0.5 hover:shadow-gray-900/60 cursor-pointer">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full {% if is_admin_page %}bg-yellow-300{% elif is_owner_page %}bg-green-300{% else %}bg-blue-500{% endif %} flex items-center justify-center">
+                                    <span class="material-icons {% if is_admin_page %}text-gray-800{% elif is_owner_page %}text-gray-800{% else %}text-white{% endif %} text-lg">person</span>
+                                </div>
+                                <div class="flex flex-col items-start flex-1">
+                                    <span class="text-sm font-semibold leading-tight">{% if is_admin_page %}Super Admin{% elif is_owner_page %}{{ user.full_name|default:user.username }}{% else %}{{ user.full_name|default:user.username }}{% endif %}</span>
+                                    <span class="text-xs text-gray-300 leading-tight">{% if is_admin_page %}Admin{% elif is_owner_page %}Owner{% else %}Player{% endif %}</span>
+                                </div>
+                                <span class="material-icons text-white text-base transition-transform duration-200" 
+                                      :class="{'rotate-180': userDropdownOpen}">arrow_drop_down</span>
+                            </div>
+                            
+                            <!-- Desktop User Dropdown Menu -->
+                            <div x-show="userDropdownOpen"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 scale-95"
+                                 x-transition:enter-end="opacity-100 scale-100"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 scale-100"
+                                 x-transition:leave-end="opacity-0 scale-95"
+                                 class="absolute top-full right-0 mt-2 w-full bg-white rounded-lg border border-gray-200 shadow-lg z-50"
+                                 style="display: none;">
+                                <div class="py-1.5 px-1.5 space-y-1">
+                                    <a href="#" class="nav-button block text-center flex items-center justify-center gap-2">
+                                        <span class="material-icons text-sm">event</span>
+                                        <span>My Bookings</span>
+                                    </a>
+                                    {% if is_admin_page %}
+                                    <form method="post" action="{% url 'admins:admin_logout' %}" class="block">
+                                        {% csrf_token %}
+                                        <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded transition-colors">
+                                            <span class="material-icons text-base">logout</span>
+                                            <span>Logout</span>
+                                        </button>
+                                    </form>
+                                    {% elif is_owner_page %}
+                                    <form method="post" action="{% url 'owners:owner_logout' %}" class="block">
+                                        {% csrf_token %}
+                                        <button type="submit" class="nav-button nav-button-logout w-full flex items-center justify-center gap-2">
+                                            <span class="material-icons text-sm">logout</span>
+                                            <span>Logout</span>
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <form method="post" action="{% url 'users:logout' %}" class="block">
+                                        {% csrf_token %}
+                                        <button type="submit" class="nav-button nav-button-logout w-full flex items-center justify-center gap-2">
+                                            <span class="material-icons text-sm">logout</span>
+                                            <span>Logout</span>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <!-- Login/Signup Button - Desktop -->
+                    <div class="hidden md:flex items-center">
+                        <div class="relative inline-flex items-center justify-center gap-4 group">
+                            <div class="absolute inset-0 duration-1000 opacity-60 transition-all bg-gradient-to-r from-indigo-500 via-pink-500 to-yellow-400 rounded-xl blur-lg filter group-hover:opacity-100 group-hover:duration-200"></div>
+                            <a href="{% url 'core:sign-in' %}" role="button" class="group relative inline-flex items-center justify-center text-sm rounded-xl bg-gray-900 px-6 py-2.5 font-semibold text-white transition-all duration-200 hover:bg-gray-800 hover:shadow-lg hover:-translate-y-0.5 hover:shadow-gray-600/30">
+                                Login/Signup
+                                <svg aria-hidden="true" viewBox="0 0 10 10" height="10" width="10" fill="none" class="mt-0.5 ml-2 -mr-1 stroke-white stroke-2">
+                                    <path d="M0 5h7" class="transition opacity-0 group-hover:opacity-100"></path>
+                                    <path d="M1 1l4 4-4 4" class="transition group-hover:translate-x-[3px]"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Hamburger Menu Button - Mobile -->
+                    <button 
+                        @click="mobileMenuOpen = !mobileMenuOpen"
+                        class="md:hidden text-gray-900 p-2 rounded-md hover:bg-gray-100 transition duration-200"
+                        aria-label="Toggle menu">
+                        <span class="material-icons text-3xl">
+                            <span x-show="!mobileMenuOpen">menu</span>
+                            <span x-show="mobileMenuOpen">close</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div 
+            x-show="mobileMenuOpen"
+            x-transition:enter="transition ease-out duration-300 transform"
+            x-transition:enter-start="-translate-x-full"
+            x-transition:enter-end="translate-x-0"
+            x-transition:leave="transition ease-in duration-300 transform"
+            x-transition:leave-start="translate-x-0"
+            x-transition:leave-end="-translate-x-full"
+            class="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl md:hidden"
+            style="display: none;">
+            <div class="flex flex-col h-full px-6 space-y-3 pt-4">
+                {% if user.is_authenticated %}
+                <!-- User Info Button - Mobile -->
+                <div class="relative inline-flex items-center justify-center gap-4 group">
+                    <div class="absolute inset-0 duration-1000 opacity-60 transition-all bg-gradient-to-r from-indigo-500 via-pink-500 to-yellow-400 rounded-xl blur-lg filter group-hover:opacity-100 group-hover:duration-200"></div>
+                    <div role="button" class="group relative inline-flex items-center gap-2.5 rounded-xl bg-gray-900 px-4 py-2 font-semibold text-white transition-all duration-200 hover:bg-gray-800 hover:shadow-lg hover:-translate-y-0.5 hover:shadow-gray-900/60 w-full">
+                        <div class="flex-shrink-0 w-8 h-8 rounded-full {% if is_admin_page %}bg-yellow-300{% elif is_owner_page %}bg-green-300{% else %}bg-blue-500{% endif %} flex items-center justify-center">
+                            <span class="material-icons {% if is_admin_page %}text-gray-800{% elif is_owner_page %}text-gray-800{% else %}text-white{% endif %} text-lg">person</span>
+                        </div>
+                        <div class="flex flex-col items-start flex-1">
+                            <span class="text-sm font-semibold leading-tight">{% if is_admin_page %}Super Admin{% elif is_owner_page %}{{ user.full_name|default:user.username }}{% else %}{{ user.full_name|default:user.username }}{% endif %}</span>
+                            <span class="text-xs text-gray-300 leading-tight">{% if is_admin_page %}Admin{% elif is_owner_page %}Owner{% else %}Player{% endif %}</span>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Logo at top of mobile menu (shown when logged out) -->
+                <div class="flex justify-center pt-1 pb-0">
+                    <a :href="isAdminPage ? '/admin/home/' : '/'" 
+                       @click.prevent="navigate('home'); mobileMenuOpen = false" 
+                       class="flex items-center">
+                        <img src="{% static 'images/logo.svg' %}" alt="BookNJoy Logo" class="h-28 w-auto" loading="eager" fetchpriority="high" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="h-28 w-auto flex items-center" style="display: none;">
+                            <span class="text-gray-900 text-4xl font-bold font-momo">BookNJoy</span>
+                        </div>
+                    </a>
+                </div>
+                {% endif %}
+                
+                {% if user.is_authenticated %}
+                <div class="h-4"></div>
+                {% endif %}
+                
+                <!-- Mobile Navigation Buttons -->
+                <a :href="isAdminPage ? '/admin/home/' : '/'" 
+                    @click="navigate('home'); mobileMenuOpen = false" 
+                    :class="(currentPage === 'home' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
+                    <span class="material-icons text-sm">home</span>
+                    <span>Home</span>
+                </a>
+                <a :href="isAdminPage ? '/admin/about/' : '/about/'" 
+                    @click="navigate('about'); mobileMenuOpen = false" 
+                    :class="(currentPage === 'about' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
+                    <span class="material-icons text-sm">info</span>
+                    <span>About</span>
+                </a>
+                <a :href="isAdminPage ? '/admin/blog/' : '/blog/'" 
+                    @click="navigate('blog'); mobileMenuOpen = false" 
+                    :class="(currentPage === 'blog' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
+                    <span class="material-icons text-sm">article</span>
+                    <span>Blog</span>
+                </a>
+                <a :href="isAdminPage ? '/admin/turfs/' : '/turfs/'" 
+                    @click="navigate('turfs'); mobileMenuOpen = false" 
+                    :class="(currentPage === 'turfs' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
+                    <span class="material-icons text-sm">sports_cricket</span>
+                    <span>Turfs</span>
+                </a>
+                <a :href="isAdminPage ? '/admin/service/' : '/service/'" 
+                    @click="navigate('services'); mobileMenuOpen = false" 
+                    :class="(currentPage === 'services' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
+                    <span class="material-icons text-sm">build</span>
+                    <span>Services</span>
+                </a>
+                <a :href="isAdminPage ? '/admin/contact/' : '/contact/'" 
+                    @click="navigate('contact'); mobileMenuOpen = false" 
+                    :class="(currentPage === 'contact' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
+                    <span class="material-icons text-sm">mail</span>
+                    <span>Contact</span>
+                </a>
+                {% if is_admin_page or is_owner_page %}
+                <button 
+                    @click="toggleControlPanel(); mobileMenuOpen = false" 
+                    :class="(controlPanelOpen ? 'mobile-control-panel-button-active' : 'mobile-control-panel-button') + ' flex items-center justify-center gap-2'">
+                    <span class="material-icons text-sm">dashboard</span>
+                    <span>{% if is_owner_page %}Dashboard{% else %}Control Panel{% endif %}</span>
+                </button>
+                {% endif %}
+                
+                {% if not user.is_authenticated %}
+                <div class="relative inline-flex items-center justify-center gap-4 group">
+                    <div class="absolute inset-0 duration-1000 opacity-60 transition-all bg-gradient-to-r from-indigo-500 via-pink-500 to-yellow-400 rounded-xl blur-lg filter group-hover:opacity-100 group-hover:duration-200"></div>
+                    <a href="{% url 'core:sign-in' %}" @click="mobileMenuOpen = false" role="button" class="group relative inline-flex items-center justify-center text-sm rounded-xl bg-gray-900 px-6 py-2.5 font-semibold text-white transition-all duration-200 hover:bg-gray-800 hover:shadow-lg hover:-translate-y-0.5 hover:shadow-gray-600/30 w-full">
+                        Login/Signup
+                        <svg aria-hidden="true" viewBox="0 0 10 10" height="10" width="10" fill="none" class="mt-0.5 ml-2 -mr-1 stroke-white stroke-2">
+                            <path d="M0 5h7" class="transition opacity-0 group-hover:opacity-100"></path>
+                            <path d="M1 1l4 4-4 4" class="transition group-hover:translate-x-[3px]"></path>
+                        </svg>
+                    </a>
+                </div>
+                {% endif %}
+                
+                {% if user.is_authenticated %}
+                <a href="#" 
+                   @click="mobileMenuOpen = false" 
+                   class="mobile-nav-button flex items-center justify-center gap-2">
+                    <span class="material-icons text-sm">event</span>
+                    <span>My Bookings</span>
+                </a>
+                {% if is_admin_page %}
+                <form method="post" action="{% url 'admins:admin_logout' %}" class="block">
+                    {% csrf_token %}
+                    <button type="submit" 
+                            @click="mobileMenuOpen = false"
+                            class="mobile-nav-button bg-red-500 w-full flex items-center justify-center gap-2">
+                        <span class="material-icons text-sm">logout</span>
+                        <span>Logout</span>
+                    </button>
+                </form>
+                {% elif is_owner_page %}
+                <form method="post" action="{% url 'owners:owner_logout' %}" class="block">
+                    {% csrf_token %}
+                    <button type="submit" 
+                            @click="mobileMenuOpen = false"
+                            class="mobile-nav-button bg-red-500 w-full flex items-center justify-center gap-2">
+                        <span class="material-icons text-sm">logout</span>
+                        <span>Logout</span>
+                    </button>
+                </form>
+                {% else %}
+                <form method="post" action="{% url 'users:logout' %}" class="block">
+                    {% csrf_token %}
+                    <button type="submit" 
+                            @click="mobileMenuOpen = false"
+                            class="mobile-nav-button bg-red-500 w-full flex items-center justify-center gap-2">
+                        <span class="material-icons text-sm">logout</span>
+                        <span>Logout</span>
+                    </button>
+                </form>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div 
+            x-show="mobileMenuOpen"
+            @click="mobileMenuOpen = false"
+            x-transition:enter="transition-opacity ease-linear duration-300"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition-opacity ease-linear duration-300"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 bg-black/50 z-40 md:hidden"
+            style="display: none;">
+        </div>
+    </nav>
+
+    <!-- Control Panel Sidebar (Admin) -->
+    {% if is_admin_page %}
+    <div 
+        x-show="controlPanelOpen || (!userClosedPanel && (currentPage === 'users-owners' || currentPage === 'owner-request' || currentPage === 'testing'))"
+        x-transition:enter="transition ease-out duration-300 transform"
+        x-transition:enter-start="-translate-x-full"
+        x-transition:enter-end="translate-x-0"
+        x-transition:leave="transition ease-in duration-300 transform"
+        x-transition:leave-start="translate-x-0"
+        x-transition:leave-end="-translate-x-full"
+        @click.away="{% if currentPage != 'users-owners' and currentPage != 'owner-request' and currentPage != 'testing' %}closeControlPanel(){% endif %}"
+        class="fixed left-0 top-14 md:top-16 h-[calc(100vh-3.5rem)] md:h-[calc(100vh-4rem)] w-64 md:w-72 bg-white shadow-2xl z-50 md:z-40 overflow-y-auto"
+        style="display: none;">
+        <div class="sticky top-0 bg-white px-6 py-4 flex items-center justify-between border-b border-gray-200 z-10">
+            <h2 class="text-base font-bold bg-gradient-to-r from-pink-500 to-sky-400 bg-clip-text text-transparent font-momo text-center flex-1">Control Panel</h2>
+            <button 
+                @click.stop="closeControlPanel()"
+                class="text-gray-600 hover:bg-gray-100 rounded-full p-2 transition-colors duration-200 flex items-center justify-center relative z-20"
+                aria-label="Close panel">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+        <div class="p-6 space-y-3">
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">analytics</span>
+                <span>Analytics</span>
+            </button>
+            <a :href="isAdminPage ? '/admin/users-owners/' : (isOwnerPage ? '/owner/users-owners/' : '/admin/users-owners/')" 
+               @click="sessionStorage.setItem('controlPanelOpen', 'true'); sessionStorage.setItem('userClosedPanel', 'false');" 
+               class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">people</span>
+                <span>Users & Owners</span>
+            </a>
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">sports_cricket</span>
+                <span>Turf Management</span>
+            </button>
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">schedule</span>
+                <span>Slots Management</span>
+            </button>
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">event</span>
+                <span>Bookings</span>
+            </button>
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">receipt</span>
+                <span>Booking Receipts</span>
+            </button>
+            <a :href="isAdminPage ? '/admin/owner-request/' : (isOwnerPage ? '/owner/owner-request/' : '/admin/owner-request/')" 
+               @click="sessionStorage.setItem('controlPanelOpen', 'true'); sessionStorage.setItem('userClosedPanel', 'false');" 
+               class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">business_center</span>
+                <span>Owner Request</span>
+            </a>
+            <a :href="isAdminPage ? '/admin/testing/' : (isOwnerPage ? '/owner/testing/' : '/admin/testing/')"  
+               @click="sessionStorage.setItem('controlPanelOpen', 'true'); sessionStorage.setItem('userClosedPanel', 'false');" 
+               class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">science</span>
+                <span>Testing</span>
+            </a>
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">view_carousel</span>
+                <span>Carousel Control</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Control Panel Overlay (Mobile) -->
+    <div 
+        x-show="controlPanelOpen || (!userClosedPanel && (currentPage === 'users-owners' || currentPage === 'owner-request' || currentPage === 'testing'))"
+        @click="closeControlPanel()"
+        x-transition:enter="transition-opacity ease-linear duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition-opacity ease-linear duration-300"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 bg-black/50 z-40 md:hidden"
+        style="display: none;">
+    </div>
+    {% endif %}
+
+    <!-- Dashboard Sidebar (Owner) -->
+    {% if is_owner_page %}
+    <div 
+        x-show="controlPanelOpen || (!userClosedPanel && (currentPage === 'analytics' || currentPage === 'manage-turf' || currentPage === 'manage-slots' || currentPage === 'manage-gallery' || currentPage === 'settings'))"
+        x-transition:enter="transition ease-out duration-300 transform"
+        x-transition:enter-start="-translate-x-full"
+        x-transition:enter-end="translate-x-0"
+        x-transition:leave="transition ease-in duration-300 transform"
+        x-transition:leave-start="translate-x-0"
+        x-transition:leave-end="-translate-x-full"
+        @click.away="{% if currentPage != 'analytics' and currentPage != 'manage-turf' and currentPage != 'manage-slots' and currentPage != 'manage-gallery' and currentPage != 'settings' %}closeControlPanel(){% endif %}"
+        class="fixed left-0 top-14 md:top-16 h-[calc(100vh-3.5rem)] md:h-[calc(100vh-4rem)] w-64 md:w-72 bg-white shadow-2xl z-50 md:z-40 overflow-y-auto"
+        style="display: none;">
+        <div class="sticky top-0 bg-white px-6 py-4 flex items-center justify-between border-b border-gray-200 z-10">
+            <h2 class="text-base font-bold bg-gradient-to-r from-pink-500 to-sky-400 bg-clip-text text-transparent font-momo text-center flex-1">Dashboard</h2>
+            <button 
+                @click.stop="closeControlPanel()"
+                class="text-gray-600 hover:bg-gray-100 rounded-full p-2 transition-colors duration-200 flex items-center justify-center relative z-20"
+                aria-label="Close panel">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+        <div class="p-6 space-y-3">
+            <!-- Analytics Button -->
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">analytics</span>
+                <span>Analytics</span>
+            </button>
+            
+            <!-- Manage Turf Button -->
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">sports_cricket</span>
+                <span>Manage Turf</span>
+            </button>
+            
+            <!-- Manage Slots Button -->
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">schedule</span>
+                <span>Manage Slots</span>
+            </button>
+            
+            <!-- Manage Gallery Button -->
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">photo_library</span>
+                <span>Manage Gallery</span>
+            </button>
+            
+            <!-- Settings Button -->
+            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+                <span class="material-icons text-sm">settings</span>
+                <span>Settings</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Dashboard Overlay (Mobile) -->
+    <div 
+        x-show="controlPanelOpen || (!userClosedPanel && (currentPage === 'analytics' || currentPage === 'manage-turf' || currentPage === 'manage-slots' || currentPage === 'manage-gallery' || currentPage === 'settings'))"
+        @click="closeControlPanel()"
+        x-transition:enter="transition-opacity ease-linear duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition-opacity ease-linear duration-300"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 bg-black/50 z-40 md:hidden"
+        style="display: none;">
+    </div>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="pt-14 md:pt-16 min-h-screen bg-gray-50 relative overflow-visible">
+        <!-- Heading Section -->
+        <section class="py-3 md:py-4 px-4 bg-gray-900">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col items-center gap-2 md:gap-3">
+                    <!-- Heading - Always centered -->
+                    <div class="w-full text-center">
+                        <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-pink-500 to-sky-400 bg-clip-text text-transparent font-momo">
+                            {{ owner.business_name }} - Slots
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slots Content Section (Currently Blank) -->
+        <section class="py-8 md:py-12 px-4 bg-gradient-to-b from-gray-50 to-white">
+            <div class="max-w-7xl mx-auto">
+                <!-- Placeholder content - will be customized by owners and admins in future -->
+                <div class="text-center py-16 md:py-24">
+                    <span class="material-icons text-6xl md:text-8xl text-gray-300 mb-4">schedule</span>
+                    <h3 class="text-xl md:text-2xl font-semibold text-gray-700 mb-2">Slots Page</h3>
+                    <p class="text-gray-500">This page will be customized by the turf owner.</p>
+                    {% if can_modify %}
+                    <p class="text-sm text-gray-400 mt-2">You have permission to modify this page.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include 'core/partials/footer.html' %}
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=explore" />
+<style>
+    /* Navbar Button Styles - EXACT COPY FROM box_cricket.html */
+    .nav-button {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background-color: #3b82f6;
+        color: white;
+        padding: 0.375rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        border-bottom: 3px solid #2563eb;
+        font-size: 0.875rem;
+        display: inline-block;
+        text-decoration: none;
+    }
+    .nav-button:hover {
+        filter: brightness(110%);
+        transform: translateY(-1px);
+        border-bottom-width: 5px;
+    }
+    .nav-button:active {
+        filter: brightness(90%);
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+    }
+
+    .nav-button-active {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background-color: #2563eb;
+        color: white;
+        padding: 0.375rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        border-bottom: 3px solid #1d4ed8;
+        font-size: 0.875rem;
+        display: inline-block;
+        text-decoration: none;
+    }
+    .nav-button-active:hover {
+        filter: brightness(110%);
+        transform: translateY(-1px);
+        border-bottom-width: 5px;
+    }
+    .nav-button-active:active {
+        filter: brightness(90%);
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+    }
+
+    .mobile-nav-button {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background-color: #3b82f6;
+        color: white;
+        padding: 0.375rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        border-bottom: 3px solid #2563eb;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        font-size: 0.875rem;
+        text-decoration: none;
+    }
+    .mobile-nav-button:hover {
+        filter: brightness(110%);
+        transform: translateY(-1px);
+        border-bottom-width: 5px;
+    }
+    .mobile-nav-button:active {
+        filter: brightness(90%);
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+    }
+
+    .mobile-nav-button-active {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background-color: #2563eb;
+        color: white;
+        padding: 0.375rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        border-bottom: 3px solid #1d4ed8;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        font-size: 0.875rem;
+        text-decoration: none;
+    }
+    .mobile-nav-button-active:hover {
+        filter: brightness(110%);
+        transform: translateY(-1px);
+        border-bottom-width: 5px;
+    }
+    .mobile-nav-button-active:active {
+        filter: brightness(90%);
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+    }
+
+    /* Red logout button override - Desktop */
+    .nav-button-logout {
+        background-color: #ef4444 !important;
+        border-bottom: 3px solid #dc2626 !important;
+    }
+    .nav-button-logout:hover {
+        background-color: #dc2626 !important;
+        border-bottom-width: 5px !important;
+        border-bottom-color: #b91c1c !important;
+    }
+    .nav-button-logout:active {
+        background-color: #b91c1c !important;
+        border-bottom-width: 2px !important;
+    }
+    
+    /* Red logout button override - Mobile */
+    .mobile-nav-button.bg-red-500 {
+        background-color: #ef4444 !important;
+        border-bottom: 3px solid #dc2626 !important;
+    }
+    .mobile-nav-button.bg-red-500:hover {
+        background-color: #dc2626 !important;
+        border-bottom-width: 5px !important;
+        border-bottom-color: #b91c1c !important;
+    }
+    .mobile-nav-button.bg-red-500:active {
+        background-color: #b91c1c !important;
+        border-bottom-width: 2px !important;
+    }
+
+    /* Control Panel Button - Desktop */
+    .control-panel-button {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: linear-gradient(to right, #ec4899, #3b82f6);
+        color: white;
+        padding: 0.375rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        border-bottom: 3px solid #db2777;
+        font-size: 0.875rem;
+        display: inline-block;
+        text-decoration: none;
+    }
+    .control-panel-button:hover {
+        background: linear-gradient(to right, #db2777, #2563eb);
+        transform: translateY(-1px);
+        border-bottom-width: 5px;
+        box-shadow: 0 4px 6px -1px rgba(236, 72, 153, 0.3);
+    }
+    .control-panel-button:active {
+        background: linear-gradient(to right, #be185d, #1d4ed8);
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+    }
+
+    .control-panel-button-active {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: linear-gradient(to right, #db2777, #2563eb);
+        color: white;
+        padding: 0.375rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        border-bottom: 3px solid #be185d;
+        font-size: 0.875rem;
+        display: inline-block;
+        text-decoration: none;
+        box-shadow: 0 4px 6px -1px rgba(236, 72, 153, 0.3);
+    }
+    .control-panel-button-active:hover {
+        background: linear-gradient(to right, #be185d, #1d4ed8);
+        transform: translateY(-1px);
+        border-bottom-width: 5px;
+        box-shadow: 0 6px 8px -1px rgba(236, 72, 153, 0.4);
+    }
+    .control-panel-button-active:active {
+        background: linear-gradient(to right, #9f1239, #1e40af);
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+    }
+
+    /* Control Panel Button - Mobile */
+    .mobile-control-panel-button {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: linear-gradient(to right, #ec4899, #3b82f6);
+        color: white;
+        padding: 0.375rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        border-bottom: 3px solid #db2777;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        font-size: 0.875rem;
+        text-decoration: none;
+    }
+    .mobile-control-panel-button:hover {
+        background: linear-gradient(to right, #db2777, #2563eb);
+        transform: translateY(-1px);
+        border-bottom-width: 5px;
+        box-shadow: 0 4px 6px -1px rgba(236, 72, 153, 0.3);
+    }
+    .mobile-control-panel-button:active {
+        background: linear-gradient(to right, #be185d, #1d4ed8);
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+    }
+
+    .mobile-control-panel-button-active {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: linear-gradient(to right, #db2777, #2563eb);
+        color: white;
+        padding: 0.375rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        border-bottom: 3px solid #be185d;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        font-size: 0.875rem;
+        text-decoration: none;
+        box-shadow: 0 4px 6px -1px rgba(236, 72, 153, 0.3);
+    }
+    .mobile-control-panel-button-active:hover {
+        background: linear-gradient(to right, #be185d, #1d4ed8);
+        transform: translateY(-1px);
+        border-bottom-width: 5px;
+        box-shadow: 0 6px 8px -1px rgba(236, 72, 153, 0.4);
+    }
+    .mobile-control-panel-button-active:active {
+        background: linear-gradient(to right, #9f1239, #1e40af);
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+    }
+
+    /* Notification Styles - EXACT COPY FROM box_cricket.html */
+    .notification-container {
+        position: fixed;
+        top: 4.5rem;
+        right: 1rem;
+        z-index: 9999;
+        max-width: 90%;
+        width: 100%;
+        max-width: 400px;
+    }
+    
+    @media (min-width: 768px) {
+        .notification-container {
+            top: 5rem;
+        }
+    }
+
+    .notification {
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-left: 4px solid #3b82f6;
+        opacity: 0;
+        transform: translateX(100%);
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        margin-bottom: 0.5rem;
+    }
+
+    .notification.show {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .notification.fade-out {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+
+    .notification-icon {
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #dbeafe;
+        border-radius: 50%;
+        color: #3b82f6;
+    }
+
+    .notification-icon .material-icons {
+        font-size: 1.125rem;
+    }
+
+    .notification-message {
+        flex: 1;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: #1f2937;
+        font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+        .notification-container {
+            top: 4.5rem;
+            right: 0.75rem;
+            left: 0.75rem;
+            max-width: 100%;
+        }
+        
+        .notification {
+            padding: 0.875rem 1rem;
+        }
+        
+        .notification-message {
+            font-size: 0.8125rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Smooth entrance animation for notifications - EXACT COPY FROM box_cricket.html
+    document.addEventListener('DOMContentLoaded', function() {
+        const notifications = document.querySelectorAll('.notification');
+        if (notifications.length > 0) {
+            notifications.forEach((notification, index) => {
+                const isAdminNotification = notification.id === 'adminWelcomeNotification' || notification.id === 'adminSecurityNotification';
+                const isOwnerNotification = notification.id === 'ownerWelcomeNotification' || notification.id === 'ownerSecurityNotification';
+                const displayDuration = (isAdminNotification || isOwnerNotification) ? 4000 : 3000;
+                
+                setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            notification.classList.add('show');
+                        });
+                    });
+                }, index * 200);
+                
+                setTimeout(() => {
+                    notification.classList.add('fade-out');
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 400);
+                }, displayDuration + (index * 200));
+            });
+        }
+    });
+</script>
+{% endblock %}
+

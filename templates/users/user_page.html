@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}User Dashboard - BookNJoy{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Notification Styles */
+    .notification-container {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        z-index: 9999;
+        max-width: 90%;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .notification {
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-left: 4px solid #10b981;
+        opacity: 0;
+        transform: translateX(100%);
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smooth, soft entrance animation */
+    }
+
+    .notification.show {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .notification.fade-out {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+
+    .notification-icon {
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #d1fae5;
+        border-radius: 50%;
+        color: #10b981;
+    }
+
+    .notification-icon .material-icons {
+        font-size: 1.125rem;
+    }
+
+    .notification-message {
+        flex: 1;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: #1f2937;
+        font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+        .notification-container {
+            top: 0.75rem;
+            right: 0.75rem;
+            left: 0.75rem;
+            max-width: 100%;
+        }
+        
+        .notification {
+            padding: 0.875rem 1rem;
+        }
+        
+        .notification-message {
+            font-size: 0.8125rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Notification Container -->
+<div class="notification-container" id="notificationContainer">
+    {% if show_welcome %}
+    <div class="notification" id="welcomeNotification">
+        <div class="notification-icon">
+            <span class="material-icons">check_circle</span>
+        </div>
+        <div class="notification-message">Welcome back.</div>
+    </div>
+    {% elif show_signup_success %}
+    <div class="notification" id="signupNotification">
+        <div class="notification-icon">
+            <span class="material-icons">check_circle</span>
+        </div>
+        <div class="notification-message">Account created successfully</div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Main Content -->
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full text-center">
+        <!-- Logout Button -->
+        <form method="post" action="{% url 'users:logout' %}">
+            {% csrf_token %}
+            <button 
+                type="submit"
+                class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-gradient-to-r from-pink-500 to-blue-500 hover:from-pink-600 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 transition-all shadow-lg hover:shadow-xl"
+            >
+                <span class="material-icons mr-2">logout</span>
+                Logout
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Smooth entrance animation for notifications
+    document.addEventListener('DOMContentLoaded', function() {
+        const notification = document.querySelector('.notification');
+        if (notification) {
+            // CRITICAL: Always trigger smooth entrance animation after element is added to DOM
+            // Use requestAnimationFrame for smooth animation timing
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    notification.classList.add('show');
+                });
+            });
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.add('fade-out');
+                setTimeout(() => {
+                    notification.remove();
+                }, 400); // Match transition duration
+            }, 3000);
+        }
+    });
+</script>
+{% endblock %}
+

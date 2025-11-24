@@ -1,0 +1,158 @@
+{% load static %}
+<!-- Home Page -->
+<div 
+    x-data="{
+        currentIndex: 0,
+        images: [],
+        async init() {
+            // Automatically discover all carousel images
+            const basePath = '{% static "images/carousel/" %}';
+            const discoveredImages = [];
+            
+            // Check for images sequentially (up to 50 to handle future additions)
+            // Check all images in parallel for better performance
+            const imageChecks = [];
+            for (let i = 1; i <= 50; i++) {
+                const imagePath = basePath + 'image' + i + '.jpg';
+                imageChecks.push(
+                    new Promise((resolve) => {
+                        const img = new Image();
+                        img.onload = () => resolve({ index: i, path: imagePath, exists: true });
+                        img.onerror = () => resolve({ index: i, path: imagePath, exists: false });
+                        img.src = imagePath;
+                    })
+                );
+            }
+            
+            // Wait for all checks to complete
+            const results = await Promise.all(imageChecks);
+            
+            // Filter and sort by index to maintain order
+            results
+                .filter(result => result.exists)
+                .sort((a, b) => a.index - b.index)
+                .forEach(result => discoveredImages.push(result.path));
+            
+            // Set discovered images
+            this.images = discoveredImages;
+            
+            // Auto-rotate carousel every 3 seconds
+            if (this.images.length > 0) {
+                setInterval(() => {
+                    this.currentIndex = (this.currentIndex + 1) % this.images.length;
+                }, 3000);
+            }
+        }
+    }"
+    x-cloak>
+    <!-- Full-Screen Carousel -->
+    <div class="relative w-full h-[calc(100vh-3.5rem)] md:h-[calc(100vh-4rem)] overflow-hidden">
+        <template x-for="(image, index) in images" :key="index">
+            <div 
+                x-show="currentIndex === index"
+                x-transition:enter="transition ease-in-out duration-2000"
+                x-transition:enter-start="opacity-0 blur-sm scale-105"
+                x-transition:enter-end="opacity-100 blur-0 scale-100"
+                x-transition:leave="transition ease-in-out duration-2000"
+                x-transition:leave-start="opacity-100 blur-0 scale-100"
+                x-transition:leave-end="opacity-0 blur-sm scale-105"
+                class="absolute inset-0 w-full h-full">
+                <img 
+                    :src="image" 
+                    :alt="'Carousel image ' + (index + 1)"
+                    class="w-full h-full object-cover"
+                    :loading="index === 0 ? 'eager' : 'lazy'"
+                    :fetchpriority="index === 0 ? 'high' : 'low'"
+                    onerror="this.style.display='none';">
+            </div>
+        </template>
+        
+        <!-- Text Overlay -->
+        <div class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
+            <div class="px-4 md:px-8 py-4 rounded-[1.25rem] flex justify-center w-full">
+                <div class="text-[rgb(124,124,124)] font-momo font-[500] text-5xl md:text-7xl py-[10px] px-[8px] md:px-[10px] flex flex-col md:flex-row items-center justify-center rounded-lg">
+                    <p class="text-white md:-mt-3">Let's</p>
+                    <div class="overflow-hidden relative h-[1.2em] flex justify-center md:justify-start w-full md:w-auto">
+                        <div class="w-full text-center md:text-left">
+                            <span class="block h-[1.2em] md:pl-[6px] bg-gradient-to-r from-pink-500 to-blue-800 bg-clip-text text-transparent animate-spin-words">Book</span>
+                            <span class="block h-[1.2em] md:pl-[6px] bg-gradient-to-r from-pink-500 to-blue-800 bg-clip-text text-transparent animate-spin-words">Play</span>
+                            <span class="block h-[1.2em] md:pl-[6px] bg-gradient-to-r from-pink-500 to-blue-800 bg-clip-text text-transparent animate-spin-words">Enjoy</span>
+                            <span class="block h-[1.2em] md:pl-[6px] bg-gradient-to-r from-pink-500 to-blue-800 bg-clip-text text-transparent animate-spin-words">Repeat</span>
+                            <span class="block h-[1.2em] md:pl-[6px] bg-gradient-to-r from-pink-500 to-blue-800 bg-clip-text text-transparent animate-spin-words">Book</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Explore Turf Button -->
+            <a href="/turfs/" 
+               @click="navigate('turfs')" 
+               class="mt-1 md:mt-2 px-8 md:px-12 py-4 md:py-5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all duration-300 pointer-events-auto flex items-center gap-2">
+                <span class="text-white font-bold text-xl md:text-2xl">Explore Turf</span>
+                <span class="material-symbols-outlined text-white text-3xl md:text-4xl">explore</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Turf Registration Section -->
+    <section id="register-turf-section" class="relative py-2 md:py-4 px-3 md:px-6 overflow-hidden">
+        <!-- Background with subtle gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-gray-50 via-white to-gray-50"></div>
+        
+        <div class="relative max-w-6xl mx-auto">
+            <!-- Card Container with Dark Shadow Border -->
+            <div class="relative bg-gray-800 rounded-xl md:rounded-3xl shadow-2xl shadow-black/50 border-2 border-gray-900/80 overflow-hidden">
+                <!-- Dark shadow border effect -->
+                <div class="absolute inset-0 rounded-xl md:rounded-3xl shadow-[inset_0_0_20px_rgba(0,0,0,0.5)] pointer-events-none"></div>
+                
+                <!-- Decorative gradient border effect -->
+                <div class="absolute inset-0 bg-gradient-to-r from-pink-500/10 via-transparent to-blue-600/10 pointer-events-none"></div>
+                
+                <!-- Card Content -->
+                <div class="relative px-4 md:px-10 lg:px-14 py-6 md:py-12 lg:py-16 text-center">
+                    <!-- Title with Gradient (Font 2 - font-momo) -->
+                    <h2 class="text-2xl md:text-5xl lg:text-6xl font-momo font-bold mb-4 md:mb-6 bg-gradient-to-r from-pink-500 to-blue-600 bg-clip-text text-transparent leading-tight">
+                        Want to Register Your Turf? Get Started Today!
+                    </h2>
+                    
+                    <!-- Decorative divider -->
+                    <div class="flex items-center justify-center gap-2 md:gap-3 mb-5 md:mb-8">
+                        <div class="h-px w-8 md:w-20 bg-gradient-to-r from-transparent via-pink-400 to-pink-500"></div>
+                        <div class="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-gradient-to-r from-pink-500 to-blue-600"></div>
+                        <div class="h-px w-8 md:w-20 bg-gradient-to-r from-blue-500 via-blue-400 to-transparent"></div>
+                    </div>
+                    
+                    <!-- Paragraph (Font 1 - font-noto) -->
+                    <p class="text-sm md:text-lg lg:text-xl text-gray-300 font-noto mb-6 md:mb-10 leading-relaxed max-w-3xl mx-auto">
+                        Looking to grow your turf, box cricket arena, or coaching classes? Our platform helps you reach players instantly, manage bookings efficiently, and expand your business effortlessly. Register now and start seeing results!
+                    </p>
+                    
+                    <!-- Info Text with icon -->
+                    <div class="flex items-center justify-center gap-1.5 md:gap-2 mb-5 md:mb-8">
+                        <span class="material-icons text-base md:text-lg text-gray-400">info_outline</span>
+                        <p class="text-xs md:text-base text-gray-400 font-noto italic">
+                            Click on the below button to Register Your Business
+                        </p>
+                    </div>
+                    
+                    <!-- Join the Platform Button -->
+                    <div class="flex justify-center">
+                        <a href="/owner-forms" 
+                           class="group relative inline-flex items-center justify-center gap-2 md:gap-3 px-6 md:px-16 py-3.5 md:py-6 rounded-lg md:rounded-xl bg-gradient-to-r from-pink-500 to-blue-600 text-white font-semibold text-base md:text-xl font-noto shadow-lg hover:shadow-2xl hover:shadow-pink-500/40 transform hover:-translate-y-1 transition-all duration-300 ease-out hover:from-pink-600 hover:to-blue-700 active:transform active:translate-y-0 active:scale-95 overflow-hidden">
+                            <!-- Shine effect on hover -->
+                            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></div>
+                            <!-- Subtle inner glow -->
+                            <div class="absolute inset-0 rounded-lg md:rounded-xl bg-gradient-to-r from-pink-400/20 to-blue-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            <span class="material-icons text-xl md:text-3xl relative z-10">business</span>
+                            <span class="relative z-10">Join the Platform</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Subtle corner accent -->
+                <div class="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-gradient-to-br from-pink-500/20 to-transparent rounded-bl-full pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 w-24 h-24 md:w-32 md:h-32 bg-gradient-to-tr from-blue-500/20 to-transparent rounded-tr-full pointer-events-none"></div>
+            </div>
+        </div>
+    </section>
+</div>
+
