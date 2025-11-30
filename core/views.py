@@ -141,7 +141,7 @@ def box_cricket(request):
     - If filtering by arena type is needed, add filter logic here
     - Keep the same context structure (owners, is_admin_page, is_owner_page, user)
     ====================================================================
-    """
+"""
     from owners.models import Owner
     
     # Get all active owners
@@ -150,10 +150,22 @@ def box_cricket(request):
     # and their card will automatically appear here
     # TODO: If arena-specific filtering is needed in future, add filter here
     # Example: owners = Owner.objects.filter(is_active=True, arena_type='box_cricket')
-    owners = Owner.objects.filter(is_active=True).select_related('user').order_by('-created_at')
+    owners = Owner.objects.filter(is_active=True).select_related('user').prefetch_related('turfs').order_by('-created_at')
+    
+    # Get turf data for each owner (first active turf with photo if available)
+    from core.models import Turf
+    owners_with_turfs = []
+    for owner in owners:
+        # Get the first active turf for this owner (preferably one with a photo)
+        turf = Turf.objects.filter(owner=owner, is_active=True).order_by('-photo', 'name').first()
+        owners_with_turfs.append({
+            'owner': owner,
+            'turf': turf
+        })
     
     return render(request, 'core/box_cricket.html', {
         'owners': owners,
+        'owners_with_turfs': owners_with_turfs,
         'is_admin_page': request.user.is_authenticated and request.user.role == 'admin',
         'is_owner_page': request.user.is_authenticated and request.user.role == 'owner',
         'user': request.user,
@@ -209,6 +221,57 @@ def box_cricket_slots(request, owner_id):
         'is_owner_page': request.user.is_authenticated and request.user.role == 'owner',
         'user': request.user,
     })
+
+
+@smart_cache
+def box_cricket_units(request, owner_id):
+    """
+    Box Cricket Units page - Display available units for a specific turf owner
+    
+    ====================================================================
+    UNITS PAGE RULES:
+    ====================================================================
+    RULE: This page displays all available units of the respective turf.
+    - All users (users, owners, admins) can view this page
+    - Displays all active units from all active turfs of the owner
+    - Units are dynamically displayed - new units automatically appear
+    
+    URL Pattern:
+    - Format: /turfs/box-cricket/units/<owner_id>/
+    - Example: /turfs/box-cricket/units/1/
+    
+    Features:
+    - Displays all available units of the respective turf owner
+    - Modern animated unit cards
+    - Fully responsive design
+    - Dynamic - automatically shows new units when added
+    ====================================================================
+    """
+    from owners.models import Owner
+    from core.models import Unit, Turf
+    from django.shortcuts import get_object_or_404
+    
+    # Get the owner object
+    owner = get_object_or_404(Owner, id=owner_id, is_active=True)
+    
+    # Get all active turfs for this owner
+    active_turfs = Turf.objects.filter(owner=owner, is_active=True)
+    
+    # Get all active units from all active turfs, ordered by creation date
+    units = Unit.objects.filter(
+        turf__in=active_turfs,
+        is_active=True
+    ).select_related('turf').order_by('created_at')
+    
+    return render(request, 'core/box_cricket_units.html', {
+        'owner': owner,
+        'units': units,
+        'is_admin_page': request.user.is_authenticated and request.user.role == 'admin',
+        'is_owner_page': request.user.is_authenticated and request.user.role == 'owner',
+        'user': request.user,
+    })
+
+
 
 # TODO: Add future arena views here following the pattern above:
 # @smart_cache

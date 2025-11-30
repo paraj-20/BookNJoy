@@ -63,7 +63,7 @@
         
         // PC VIEW ONLY: Keep control panel open when navigating between control panel pages
         const adminControlPanelPages = ['users-owners', 'owner-request', 'testing', 'analytics', 'turf-management', 'slots-management', 'bookings', 'booking-receipts', 'carousel-control'];
-        const ownerDashboardPages = ['analytics', 'manage-turf', 'manage-slots', 'manage-gallery', 'settings'];
+        const ownerDashboardPages = ['analytics', 'manage-turf', 'slots-management', 'manage-gallery', 'settings'];
         const controlPanelPages = {% if is_owner_page %}ownerDashboardPages{% else %}adminControlPanelPages{% endif %};
         if (controlPanelPages.includes(page)) {
             if (!this.userClosedPanel) {
@@ -121,7 +121,9 @@ x-init="
         '/admin/owner-request/': 'owner-request',
         '/owner/owner-request/': 'owner-request',
         '/admin/testing/': 'testing',
-        '/owner/testing/': 'testing'
+        '/owner/testing/': 'testing',
+        '/owner/slots-management/': 'slots-management',
+        '/owner/manage-turf/': 'manage-turf'
     };
     const initialPage = pageMap[path] || 'box-cricket';
     currentPage = initialPage;
@@ -129,7 +131,7 @@ x-init="
     // PC VIEW ONLY: Keep control panel open when on control panel pages
     const savedPanelState = sessionStorage.getItem('controlPanelOpen');
     const adminControlPanelPages = ['users-owners', 'owner-request', 'testing', 'analytics', 'turf-management', 'slots-management', 'bookings', 'booking-receipts', 'carousel-control'];
-    const ownerDashboardPages = ['analytics', 'manage-turf', 'manage-slots', 'manage-gallery', 'settings'];
+    const ownerDashboardPages = ['analytics', 'manage-turf', 'slots-management', 'manage-gallery', 'settings'];
     const controlPanelPages = {% if is_owner_page %}ownerDashboardPages{% else %}adminControlPanelPages{% endif %};
     if (controlPanelPages.includes(initialPage)) {
         const userClosedPanel = sessionStorage.getItem('userClosedPanel') === 'true';
@@ -403,7 +405,7 @@ class="min-h-screen">
                 {% else %}
                 <!-- Logo at top of mobile menu (shown when logged out) -->
                 <div class="flex justify-center pt-1 pb-0">
-                    <a :href="isAdminPage ? '/admin/home/' : '/'" 
+                    <a :href="isAdminPage ? '/admin/home/' : (isOwnerPage ? '/owner/home/' : '/')" 
                        @click.prevent="navigate('home'); mobileMenuOpen = false" 
                        class="flex items-center">
                         <img src="{% static 'images/logo.svg' %}" alt="BookNJoy Logo" class="h-28 w-auto" loading="eager" fetchpriority="high" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -419,37 +421,37 @@ class="min-h-screen">
                 {% endif %}
                 
                 <!-- Mobile Navigation Buttons -->
-                <a :href="isAdminPage ? '/admin/home/' : '/'" 
+                <a :href="isAdminPage ? '/admin/home/' : (isOwnerPage ? '/owner/home/' : '/')" 
                     @click="navigate('home'); mobileMenuOpen = false" 
                     :class="(currentPage === 'home' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
                     <span class="material-icons text-sm">home</span>
                     <span>Home</span>
                 </a>
-                <a :href="isAdminPage ? '/admin/about/' : '/about/'" 
+                <a :href="isAdminPage ? '/admin/about/' : (isOwnerPage ? '/owner/about/' : '/about/')" 
                     @click="navigate('about'); mobileMenuOpen = false" 
                     :class="(currentPage === 'about' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
                     <span class="material-icons text-sm">info</span>
                     <span>About</span>
                 </a>
-                <a :href="isAdminPage ? '/admin/blog/' : '/blog/'" 
+                <a :href="isAdminPage ? '/admin/blog/' : (isOwnerPage ? '/owner/blog/' : '/blog/')" 
                     @click="navigate('blog'); mobileMenuOpen = false" 
                     :class="(currentPage === 'blog' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
                     <span class="material-icons text-sm">article</span>
                     <span>Blog</span>
                 </a>
-                <a :href="isAdminPage ? '/admin/turfs/' : '/turfs/'" 
+                <a :href="isAdminPage ? '/admin/turfs/' : (isOwnerPage ? '/owner/turfs/' : '/turfs/')" 
                     @click="navigate('turfs'); mobileMenuOpen = false" 
                     :class="(currentPage === 'turfs' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
                     <span class="material-icons text-sm">sports_cricket</span>
                     <span>Turfs</span>
                 </a>
-                <a :href="isAdminPage ? '/admin/service/' : '/service/'" 
+                <a :href="isAdminPage ? '/admin/service/' : (isOwnerPage ? '/owner/service/' : '/service/')" 
                     @click="navigate('services'); mobileMenuOpen = false" 
                     :class="(currentPage === 'services' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
                     <span class="material-icons text-sm">build</span>
                     <span>Services</span>
                 </a>
-                <a :href="isAdminPage ? '/admin/contact/' : '/contact/'" 
+                <a :href="isAdminPage ? '/admin/contact/' : (isOwnerPage ? '/owner/contact/' : '/contact/')" 
                     @click="navigate('contact'); mobileMenuOpen = false" 
                     :class="(currentPage === 'contact' ? 'mobile-nav-button-active' : 'mobile-nav-button') + ' flex items-center justify-center gap-2'">
                     <span class="material-icons text-sm">mail</span>
@@ -647,16 +649,24 @@ class="min-h-screen">
             </button>
             
             <!-- Manage Turf Button -->
-            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+            <!-- PC VIEW: Control panel stays open when navigating between control panel pages -->
+            <!-- The panel state is preserved via sessionStorage during navigation -->
+            <a href="/owner/manage-turf/" 
+               @click="sessionStorage.setItem('controlPanelOpen', 'true'); sessionStorage.setItem('userClosedPanel', 'false');" 
+               class="w-full nav-button flex items-center gap-1.5 justify-start">
                 <span class="material-icons text-sm">sports_cricket</span>
                 <span>Manage Turf</span>
-            </button>
+            </a>
             
             <!-- Manage Slots Button -->
-            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+            <!-- PC VIEW: Control panel stays open when navigating between control panel pages -->
+            <!-- The panel state is preserved via sessionStorage during navigation -->
+            <a href="/owner/slots-management/" 
+               @click="sessionStorage.setItem('controlPanelOpen', 'true'); sessionStorage.setItem('userClosedPanel', 'false');" 
+               class="w-full nav-button flex items-center gap-1.5 justify-start">
                 <span class="material-icons text-sm">schedule</span>
                 <span>Manage Slots</span>
-            </button>
+            </a>
             
             <!-- Manage Gallery Button -->
             <button class="w-full nav-button flex items-center gap-1.5 justify-start">
@@ -734,7 +744,7 @@ class="min-h-screen">
                          class="w-full flex flex-col items-center justify-center pt-2 pb-1"
                          style="display: none;">
                         <span class="material-icons text-4xl md:text-5xl text-gray-300 mb-2">search_off</span>
-                        <h3 class="text-lg md:text-xl font-semibold text-gray-700 mb-1 text-center">No Turfs Found</h3>
+                        <h3 class="text-lg md:text-xl font-semibold text-gray-700 mb-1 text-center">No Results Found</h3>
                         <p class="text-sm md:text-base text-gray-500 text-center">Try adjusting your search terms.</p>
                     </div>
                 </div>
@@ -764,19 +774,23 @@ class="min-h-screen">
             <div class="max-w-7xl mx-auto">
                 {% if owners %}
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-                    {% for owner in owners %}
+                    {% for owner_turf_data in owners_with_turfs %}
+                    {% with owner=owner_turf_data.owner turf=owner_turf_data.turf %}
                     <div class="animated-gradient-border"
                          data-owner-card
                          data-owner-name="{{ owner.business_name }}"
                          data-owner-area="{{ owner.business_state|default:'' }}"
                          data-owner-city="{{ owner.business_city|default:'' }}">
                         <div class="bg-white rounded-xl shadow-lg overflow-hidden relative">
-                            <!-- Image Placeholder with gradient overlay -->
-                            <!-- TODO: Owner will be able to upload image here in future -->
+                            <!-- Turf Photo or Placeholder -->
                             <div class="relative w-full h-36 md:h-44 bg-gradient-to-br from-pink-100 via-sky-100 to-purple-100 flex items-center justify-center overflow-hidden">
-                            <div class="absolute inset-0 bg-gradient-to-br from-pink-500/10 to-sky-500/10"></div>
-                            <span class="material-icons text-5xl md:text-6xl text-gray-300 relative z-10">image</span>
-                        </div>
+                                <div class="absolute inset-0 bg-gradient-to-br from-pink-500/10 to-sky-500/10"></div>
+                                {% if turf and turf.photo %}
+                                <img src="{{ turf.photo.url }}" alt="{{ owner.business_name }}" class="w-full h-full object-cover relative z-10">
+                                {% else %}
+                                <span class="material-icons text-5xl md:text-6xl text-gray-300 relative z-10">image</span>
+                                {% endif %}
+                            </div>
                         
                         <div class="p-3 md:p-4">
                             <!-- Trending Badge -->
@@ -799,7 +813,11 @@ class="min-h-screen">
                                 <p class="text-xs md:text-sm text-gray-800 flex-1 line-clamp-1">
                                     {% if owner.business_state %}{{ owner.business_state }}{% if owner.business_city %}, {% endif %}{% endif %}{{ owner.business_city }}
                                 </p>
-                                {% if owner.google_map_link %}
+                                {% if turf and turf.google_map_link %}
+                                <a href="{{ turf.google_map_link }}" target="_blank" rel="noopener noreferrer" class="flex-shrink-0 p-1.5 rounded-full bg-gradient-to-r from-pink-600 to-sky-500 text-white shadow-md">
+                                    <span class="material-icons text-base md:text-lg">place</span>
+                                </a>
+                                {% elif owner.google_map_link %}
                                 <a href="{{ owner.google_map_link }}" target="_blank" rel="noopener noreferrer" class="flex-shrink-0 p-1.5 rounded-full bg-gradient-to-r from-pink-600 to-sky-500 text-white shadow-md">
                                     <span class="material-icons text-base md:text-lg">place</span>
                                 </a>
@@ -811,7 +829,7 @@ class="min-h-screen">
                             </div>
                             
                             <!-- Book Now Button -->
-                            <a href="{% url 'core:box-cricket-slots' owner.id %}" class="w-full inline-flex items-center justify-center text-white bg-gradient-to-r from-pink-600 to-sky-500 focus:ring-4 focus:ring-pink-300 focus:ring-opacity-50 shadow-md font-semibold rounded-lg text-xs md:text-sm px-4 py-2 hover:from-pink-700 hover:to-sky-600 transition-all duration-200">
+                            <a href="{% url 'core:box-cricket-units' owner.id %}" class="w-full inline-flex items-center justify-center text-white bg-gradient-to-r from-pink-600 to-sky-500 focus:ring-4 focus:ring-pink-300 focus:ring-opacity-50 shadow-md font-semibold rounded-lg text-xs md:text-sm px-4 py-2 hover:from-pink-700 hover:to-sky-600 transition-all duration-200">
                                 Book Now
                                 <svg class="w-3.5 h-3.5 ms-1.5 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m14 0-4 4m4-4-4-4"/>
@@ -819,6 +837,7 @@ class="min-h-screen">
                             </a>
                         </div>
                     </div>
+                    {% endwith %}
                     {% endfor %}
                 </div>
                 
@@ -833,6 +852,18 @@ class="min-h-screen">
             </div>
         </section>
     </main>
+
+    <!-- Manage Turf Right Panel (only for owner) -->
+    {% if is_owner_page %}
+    <div 
+        x-show="currentPage === 'manage-turf'"
+        :class="(controlPanelOpen || (!userClosedPanel && currentPage === 'manage-turf')) ? 'md:left-64 lg:left-72' : 'md:left-0'"
+        class="manage-turf-container fixed left-0 md:left-0 top-14 md:top-16 right-0 h-[calc(100vh-3.5rem)] md:h-[calc(100vh-4rem)] bg-white overflow-y-auto z-20 md:z-30 transition-all duration-300 ease-in-out" 
+        style="scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; display: none;"
+        x-cloak>
+        {% include 'owners/manage_turf_page.html' %}
+    </div>
+    {% endif %}
 
     {% include 'core/partials/footer.html' %}
 </div>

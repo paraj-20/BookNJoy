@@ -361,13 +361,37 @@ def admin_approve_owner_request(request, request_id):
             is_active=True,
         )
         
+        # Create default Turf for the owner
+        from core.models import Turf, Unit
+        
+        default_turf = Turf.objects.create(
+            owner=owner,
+            name=owner_request.turf_name,
+            description=owner_request.business_description or '',
+            address=business_address,
+            city=owner_request.city,
+            state=owner_request.area,
+            zip_code=owner_request.pincode,
+            country=owner_request.country,
+            is_active=True,
+        )
+        
+        # Create default Unit for the turf
+        default_unit = Unit.objects.create(
+            turf=default_turf,
+            name='Unit 1',
+            description='Default unit',
+            is_active=True,
+            is_default=True,  # Mark as default unit
+        )
+        
         # Update OwnerRequest status
         owner_request.status = 'approved'
         owner_request.reviewed_by = request.user
         owner_request.reviewed_at = timezone.now()
         owner_request.save()
         
-        logger.info(f"Owner account created: {user.username} for request {owner_request.id}")
+        logger.info(f"Owner account created: {user.username} for request {owner_request.id} with default turf and unit")
         
         return JsonResponse({
             'success': True,

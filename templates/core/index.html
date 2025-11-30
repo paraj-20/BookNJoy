@@ -24,7 +24,7 @@
         // The control panel should only close when the close button is explicitly clicked
         // This ensures smooth navigation between admin pages without losing the panel state
         const adminControlPanelPages = ['users-owners', 'owner-request', 'testing', 'analytics', 'turf-management', 'slots-management', 'bookings', 'booking-receipts', 'carousel-control'];
-        const ownerDashboardPages = ['analytics', 'manage-turf', 'manage-slots', 'manage-gallery', 'settings'];
+        const ownerDashboardPages = ['analytics', 'manage-turf', 'slots-management', 'manage-gallery', 'settings'];
         const controlPanelPages = {% if is_owner_page %}ownerDashboardPages{% else %}adminControlPanelPages{% endif %};
         if (controlPanelPages.includes(page)) {
             // Keep panel open if navigating to a control panel page (PC view only)
@@ -88,18 +88,19 @@ x-init="
         '/admin/owner-request/': 'owner-request',
         '/owner/owner-request/': 'owner-request',
         '/admin/testing/': 'testing',
-        '/owner/testing/': 'testing'
+        '/owner/testing/': 'testing',
+        '/owner/slots-management/': 'slots-management'
     };
     const initialPage = pageMap[path] || '{{ current_page|default:"home" }}';
     currentPage = initialPage;
     
     // PC VIEW ONLY: Keep control panel open when on control panel pages
     // Control panel pages: users-owners, owner-request, testing, etc.
-    // Owner dashboard pages: analytics, manage-turf, manage-slots, manage-gallery, settings
+    // Owner dashboard pages: analytics, manage-slots, manage-gallery, settings
     // Restore control panel state from sessionStorage if available
     const savedPanelState = sessionStorage.getItem('controlPanelOpen');
     const adminControlPanelPages = ['users-owners', 'owner-request', 'testing', 'analytics', 'turf-management', 'slots-management', 'bookings', 'booking-receipts', 'carousel-control'];
-    const ownerDashboardPages = ['analytics', 'manage-turf', 'manage-slots', 'manage-gallery', 'settings'];
+    const ownerDashboardPages = ['analytics', 'slots-management', 'manage-gallery', 'settings'];
     const controlPanelPages = {% if is_owner_page %}ownerDashboardPages{% else %}adminControlPanelPages{% endif %};
     if (controlPanelPages.includes(initialPage)) {
         // If navigating to a control panel page, keep panel open (unless user explicitly closed it)
@@ -731,16 +732,16 @@ class="min-h-screen">
     <!-- The panel only closes when the close button is explicitly clicked -->
     {% if is_owner_page %}
     <div 
-        x-show="controlPanelOpen || (!userClosedPanel && (currentPage === 'analytics' || currentPage === 'manage-turf' || currentPage === 'manage-slots' || currentPage === 'manage-gallery' || currentPage === 'settings'))"
+        x-show="controlPanelOpen || (!userClosedPanel && (currentPage === 'analytics' || currentPage === 'manage-turf' || currentPage === 'slots-management' || currentPage === 'manage-gallery' || currentPage === 'settings'))"
         x-transition:enter="transition ease-out duration-300 transform"
         x-transition:enter-start="-translate-x-full"
         x-transition:enter-end="translate-x-0"
         x-transition:leave="transition ease-in duration-300 transform"
         x-transition:leave-start="translate-x-0"
         x-transition:leave-end="-translate-x-full"
-        @click.away="{% if current_page != 'analytics' and current_page != 'manage-turf' and current_page != 'manage-slots' and current_page != 'manage-gallery' and current_page != 'settings' %}closeControlPanel(){% endif %}"
+        @click.away="{% if current_page != 'analytics' and current_page != 'manage-turf' and current_page != 'slots-management' and current_page != 'manage-gallery' and current_page != 'settings' %}closeControlPanel(){% endif %}"
         class="fixed left-0 top-14 md:top-16 h-[calc(100vh-3.5rem)] md:h-[calc(100vh-4rem)] w-64 md:w-72 bg-white shadow-2xl z-50 md:z-40 overflow-y-auto"
-        {% if current_page == 'analytics' or current_page == 'manage-turf' or current_page == 'manage-slots' or current_page == 'manage-gallery' or current_page == 'settings' %}style="display: block;"{% else %}style="display: none;"{% endif %}>
+        {% if current_page == 'analytics' or current_page == 'manage-turf' or current_page == 'slots-management' or current_page == 'manage-gallery' or current_page == 'settings' %}style="display: block;"{% else %}style="display: none;"{% endif %}>
         <!-- Panel Header -->
         <div class="sticky top-0 bg-white px-6 py-4 flex items-center justify-between border-b border-gray-200 z-10">
             <h2 class="text-base font-bold bg-gradient-to-r from-pink-500 to-sky-400 bg-clip-text text-transparent font-momo text-center flex-1">Dashboard</h2>
@@ -763,16 +764,27 @@ class="min-h-screen">
             </button>
             
             <!-- Manage Turf Button -->
-            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+            <!-- PC VIEW: Control panel stays open when navigating between control panel pages -->
+            <!-- The panel state is preserved via sessionStorage during navigation -->
+            <a href="/owner/manage-turf/" 
+               @click="sessionStorage.setItem('controlPanelOpen', 'true'); sessionStorage.setItem('userClosedPanel', 'false');" 
+               class="w-full nav-button flex items-center gap-1.5 justify-start">
                 <span class="material-icons text-sm">sports_cricket</span>
                 <span>Manage Turf</span>
-            </button>
+            </a>
             
             <!-- Manage Slots Button -->
-            <button class="w-full nav-button flex items-center gap-1.5 justify-start">
+            <!-- PC VIEW: Control panel stays open when navigating between control panel pages -->
+            <!-- The panel state is preserved via sessionStorage during navigation -->
+            <!-- Manage Slots Button -->
+            <!-- PC VIEW: Control panel stays open when navigating between control panel pages -->
+            <!-- The panel state is preserved via sessionStorage during navigation -->
+            <a href="/owner/slots-management/" 
+               @click="sessionStorage.setItem('controlPanelOpen', 'true'); sessionStorage.setItem('userClosedPanel', 'false');" 
+               class="w-full nav-button flex items-center gap-1.5 justify-start">
                 <span class="material-icons text-sm">schedule</span>
                 <span>Manage Slots</span>
-            </button>
+            </a>
             
             <!-- Manage Gallery Button -->
             <button class="w-full nav-button flex items-center gap-1.5 justify-start">
@@ -790,7 +802,7 @@ class="min-h-screen">
     
     <!-- Dashboard Overlay (Mobile) -->
     <div 
-        x-show="controlPanelOpen || (!userClosedPanel && (currentPage === 'analytics' || currentPage === 'manage-turf' || currentPage === 'manage-slots' || currentPage === 'manage-gallery' || currentPage === 'settings'))"
+        x-show="controlPanelOpen || (!userClosedPanel && (currentPage === 'analytics' || currentPage === 'manage-turf' || currentPage === 'slots-management' || currentPage === 'manage-gallery' || currentPage === 'settings'))"
         @click="closeControlPanel()"
         x-transition:enter="transition-opacity ease-linear duration-300"
         x-transition:enter-start="opacity-0"
@@ -875,6 +887,26 @@ class="min-h-screen">
     {% endif %}
     {% endif %}
 
+    <!-- Manage Turf Right Panel (only for owner) -->
+    {% if is_owner_page and current_page == 'manage-turf' %}
+    <div 
+        :class="(controlPanelOpen || (!userClosedPanel && currentPage === 'manage-turf')) ? 'md:left-64 lg:left-72' : 'md:left-0'"
+        class="manage-turf-container fixed left-0 md:left-0 top-14 md:top-16 right-0 h-[calc(100vh-3.5rem)] md:h-[calc(100vh-4rem)] bg-white overflow-y-auto z-20 md:z-30 transition-all duration-300 ease-in-out" 
+        style="scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9;">
+        {% include 'owners/manage_turf_page.html' %}
+    </div>
+    {% endif %}
+
+    <!-- Slots Management Right Panel (only for owner) -->
+    {% if is_owner_page and current_page == 'slots-management' %}
+    <div 
+        :class="(controlPanelOpen || (!userClosedPanel && currentPage === 'slots-management')) ? 'md:left-64 lg:left-72' : 'md:left-0'"
+        class="slots-management-container fixed left-0 md:left-0 top-14 md:top-16 right-0 h-[calc(100vh-3.5rem)] md:h-[calc(100vh-4rem)] bg-gray-50 overflow-y-auto z-20 md:z-30 transition-all duration-300 ease-in-out" 
+        style="scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9;">
+        {% include 'owners/slots_management_page.html' %}
+    </div>
+    {% endif %}
+
     {% include 'core/partials/footer.html' %}
 </div>
 {% endblock %}
@@ -894,6 +926,21 @@ class="min-h-screen">
         border-radius: 4px;
     }
     .owner-request-container::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+    
+    /* Custom scrollbar for slots-management page */
+    .slots-management-container::-webkit-scrollbar {
+        width: 8px;
+    }
+    .slots-management-container::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+    .slots-management-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+    .slots-management-container::-webkit-scrollbar-thumb:hover {
         background: #94a3b8;
     }
     

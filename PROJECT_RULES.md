@@ -330,6 +330,17 @@ The application uses a three-tier role-based system: **User**, **Owner**, and **
 6. Owner status requires admin verification (`is_verified=False` initially)
 7. After upgrade, user is redirected to `/owner/dashboard/`
 
+#### Owner Approval and Default Turf/Unit Creation
+**IMPORTANT RULE**: When an owner is approved by an admin and their account is created:
+1. A default `Turf` is automatically created for the owner using the turf name from the owner request
+2. This first turf from the owner form is marked with `is_default=True` and cannot be deleted
+3. A default `Unit` named "Unit 1" is automatically created for that turf
+4. The default unit is marked with `is_default=True`
+5. Each owner must have exactly one default turf and one default unit at all times
+6. The default turf and unit are created with the same location details from the owner request
+7. The default turf always appears first in the "Your Turfs" section
+8. Only non-default turfs can be deleted by the owner
+
 ### Folder Structure
 
 ```

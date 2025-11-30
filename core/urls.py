@@ -26,6 +26,7 @@ urlpatterns = [
     # ====================================================================
     path('turfs/box-cricket/', views.box_cricket, name='box-cricket'),
     path('turfs/box-cricket/slots/<int:owner_id>/', views.box_cricket_slots, name='box-cricket-slots'),
+    path('turfs/box-cricket/units/<int:owner_id>/', views.box_cricket_units, name='box-cricket-units'),
     # TODO: Add future arena URLs here following the pattern above:
     # path('turfs/360-ground/', views.ground_360, name='360-ground'),
     # path('turfs/cricket-coaching-classes/', views.cricket_coaching_classes, name='cricket-coaching-classes'),

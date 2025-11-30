@@ -1,0 +1,2154 @@
+{% load static %}
+{% csrf_token %}
+<script>
+document.addEventListener('alpine:init', () => {
+    Alpine.data('slotsManagement', () => ({
+        totalSlots: {{ slot_stats.total_slots }},
+        availableSlots: {{ slot_stats.available_slots }},
+        bookedSlots: {{ slot_stats.booked_slots }},
+        blockedSlots: {{ slot_stats.blocked_slots }},
+        loading: false,
+        selectedUnit: '',
+        dateFrom: '',
+        dateTo: '',
+        statusFilter: 'all',
+        showCreateModal: false,
+        showEditModal: false,
+        showEditSlotsModal: false,
+        showBlockSlotsModal: false,
+        showDeleteModal: false,
+        showDeleteSlotsModal: false,
+        deleteForm: {
+            slotId: null,
+            slotInfo: ''
+        },
+        deleteSlotsForm: {
+            startDate: '',
+            endDate: ''
+        },
+        editSlotsForm: {
+            startDate: '',
+            endDate: '',
+            price: ''
+        },
+        blockSlotsForm: {
+            startDate: '',
+            endDate: ''
+        },
+        deletingSlot: false,
+        deletingSlots: false,
+        editingSlots: false,
+        blockingSlots: false,
+        unblockingSlots: false,
+        editForm: {
+            slotId: null,
+            price: '',
+            slotDate: ''
+        },
+        editingSlot: false,
+        editTimeError: '',
+        createForm: {
+            selectedTurf: '',
+            selectedUnit: '',
+            startDate: '',
+            endDate: '',
+            startTime: '',
+            endTime: '',
+            slotDuration: 1,
+            weekdays: false,
+            weekends: false,
+            pricingMode: 'auto',
+            slotOption: 'skip'  // 'skip' or 'delete' - default is 'skip'
+        },
+        timePicker: {
+            showStart: false,
+            showEnd: false,
+            startHour: '00',
+            startMinute: '00',
+            endHour: '00',
+            endMinute: '00'
+        },
+        previewTotal: 0,
+        creatingSlots: false,
+        createProgress: 0,
+        turfs: [],
+        units: [],
+        filterUnits: [],
+        async loadTurfs() {
+            try {
+                const response = await fetch('/owner/api/turfs/');
+                const data = await response.json();
+                if (data.success) {
+                    this.turfs = data.turfs || [];
+                    console.log('Loaded turfs:', this.turfs);
+                } else {
+                    console.error('Error loading turfs:', data.error);
+                    this.turfs = [];
+                }
+            } catch (error) {
+                console.error('Error loading turfs:', error);
+                this.turfs = [];
+            }
+        },
+        async loadUnits(turfId = null) {
+            try {
+                let url = '/owner/api/units/';
+                if (turfId) {
+                    url += '?turf_id=' + turfId;
+                }
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.success) {
+                    if (turfId) {
+                        // For create form, filter by selected turf
+                        this.units = data.units || [];
+                        console.log('Loaded units for turf:', turfId, this.units);
+                    } else {
+                        // For filter section, show all units
+                        this.filterUnits = data.units || [];
+                        console.log('Loaded all units:', this.filterUnits);
+                    }
+                } else {
+                    console.error('Error loading units:', data.error);
+                    if (turfId) {
+                        this.units = [];
+                    } else {
+                        this.filterUnits = [];
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading units:', error);
+                if (turfId) {
+                    this.units = [];
+                } else {
+                    this.filterUnits = [];
+                }
+            }
+        },
+        async loadSlotStats() {
+            this.loading = true;
+            try {
+                const response = await fetch('/owner/api/slots-stats/');
+                const data = await response.json();
+                if (data.success) {
+                    this.totalSlots = data.total_slots || this.totalSlots;
+                    this.availableSlots = data.available_slots || this.availableSlots;
+                    this.bookedSlots = data.booked_slots || this.bookedSlots;
+                    this.blockedSlots = data.blocked_slots || this.blockedSlots;
+                }
+            } catch (error) {
+                console.error('Error loading slot stats:', error);
+            } finally {
+                this.loading = false;
+            }
+        },
+        async handleCreateSlots() {
+            this.showCreateModal = true;
+            this.createForm = {
+                selectedTurf: '',
+                selectedUnit: '',
+                startDate: '',
+                endDate: '',
+                startTime: '',
+                endTime: '',
+                slotDuration: 1,
+                weekdays: false,
+                weekends: false,
+                pricingMode: 'auto',
+                slotOption: 'skip'  // Default is 'skip'
+            };
+            this.timePicker = {
+                showStart: false,
+                showEnd: false,
+                startHour: '00',
+                startMinute: '00',
+                endHour: '00',
+                endMinute: '00'
+            };
+            this.previewTotal = 0;
+            this.creatingSlots = false;
+            this.createProgress = 0;
+            // Load turfs and units when modal opens
+            await this.loadTurfs();
+            await this.loadUnits();
+            // Set up periodic refresh of units when turf is selected
+            this.setupUnitsRefresh();
+        },
+        
+        unitsRefreshInterval: null,
+        setupUnitsRefresh() {
+            // Clear any existing interval
+            if (this.unitsRefreshInterval) {
+                clearInterval(this.unitsRefreshInterval);
+            }
+            // Refresh units every 2 seconds when turf is selected
+            this.unitsRefreshInterval = setInterval(() => {
+                if (this.showCreateModal && this.createForm.selectedTurf) {
+                    this.loadUnits(this.createForm.selectedTurf);
+                }
+            }, 2000);
+        },
+        
+        clearUnitsRefresh() {
+            if (this.unitsRefreshInterval) {
+                clearInterval(this.unitsRefreshInterval);
+                this.unitsRefreshInterval = null;
+            }
+        },
+        openTimePicker(type) {
+            if (type === 'start') {
+                // Parse existing time if available
+                if (this.createForm.startTime) {
+                    const [hour, minute] = this.createForm.startTime.split(':');
+                    this.timePicker.startHour = hour || '00';
+                    this.timePicker.startMinute = minute || '00';
+                }
+                this.timePicker.showStart = true;
+                this.timePicker.showEnd = false;
+                // Scroll to selected values after a short delay
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        const hourEl = document.querySelector('[data-hour-start="' + this.timePicker.startHour + '"]');
+                        const minuteEl = document.querySelector('[data-minute-start="' + this.timePicker.startMinute + '"]');
+                        if (hourEl) hourEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                        if (minuteEl) minuteEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    }, 150);
+                });
+            } else {
+                // Parse existing time if available
+                if (this.createForm.endTime) {
+                    const [hour, minute] = this.createForm.endTime.split(':');
+                    this.timePicker.endHour = hour || '00';
+                    this.timePicker.endMinute = minute || '00';
+                }
+                this.timePicker.showEnd = true;
+                this.timePicker.showStart = false;
+                // Scroll to selected values after a short delay
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        const hourEl = document.querySelector('[data-hour-end="' + this.timePicker.endHour + '"]');
+                        const minuteEl = document.querySelector('[data-minute-end="' + this.timePicker.endMinute + '"]');
+                        if (hourEl) hourEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                        if (minuteEl) minuteEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    }, 150);
+                });
+            }
+        },
+        closeTimePicker() {
+            this.timePicker.showStart = false;
+            this.timePicker.showEnd = false;
+        },
+        selectTime(type) {
+            if (type === 'start') {
+                this.createForm.startTime = this.timePicker.startHour + ':' + this.timePicker.startMinute;
+                this.timePicker.showStart = false;
+            } else {
+                this.createForm.endTime = this.timePicker.endHour + ':' + this.timePicker.endMinute;
+                this.timePicker.showEnd = false;
+            }
+            this.calculatePreview();
+        },
+        getHours() {
+            return Array.from({length: 24}, (_, i) => String(i).padStart(2, '0'));
+        },
+        getMinutes() {
+            return Array.from({length: 60}, (_, i) => String(i).padStart(2, '0'));
+        },
+        closeCreateModal() {
+            this.showCreateModal = false;
+            this.creatingSlots = false;
+            this.createProgress = 0;
+            // Clear units refresh interval when modal closes
+            this.clearUnitsRefresh();
+        },
+        calculatePreview() {
+            if (!this.createForm.startDate || !this.createForm.endDate || 
+                !this.createForm.startTime || !this.createForm.endTime ||
+                !this.createForm.slotDuration || (!this.createForm.weekdays && !this.createForm.weekends)) {
+                this.previewTotal = 0;
+                return;
+            }
+            
+            try {
+                // Parse dates properly (date only, no time)
+                const startDateParts = this.createForm.startDate.split('-');
+                const endDateParts = this.createForm.endDate.split('-');
+                const startYear = parseInt(startDateParts[0]);
+                const startMonth = parseInt(startDateParts[1]) - 1;
+                const startDay = parseInt(startDateParts[2]);
+                const endYear = parseInt(endDateParts[0]);
+                const endMonth = parseInt(endDateParts[1]) - 1;
+                const endDay = parseInt(endDateParts[2]);
+                
+                const startTime = this.parseTime(this.createForm.startTime);
+                const endTime = this.parseTime(this.createForm.endTime);
+                const duration = parseFloat(this.createForm.slotDuration);
+                
+                // Validate
+                const startDate = new Date(startYear, startMonth, startDay);
+                const endDate = new Date(endYear, endMonth, endDay);
+                
+                if (startDate > endDate || startTime >= endTime || duration <= 0) {
+                    this.previewTotal = 0;
+                    return;
+                }
+                
+                // Get current date and time
+                const now = new Date();
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const currentTime = now.getHours() * 60 + now.getMinutes(); // Current time in minutes
+                
+                // Parse start and end times to minutes
+                const startTimeMinutes = startTime.getHours() * 60 + startTime.getMinutes();
+                const endTimeMinutes = endTime.getHours() * 60 + endTime.getMinutes();
+                const slotMinutes = duration * 60;
+                
+                let totalSlots = 0;
+                
+                // Iterate through each date in the range
+                let currentDate = new Date(startYear, startMonth, startDay);
+                const endDateTimestamp = endDate.getTime();
+                
+                // Loop through all dates from start to end (inclusive)
+                while (currentDate.getTime() <= endDateTimestamp) {
+                    // Check if this date matches the selected day types
+                    const dayOfWeek = currentDate.getDay();
+                    const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
+                    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                    
+                    const matchesDayType = (isWeekday && this.createForm.weekdays) || (isWeekend && this.createForm.weekends);
+                    
+                    if (matchesDayType) {
+                        // Check if this date is today
+                        const currentDateOnly = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+                        const isToday = currentDateOnly.getTime() === today.getTime();
+                        
+                        let effectiveStartMinutes = startTimeMinutes;
+                        
+                        // If it's today, adjust start time to exclude past slots
+                        if (isToday) {
+                            // If start time is before current time, use next slot after current time
+                            if (startTimeMinutes < currentTime) {
+                                // Round up to next slot boundary
+                                effectiveStartMinutes = Math.ceil(currentTime / slotMinutes) * slotMinutes;
+                                
+                                // If next slot is beyond end time, skip this day
+                                if (effectiveStartMinutes >= endTimeMinutes) {
+                                    // Move to next day
+                                    currentDate.setDate(currentDate.getDate() + 1);
+                                    continue;
+                                }
+                            }
+                            // If start time is at or after current time, use it as is (no rounding needed)
+                        }
+                        // For future dates, use start time as is
+                        
+                        // Calculate slots for this day
+                        // Generate slots starting from effectiveStartMinutes
+                        // Count slots that start within the time range [effectiveStartMinutes, endTimeMinutes)
+                        let slotCount = 0;
+                        let slotStart = effectiveStartMinutes;
+                        
+                        // Count all slots that start before the end time
+                        // This ensures that if the range is 22:00 to 23:59, we count slots starting at 22:00 and 23:00
+                        while (slotStart < endTimeMinutes) {
+                            slotCount++;
+                            slotStart += slotMinutes;
+                        }
+                        
+                        // Special case: If no slots were counted but there's a valid time range, count it as 1 slot
+                        // This handles cases where the time range is less than slot duration
+                        // e.g., 22:00 to 22:30 with 1-hour duration = 1 slot
+                        // e.g., 22:00 to 23:59 with 2-hour duration = 1 slot (since 1h 59m < 2h)
+                        if (slotCount === 0 && (endTimeMinutes - effectiveStartMinutes) > 0) {
+                            slotCount = 1;
+                        }
+                        
+                        totalSlots += slotCount;
+                    }
+                    
+                    // Move to next day
+                    currentDate.setDate(currentDate.getDate() + 1);
+                }
+                
+                console.log('Preview calculation:', {
+                    startDate: this.createForm.startDate,
+                    endDate: this.createForm.endDate,
+                    startTime: this.createForm.startTime,
+                    endTime: this.createForm.endTime,
+                    duration: duration,
+                    weekdays: this.createForm.weekdays,
+                    weekends: this.createForm.weekends,
+                    totalSlots: totalSlots
+                });
+                
+                this.previewTotal = totalSlots;
+            } catch (error) {
+                console.error('Error calculating preview:', error);
+                this.previewTotal = 0;
+            }
+        },
+        parseTime(timeString) {
+            const [hours, minutes] = timeString.split(':').map(Number);
+            const date = new Date();
+            date.setHours(hours, minutes, 0, 0);
+            return date;
+        },
+        async submitCreateSlots() {
+            if (!this.createForm.selectedTurf || !this.createForm.startDate || 
+                !this.createForm.endDate || !this.createForm.startTime || 
+                !this.createForm.endTime || !this.createForm.slotDuration ||
+                (!this.createForm.weekdays && !this.createForm.weekends) ||
+                !this.createForm.slotOption) {
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Please fill in all required fields and select one option (Skip existing slots or Delete existing slots)', 'error');
+                }
+                return;
+            }
+            
+            this.creatingSlots = true;
+            this.createProgress = 0;
+            
+            try {
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                                 document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1] || '';
+                
+                // Simulate progress while waiting for API response
+                const progressInterval = setInterval(() => {
+                    if (this.createProgress < 90) {
+                        this.createProgress += 5;
+                    }
+                }, 100);
+                
+                const response = await fetch('/owner/api/create-slots/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify(this.createForm)
+                });
+                
+                // Stop progress simulation
+                clearInterval(progressInterval);
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Complete progress bar
+                    this.createProgress = 100;
+                    
+                    // Update stats
+                    if (data.stats) {
+                        this.totalSlots = data.stats.total_slots || 0;
+                        this.availableSlots = data.stats.available_slots || 0;
+                        this.bookedSlots = data.stats.booked_slots || 0;
+                        this.blockedSlots = data.stats.blocked_slots || 0;
+                    }
+                    
+                    // Show success notification
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.message || 'Slots created successfully!', 'success');
+                    }
+                    
+                    // Reload slots table to show newly created slots
+                    await this.loadSlotsTable();
+                    
+                    // Close modal after a short delay
+                    setTimeout(() => {
+                        this.closeCreateModal();
+                        this.createProgress = 0;
+                    }, 1000);
+                } else {
+                    // Stop progress and show error
+                    clearInterval(progressInterval);
+                    this.createProgress = 0;
+                    this.creatingSlots = false;
+                    
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.error || 'Failed to create slots', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Error creating slots:', error);
+                this.createProgress = 0;
+                this.creatingSlots = false;
+                
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('An error occurred while creating slots', 'error');
+                }
+            }
+        },
+        async loadSlotsTable() {
+            try {
+                const params = new URLSearchParams();
+                if (this.selectedUnit) params.append('unit', this.selectedUnit);
+                if (this.dateFrom) params.append('dateFrom', this.dateFrom);
+                if (this.dateTo) params.append('dateTo', this.dateTo);
+                if (this.statusFilter && this.statusFilter !== 'all') params.append('status', this.statusFilter);
+                
+                const url = '/owner/api/slots-list/' + (params.toString() ? '?' + params.toString() : '');
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.success && data.slots) {
+                    console.log('Loaded slots:', data.slots.length, 'Status filter:', this.statusFilter);
+                    this.updateSlotsTable(data.slots);
+                } else {
+                    console.error('Failed to load slots:', data);
+                }
+            } catch (error) {
+                console.error('Error loading slots table:', error);
+            }
+        },
+        updateSlotsTable(slots) {
+            const tbody = document.getElementById('slots-table-body');
+            if (!tbody) return;
+            
+            if (slots.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-2 sm:px-3 py-4 text-center text-xs sm:text-sm text-gray-500">No slots available. Data will be loaded dynamically.</td></tr>';
+                return;
+            }
+            
+            const self = this;
+            tbody.innerHTML = slots.map(slot => {
+                // Ensure status is properly handled
+                const rawStatus = slot.status || 'available';
+                const statusClass = self.getStatusClass(rawStatus);
+                // Capitalize first letter of status for display
+                const statusValue = rawStatus.toLowerCase();
+                const statusText = statusValue.charAt(0).toUpperCase() + statusValue.slice(1);
+                const turf = slot.turf || '-';
+                const unit = slot.unit || '-';
+                const date = slot.date || '-';
+                // Format time as "start_time - end_time"
+                const startTime = slot.time || '-';
+                const endTime = slot.end_time || '-';
+                const timeDisplay = (startTime !== '-' && endTime !== '-') ? startTime + ' - ' + endTime : startTime;
+                const price = slot.price || '-';
+                const slotId = slot.id || 0;
+                // Escape for HTML attributes
+                const startTimeEscaped = (startTime || '').replace(/"/g, '&quot;');
+                const endTimeEscaped = (endTime || '').replace(/"/g, '&quot;');
+                const priceEscaped = (price || '').replace(/"/g, '&quot;');
+                return '<tr class="hover:bg-gray-50 transition-colors duration-150">' +
+                    '<td class="px-2 sm:px-3 py-2 whitespace-nowrap text-xs sm:text-sm text-gray-900">' + turf + '</td>' +
+                    '<td class="px-2 sm:px-3 py-2 whitespace-nowrap text-xs sm:text-sm text-gray-900">' + unit + '</td>' +
+                    '<td class="px-2 sm:px-3 py-2 whitespace-nowrap text-xs sm:text-sm text-gray-900">' + date + '</td>' +
+                    '<td class="px-2 sm:px-3 py-2 whitespace-nowrap text-xs sm:text-sm text-gray-900">' + timeDisplay + '</td>' +
+                    '<td class="px-2 sm:px-3 py-2 whitespace-nowrap text-xs sm:text-sm text-gray-900">' + price + '</td>' +
+                    '<td class="px-2 sm:px-3 py-2 whitespace-nowrap">' +
+                    '<span class="px-2 py-1 text-xs font-medium rounded-full ' + statusClass + '">' + statusText + '</span>' +
+                    '</td>' +
+                    '<td class="px-2 sm:px-3 py-2 whitespace-nowrap text-center text-xs sm:text-sm">' +
+                    '<div class="flex items-center justify-center gap-1.5">' +
+                    '<button data-slot-id="' + slotId + '" data-slot-date="' + date + '" data-start-time="' + startTimeEscaped + '" data-end-time="' + endTimeEscaped + '" data-price="' + priceEscaped + '" class="edit-slot-btn px-2 py-1 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 hover:border-blue-300 transition-all duration-200 flex items-center gap-1" title="Edit">' +
+                    '<span class="material-icons text-sm leading-none">edit</span>' +
+                    '<span class="hidden sm:inline">Edit</span>' +
+                    '</button>' +
+                    '<button data-slot-id="' + slotId + '" data-slot-info="' + turf + ' - ' + unit + ' - ' + date + ' ' + timeDisplay + '" class="delete-slot-btn px-2 py-1 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-md hover:bg-red-100 hover:border-red-300 transition-all duration-200 flex items-center gap-1" title="Delete">' +
+                    '<span class="material-icons text-sm leading-none">delete</span>' +
+                    '<span class="hidden sm:inline">Delete</span>' +
+                    '</button>' +
+                    '</div>' +
+                    '</td>' +
+                    '</tr>';
+            }).join('');
+            
+            // Attach event listeners to edit buttons
+            tbody.querySelectorAll('.edit-slot-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const slotId = btn.getAttribute('data-slot-id');
+                    const slotDate = btn.getAttribute('data-slot-date');
+                    const startTime = btn.getAttribute('data-start-time');
+                    const endTime = btn.getAttribute('data-end-time');
+                    const price = btn.getAttribute('data-price');
+                    self.openEditModal(slotId, slotDate, startTime, endTime, price);
+                });
+            });
+            
+            // Attach event listeners to delete buttons
+            tbody.querySelectorAll('.delete-slot-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const slotId = btn.getAttribute('data-slot-id');
+                    const slotInfo = btn.getAttribute('data-slot-info');
+                    self.openDeleteModal(slotId, slotInfo);
+                });
+            });
+        },
+        getStatusClass(status) {
+            const classes = {
+                'available': 'bg-green-100 text-green-800',
+                'booked': 'bg-yellow-100 text-yellow-800',
+                'blocked': 'bg-red-100 text-red-800'
+            };
+            return classes[status?.toLowerCase()] || 'bg-gray-100 text-gray-800';
+        },
+        handleDeleteSlots() {
+            this.showDeleteSlotsModal = true;
+            this.deleteSlotsForm = {
+                startDate: '',
+                endDate: ''
+            };
+            this.deletingSlots = false;
+        },
+        closeDeleteSlotsModal() {
+            this.showDeleteSlotsModal = false;
+            this.deletingSlots = false;
+            this.deleteSlotsForm = {
+                startDate: '',
+                endDate: ''
+            };
+        },
+        async confirmDeleteSlots() {
+            if (!this.deleteSlotsForm.startDate || !this.deleteSlotsForm.endDate) {
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Please select both start date and end date', 'error');
+                }
+                return;
+            }
+            
+            // Validate date range
+            const startDate = new Date(this.deleteSlotsForm.startDate);
+            const endDate = new Date(this.deleteSlotsForm.endDate);
+            if (startDate > endDate) {
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Start date must be before or equal to end date', 'error');
+                }
+                return;
+            }
+            
+            this.deletingSlots = true;
+            
+            try {
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                                 document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1] || '';
+                
+                const response = await fetch('/owner/api/delete-slots-by-date-range/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        startDate: this.deleteSlotsForm.startDate,
+                        endDate: this.deleteSlotsForm.endDate
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.message || `Successfully deleted ${data.deleted_count || 0} slot(s)!`, 'success');
+                    }
+                    
+                    // Reload slots table and stats
+                    await this.loadSlotStats();
+                    await this.loadSlotsTable();
+                    
+                    // Close modal
+                    setTimeout(() => {
+                        this.closeDeleteSlotsModal();
+                    }, 1000);
+                } else {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.error || 'Failed to delete slots', 'error');
+                    }
+                    this.deletingSlots = false;
+                }
+            } catch (error) {
+                console.error('Error deleting slots:', error);
+                this.deletingSlots = false;
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('An error occurred while deleting slots', 'error');
+                }
+            }
+        },
+        openDeleteModal(slotId, slotInfo) {
+            this.deleteForm = {
+                slotId: slotId,
+                slotInfo: slotInfo || 'this slot'
+            };
+            this.showDeleteModal = true;
+        },
+        closeDeleteModal() {
+            this.showDeleteModal = false;
+            this.deletingSlot = false;
+            this.deleteForm = {
+                slotId: null,
+                slotInfo: ''
+            };
+        },
+        async confirmDeleteSlot() {
+            if (!this.deleteForm.slotId) {
+                return;
+            }
+            
+            this.deletingSlot = true;
+            
+            try {
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                                 document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1] || '';
+                
+                const response = await fetch('/owner/api/delete-slot/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        slotId: this.deleteForm.slotId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.message || 'Slot deleted successfully!', 'success');
+                    }
+                    
+                    // Reload slots table and stats
+                    await this.loadSlotStats();
+                    await this.loadSlotsTable();
+                    
+                    // Close modal
+                    setTimeout(() => {
+                        this.closeDeleteModal();
+                    }, 500);
+                } else {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.error || 'Failed to delete slot', 'error');
+                    }
+                    this.deletingSlot = false;
+                }
+            } catch (error) {
+                console.error('Error deleting slot:', error);
+                this.deletingSlot = false;
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('An error occurred while deleting slot', 'error');
+                }
+            }
+        },
+        handleEditSlots() {
+            this.showEditSlotsModal = true;
+            this.editSlotsForm = {
+                startDate: '',
+                endDate: '',
+                price: ''
+            };
+            this.editingSlots = false;
+        },
+        closeEditSlotsModal() {
+            this.showEditSlotsModal = false;
+            this.editingSlots = false;
+            this.editSlotsForm = {
+                startDate: '',
+                endDate: '',
+                price: ''
+            };
+        },
+        async confirmEditSlots() {
+            if (!this.editSlotsForm.startDate || !this.editSlotsForm.endDate || !this.editSlotsForm.price) {
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Please fill in all fields (start date, end date, and price)', 'error');
+                }
+                return;
+            }
+            
+            // Validate date range
+            const startDate = new Date(this.editSlotsForm.startDate);
+            const endDate = new Date(this.editSlotsForm.endDate);
+            if (startDate > endDate) {
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Start date must be before or equal to end date', 'error');
+                }
+                return;
+            }
+            
+            // Validate price
+            const price = parseFloat(this.editSlotsForm.price);
+            if (isNaN(price) || price < 0) {
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Please enter a valid price (must be a positive number)', 'error');
+                }
+                return;
+            }
+            
+            this.editingSlots = true;
+            
+            try {
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                                 document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1] || '';
+                
+                const response = await fetch('/owner/api/update-slots-by-date-range/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        startDate: this.editSlotsForm.startDate,
+                        endDate: this.editSlotsForm.endDate,
+                        price: price
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.message || `Successfully updated ${data.updated_count || 0} slot(s)!`, 'success');
+                    }
+                    
+                    // Reload slots table and stats
+                    await this.loadSlotStats();
+                    await this.loadSlotsTable();
+                    
+                    // Close modal
+                    setTimeout(() => {
+                        this.closeEditSlotsModal();
+                    }, 1000);
+                } else {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.error || 'Failed to update slots', 'error');
+                    }
+                    this.editingSlots = false;
+                }
+            } catch (error) {
+                console.error('Error updating slots:', error);
+                this.editingSlots = false;
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('An error occurred while updating slots', 'error');
+                }
+            }
+        },
+        handleBlockSlots() {
+            this.showBlockSlotsModal = true;
+            this.blockSlotsForm = {
+                startDate: '',
+                endDate: ''
+            };
+            this.blockingSlots = false;
+            this.unblockingSlots = false;
+        },
+        closeBlockSlotsModal() {
+            this.showBlockSlotsModal = false;
+            this.blockingSlots = false;
+            this.unblockingSlots = false;
+            this.blockSlotsForm = {
+                startDate: '',
+                endDate: ''
+            };
+        },
+        async confirmBlockSlots() {
+            if (!this.blockSlotsForm.startDate || !this.blockSlotsForm.endDate) {
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Please select both start date and end date', 'error');
+                }
+                return;
+            }
+            
+            // Validate date range
+            const startDate = new Date(this.blockSlotsForm.startDate);
+            const endDate = new Date(this.blockSlotsForm.endDate);
+            if (startDate > endDate) {
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Start date must be before or equal to end date', 'error');
+                }
+                return;
+            }
+            
+            this.blockingSlots = true;
+            
+            try {
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                                 document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1] || '';
+                
+                const response = await fetch('/owner/api/block-slots-by-date-range/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        startDate: this.blockSlotsForm.startDate,
+                        endDate: this.blockSlotsForm.endDate
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.message || `Successfully blocked ${data.blocked_count || 0} slot(s)!`, 'success');
+                    }
+                    
+                    // Small delay to ensure backend update is complete
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                    
+                    // Reset status filter to 'all' to show blocked slots
+                    this.statusFilter = 'all';
+                    
+                    // Reload slots table and stats
+                    await this.loadSlotStats();
+                    await this.loadSlotsTable();
+                    
+                    // Close modal
+                    setTimeout(() => {
+                        this.closeBlockSlotsModal();
+                    }, 1000);
+                } else {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.error || 'Failed to block slots', 'error');
+                    }
+                    this.blockingSlots = false;
+                }
+            } catch (error) {
+                console.error('Error blocking slots:', error);
+                this.blockingSlots = false;
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('An error occurred while blocking slots', 'error');
+                }
+            }
+        },
+        async confirmUnblockSlots() {
+            if (!this.blockSlotsForm.startDate || !this.blockSlotsForm.endDate) {
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Please select both start date and end date', 'error');
+                }
+                return;
+            }
+            
+            // Validate date range
+            const startDate = new Date(this.blockSlotsForm.startDate);
+            const endDate = new Date(this.blockSlotsForm.endDate);
+            if (startDate > endDate) {
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Start date must be before or equal to end date', 'error');
+                }
+                return;
+            }
+            
+            this.unblockingSlots = true;
+            
+            try {
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                                 document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1] || '';
+                
+                const response = await fetch('/owner/api/unblock-slots-by-date-range/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        startDate: this.blockSlotsForm.startDate,
+                        endDate: this.blockSlotsForm.endDate
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.message || `Successfully unblocked ${data.unblocked_count || 0} slot(s)!`, 'success');
+                    }
+                    
+                    // Small delay to ensure backend update is complete
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                    
+                    // Reset status filter to 'all' to show unblocked slots
+                    this.statusFilter = 'all';
+                    
+                    // Reload slots table and stats
+                    await this.loadSlotStats();
+                    await this.loadSlotsTable();
+                    
+                    // Close modal
+                    setTimeout(() => {
+                        this.closeBlockSlotsModal();
+                    }, 1000);
+                } else {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.error || 'Failed to unblock slots', 'error');
+                    }
+                    this.unblockingSlots = false;
+                }
+            } catch (error) {
+                console.error('Error unblocking slots:', error);
+                this.unblockingSlots = false;
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('An error occurred while unblocking slots', 'error');
+                }
+            }
+        },
+        openEditModal(slotId, slotDate, startTime, endTime, price) {
+            this.editForm = {
+                slotId: slotId,
+                slotDate: slotDate || '',
+                price: price ? price.replace('₹', '').replace(',', '').trim() : ''
+            };
+            this.editTimeError = '';
+            this.showEditModal = true;
+        },
+        closeEditModal() {
+            this.showEditModal = false;
+            this.editingSlot = false;
+            this.editTimeError = '';
+            this.editForm = {
+                slotId: null,
+                slotDate: '',
+                price: ''
+            };
+        },
+        async saveEditSlot() {
+            console.log('saveEditSlot called', {
+                slotId: this.editForm.slotId,
+                price: this.editForm.price
+            });
+            
+            if (!this.editForm.slotId || !this.editForm.price) {
+                console.log('Validation failed: missing fields');
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Please enter a price', 'error');
+                }
+                return;
+            }
+            
+            // Validate price is a number
+            const price = parseFloat(this.editForm.price);
+            if (isNaN(price) || price < 0) {
+                console.log('Validation failed: invalid price', this.editForm.price);
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('Please enter a valid price', 'error');
+                }
+                return;
+            }
+            
+            this.editingSlot = true;
+            console.log('Sending update request...');
+            
+            try {
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                                 document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1] || '';
+                
+                console.log('CSRF Token:', csrfToken ? 'Found' : 'Not found');
+                
+                const requestBody = {
+                    slotId: this.editForm.slotId,
+                    price: price
+                };
+                console.log('Request body:', requestBody);
+                
+                const response = await fetch('/owner/api/update-slot/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (data.success) {
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.message || 'Slot updated successfully!', 'success');
+                    }
+                    
+                    // Reload slots table
+                    await this.loadSlotsTable();
+                    
+                    // Close modal
+                    setTimeout(() => {
+                        this.closeEditModal();
+                    }, 500);
+                } else {
+                    console.error('Update failed:', data.error);
+                    if (typeof showNotification !== 'undefined') {
+                        showNotification(data.error || 'Failed to update slot', 'error');
+                    }
+                    this.editingSlot = false;
+                }
+            } catch (error) {
+                console.error('Error updating slot:', error);
+                this.editingSlot = false;
+                if (typeof showNotification !== 'undefined') {
+                    showNotification('An error occurred while updating slot', 'error');
+                }
+            }
+        },
+        applyFilters() {
+            this.loadSlotsTable();
+        },
+        resetFilters() {
+            // Reset filter values
+            this.selectedUnit = '';
+            this.dateFrom = '';
+            this.dateTo = '';
+            this.statusFilter = 'all';
+            
+            // Reload table with reset filters (showing all slots)
+            // Use setTimeout to ensure Alpine.js processes the value changes first
+            setTimeout(() => {
+                this.loadSlotsTable();
+            }, 50);
+        },
+        async onTurfChange() {
+            // When turf changes in create form, load units for that turf
+            if (this.createForm.selectedTurf) {
+                await this.loadUnits(this.createForm.selectedTurf);
+                // Restart refresh interval when turf changes
+                this.setupUnitsRefresh();
+            } else {
+                this.units = [];
+                this.clearUnitsRefresh();
+            }
+            this.createForm.selectedUnit = ''; // Reset unit selection
+            this.calculatePreview();
+        },
+        
+        // Reload units when modal is opened or when focus returns to the page
+        async refreshUnits() {
+            if (this.createForm.selectedTurf) {
+                await this.loadUnits(this.createForm.selectedTurf);
+            }
+        },
+        async deleteExpiredSlots() {
+            try {
+                const response = await fetch('/owner/api/delete-expired-slots/');
+                const data = await response.json();
+                if (data.success && data.deleted_count > 0) {
+                    console.log(`Deleted ${data.deleted_count} expired slot(s)`);
+                    // Reload slots table and stats
+                    await this.loadSlotStats();
+                    await this.loadSlotsTable();
+                }
+            } catch (error) {
+                console.error('Error deleting expired slots:', error);
+            }
+        },
+        async init() {
+            console.log('Initializing slots management...');
+            // Delete expired slots on page load
+            await this.deleteExpiredSlots();
+            this.loadSlotStats();
+            await this.loadTurfs();
+            await this.loadUnits(); // Load all units for filter section
+            await this.loadSlotsTable(); // Load slots table on page load
+            console.log('Initialization complete. Turfs:', this.turfs.length, 'Filter Units:', this.filterUnits.length);
+            
+            // Set up periodic cleanup (every 5 minutes)
+            setInterval(() => {
+                this.deleteExpiredSlots();
+            }, 5 * 60 * 1000); // 5 minutes in milliseconds
+        }
+    }));
+});
+</script>
+<div 
+    x-data="slotsManagement"
+    class="min-h-full bg-gray-50">
+    <!-- Dark Heading Section with Pink-Blue Gradient -->
+    <section class="bg-gray-900 py-3 md:py-4 px-3 md:px-4">
+        <div class="max-w-7xl mx-auto">
+            <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-pink-500 to-blue-500 bg-clip-text text-transparent font-momo text-center">
+                Slots Management
+            </h1>
+        </div>
+    </section>
+
+    <!-- Stats Cards Section -->
+    <div class="px-2 sm:px-3 lg:px-4 py-2 sm:py-3">
+        <div class="max-w-7xl mx-auto">
+            <!-- Four Cards Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+                <!-- Total Slots Card -->
+                <div class="bg-white rounded-lg shadow-sm p-2 sm:p-3 border border-gray-200 hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="p-1.5 sm:p-2 bg-blue-100 rounded-lg">
+                            <span class="material-icons text-blue-600 text-lg sm:text-xl">schedule</span>
+                        </div>
+                    </div>
+                    <h3 class="text-gray-600 text-xs font-medium mb-1">Total Slots</h3>
+                    <p class="text-xl sm:text-2xl font-bold text-gray-900" x-text="totalSlots">{{ slot_stats.total_slots }}</p>
+                </div>
+
+                <!-- Available Slots Card -->
+                <div class="bg-white rounded-lg shadow-sm p-2 sm:p-3 border border-gray-200 hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="p-1.5 sm:p-2 bg-green-100 rounded-lg">
+                            <span class="material-icons text-green-600 text-lg sm:text-xl">check_circle</span>
+                        </div>
+                    </div>
+                    <h3 class="text-gray-600 text-xs font-medium mb-1">Available Slots</h3>
+                    <p class="text-xl sm:text-2xl font-bold text-gray-900" x-text="availableSlots">{{ slot_stats.available_slots }}</p>
+                </div>
+
+                <!-- Booked Slots Card -->
+                <div class="bg-white rounded-lg shadow-sm p-2 sm:p-3 border border-gray-200 hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="p-1.5 sm:p-2 bg-yellow-100 rounded-lg">
+                            <span class="material-icons text-yellow-600 text-lg sm:text-xl">event</span>
+                        </div>
+                    </div>
+                    <h3 class="text-gray-600 text-xs font-medium mb-1">Booked Slots</h3>
+                    <p class="text-xl sm:text-2xl font-bold text-gray-900" x-text="bookedSlots">{{ slot_stats.booked_slots }}</p>
+                </div>
+
+                <!-- Blocked Slots Card -->
+                <div class="bg-white rounded-lg shadow-sm p-2 sm:p-3 border border-gray-200 hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="p-1.5 sm:p-2 bg-red-100 rounded-lg">
+                            <span class="material-icons text-red-600 text-lg sm:text-xl">block</span>
+                        </div>
+                    </div>
+                    <h3 class="text-gray-600 text-xs font-medium mb-1">Blocked Slots</h3>
+                    <p class="text-xl sm:text-2xl font-bold text-gray-900" x-text="blockedSlots">{{ slot_stats.blocked_slots }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons Section -->
+    <div class="px-2 sm:px-3 lg:px-4 py-2 sm:py-3">
+        <div class="max-w-7xl mx-auto">
+            <div class="bg-white rounded-lg shadow-sm p-2 sm:p-3 border border-gray-200">
+                <h2 class="text-sm sm:text-base font-semibold text-gray-800 mb-2">Slot Actions</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <!-- Create Slots Button -->
+                    <button 
+                        @click="handleCreateSlots()"
+                        class="relative flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition-colors duration-200 shadow-sm hover:shadow text-xs sm:text-sm overflow-hidden">
+                        <span class="absolute inset-0 border-2 border-blue-400 rounded-md animate-pulse"></span>
+                        <span class="relative z-10 flex items-center gap-1.5">
+                            <span class="material-icons text-sm">add</span>
+                            <span>Create Slots</span>
+                        </span>
+                    </button>
+
+                    <!-- Delete Slots Button -->
+                    <button 
+                        @click="handleDeleteSlots()"
+                        class="relative flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md font-medium transition-colors duration-200 shadow-sm hover:shadow text-xs sm:text-sm overflow-hidden">
+                        <span class="absolute inset-0 border-2 border-red-400 rounded-md animate-pulse"></span>
+                        <span class="relative z-10 flex items-center gap-1.5">
+                            <span class="material-icons text-sm">delete</span>
+                            <span>Delete Slots</span>
+                        </span>
+                    </button>
+
+                    <!-- Edit Slots Button -->
+                    <button 
+                        @click="handleEditSlots()"
+                        class="relative flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 bg-yellow-300 hover:bg-yellow-400 text-gray-800 rounded-md font-medium transition-colors duration-200 shadow-sm hover:shadow text-xs sm:text-sm overflow-hidden">
+                        <span class="absolute inset-0 border-2 border-yellow-200 rounded-md animate-pulse"></span>
+                        <span class="relative z-10 flex items-center gap-1.5">
+                            <span class="material-icons text-sm">edit</span>
+                            <span>Edit Slots</span>
+                        </span>
+                    </button>
+
+                    <!-- Block/Unblock Slots Button -->
+                    <button 
+                        @click="handleBlockSlots()"
+                        class="relative flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-md font-medium transition-colors duration-200 shadow-sm hover:shadow text-xs sm:text-sm overflow-hidden">
+                        <span class="absolute inset-0 border-2 border-orange-400 rounded-md animate-pulse"></span>
+                        <span class="relative z-10 flex items-center gap-1.5">
+                            <span class="material-icons text-sm">block</span>
+                            <span>Block/Unblock Slots</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="px-2 sm:px-3 lg:px-4 py-2 sm:py-3">
+        <div class="max-w-7xl mx-auto">
+            <div class="bg-white rounded-lg shadow-sm p-2 sm:p-3 border border-gray-200">
+                <h2 class="text-sm sm:text-base font-semibold text-gray-800 mb-2">Filters</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
+                    <!-- Units Dropdown -->
+                    <div class="sm:col-span-1">
+                        <label for="unit-select" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Unit</label>
+                        <select 
+                            id="unit-select"
+                            x-model="selectedUnit"
+                            @change="applyFilters()"
+                            class="w-full px-2 sm:px-3 py-1.5 sm:py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm bg-white">
+                            <option value="">Select Unit</option>
+                            <template x-for="unit in filterUnits" :key="unit.id">
+                                <option :value="unit.id" x-text="unit.name + ' - ' + unit.turf_name"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <!-- Date From -->
+                    <div class="sm:col-span-1">
+                        <label for="date-from" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Date From</label>
+                        <input 
+                            type="date"
+                            id="date-from"
+                            x-model="dateFrom"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm">
+                    </div>
+
+                    <!-- Date To -->
+                    <div class="sm:col-span-1">
+                        <label for="date-to" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Date To</label>
+                        <input 
+                            type="date"
+                            id="date-to"
+                            x-model="dateTo"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm">
+                    </div>
+
+                    <!-- Status Dropdown -->
+                    <div class="sm:col-span-1">
+                        <label for="status-select" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <select 
+                            id="status-select"
+                            x-model="statusFilter"
+                            class="w-full px-2 sm:px-3 py-1.5 sm:py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm bg-white">
+                            <option value="all">All</option>
+                            <option value="available">Available</option>
+                            <option value="booked">Booked</option>
+                            <option value="blocked">Blocked</option>
+                        </select>
+                    </div>
+
+                    <!-- Filter Actions -->
+                    <div class="sm:col-span-1 flex items-end gap-2">
+                        <button 
+                            @click="applyFilters()"
+                            class="flex-1 px-2 sm:px-3 py-1.5 sm:py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition-colors duration-200 shadow-sm hover:shadow text-xs sm:text-sm">
+                            Apply
+                        </button>
+                        <button 
+                            @click="resetFilters()"
+                            class="flex-1 px-2 sm:px-3 py-1.5 sm:py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-md font-medium transition-colors duration-200 shadow-sm hover:shadow text-xs sm:text-sm">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slots Table Section -->
+    <div class="px-2 sm:px-3 lg:px-4 py-2 sm:py-3">
+        <div class="max-w-7xl mx-auto">
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                <div class="p-2 sm:p-3 border-b border-gray-200">
+                    <h2 class="text-sm sm:text-base font-semibold text-gray-800">Slots</h2>
+                </div>
+                <!-- Table Container - Responsive -->
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-2 sm:px-3 py-2 text-left text-xs sm:text-sm font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">Turf</th>
+                                <th class="px-2 sm:px-3 py-2 text-left text-xs sm:text-sm font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">Unit</th>
+                                <th class="px-2 sm:px-3 py-2 text-left text-xs sm:text-sm font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">Date</th>
+                                <th class="px-2 sm:px-3 py-2 text-left text-xs sm:text-sm font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">Time</th>
+                                <th class="px-2 sm:px-3 py-2 text-left text-xs sm:text-sm font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">Price</th>
+                                <th class="px-2 sm:px-3 py-2 text-left text-xs sm:text-sm font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">Status</th>
+                                <th class="px-2 sm:px-3 py-2 text-center text-xs sm:text-sm font-semibold text-gray-700 uppercase tracking-wider whitespace-nowrap">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200" id="slots-table-body">
+                            <tr>
+                                <td colspan="7" class="px-2 sm:px-3 py-4 text-center text-xs sm:text-sm text-gray-500">
+                                    No slots available. Data will be loaded dynamically.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Slots Modal -->
+    <div 
+        x-show="showCreateModal"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        @click.away="!creatingSlots && closeCreateModal()"
+        class="fixed top-14 md:top-16 left-0 right-0 bottom-0 bg-black bg-opacity-50 z-[100] flex items-start justify-center pt-2 sm:pt-3 px-2 sm:px-4 pb-2 sm:pb-4"
+        style="display: none;">
+        <div 
+            @click.stop
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 transform scale-95"
+            x-transition:enter-end="opacity-100 transform scale-100"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100 transform scale-100"
+            x-transition:leave-end="opacity-0 transform scale-95"
+            class="bg-white rounded-lg shadow-xl w-full max-w-xl max-h-[85vh] overflow-y-auto mt-2">
+            <!-- Modal Header -->
+            <div class="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex items-center justify-between z-10">
+                <h3 class="text-base sm:text-lg font-semibold text-gray-900">Create Slots</h3>
+                <button 
+                    @click="closeCreateModal()"
+                    class="text-gray-400 hover:text-gray-600 transition-colors"
+                    :disabled="creatingSlots">
+                    <span class="material-icons text-lg">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-3 space-y-2.5">
+                <!-- Select Turfs -->
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Select Turfs <span class="text-red-500">*</span></label>
+                    <select 
+                        x-model="createForm.selectedTurf"
+                        @change="onTurfChange()"
+                        :disabled="creatingSlots"
+                        class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm bg-white">
+                        <option value="">Select Turf</option>
+                        <template x-for="turf in turfs" :key="turf.id">
+                            <option :value="turf.id" x-text="turf.name"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <!-- Select Units (Optional) -->
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Select Units <span class="text-gray-500 text-xs">(Optional)</span></label>
+                    <div class="relative">
+                        <select 
+                            x-model="createForm.selectedUnit"
+                            @change="calculatePreview()"
+                            @focus="refreshUnits()"
+                            :disabled="creatingSlots"
+                            class="w-full px-2 py-1.5 pr-8 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm bg-white disabled:bg-gray-50 disabled:cursor-not-allowed"
+                            :class="!createForm.selectedTurf ? 'bg-gray-50 cursor-not-allowed opacity-60' : 'bg-white'">
+                            <option value="">All Units</option>
+                            <template x-for="unit in units" :key="unit.id">
+                                <option :value="unit.id" x-text="unit.name"></option>
+                            </template>
+                        </select>
+                        <button 
+                            type="button"
+                            @click="refreshUnits()"
+                            :disabled="!createForm.selectedTurf || creatingSlots"
+                            class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 disabled:text-gray-300 disabled:cursor-not-allowed transition-colors"
+                            title="Refresh Units">
+                            <span class="material-icons text-sm">refresh</span>
+                        </button>
+                    </div>
+                    <p class="mt-0.5 text-xs text-gray-500" x-show="!createForm.selectedTurf">Select a turf first to enable units selection</p>
+                    <p class="mt-0.5 text-xs text-gray-500" x-show="createForm.selectedTurf">Click refresh icon to update units list</p>
+                </div>
+
+                <!-- Date Range -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Start Date <span class="text-red-500">*</span></label>
+                        <input 
+                            type="date"
+                            x-model="createForm.startDate"
+                            @change="calculatePreview()"
+                            :disabled="creatingSlots"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">End Date <span class="text-red-500">*</span></label>
+                        <input 
+                            type="date"
+                            x-model="createForm.endDate"
+                            @change="calculatePreview()"
+                            :disabled="creatingSlots"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm">
+                    </div>
+                </div>
+
+                <!-- Time Range -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="relative">
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Start Time (24hr) <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input 
+                                type="text"
+                                :value="createForm.startTime || '00:00'"
+                                @click="openTimePicker('start')"
+                                @change="calculatePreview()"
+                                readonly
+                                :disabled="creatingSlots"
+                                class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm cursor-pointer bg-white"
+                                style="font-variant-numeric: tabular-nums;">
+                            <span class="material-icons absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none">access_time</span>
+                        </div>
+                        <!-- Custom Time Picker for Start Time -->
+                        <div 
+                            x-show="timePicker.showStart"
+                            @click.away="closeTimePicker()"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 scale-95"
+                            x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-95"
+                            class="absolute z-[110] mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-3"
+                            style="display: none; min-width: 200px;">
+                            <div class="flex gap-2">
+                                <!-- Hours Column -->
+                                <div class="flex-1">
+                                    <div class="text-xs font-semibold text-gray-700 mb-1 text-center">Hour</div>
+                                    <div class="border border-gray-200 rounded-md overflow-hidden max-h-48 overflow-y-auto" id="start-hour-scroll">
+                                        <template x-for="hour in getHours()" :key="hour">
+                                            <div 
+                                                @click="timePicker.startHour = hour"
+                                                :data-hour-start="hour"
+                                                :class="timePicker.startHour === hour ? 'bg-blue-500 text-white' : 'bg-white text-gray-700 hover:bg-gray-100'"
+                                                class="px-3 py-1.5 text-center text-sm cursor-pointer transition-colors"
+                                                x-text="hour">
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                                <!-- Minutes Column -->
+                                <div class="flex-1">
+                                    <div class="text-xs font-semibold text-gray-700 mb-1 text-center">Minute</div>
+                                    <div class="border border-gray-200 rounded-md overflow-hidden max-h-48 overflow-y-auto" id="start-minute-scroll">
+                                        <template x-for="minute in getMinutes()" :key="minute">
+                                            <div 
+                                                @click="timePicker.startMinute = minute"
+                                                :data-minute-start="minute"
+                                                :class="timePicker.startMinute === minute ? 'bg-blue-500 text-white' : 'bg-white text-gray-700 hover:bg-gray-100'"
+                                                class="px-3 py-1.5 text-center text-sm cursor-pointer transition-colors"
+                                                x-text="minute">
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex gap-2 mt-3">
+                                <button 
+                                    @click="closeTimePicker()"
+                                    class="flex-1 px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors">
+                                    Cancel
+                                </button>
+                                <button 
+                                    @click="selectTime('start')"
+                                    class="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors">
+                                    Select
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">End Time (24hr) <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input 
+                                type="text"
+                                :value="createForm.endTime || '00:00'"
+                                @click="openTimePicker('end')"
+                                @change="calculatePreview()"
+                                readonly
+                                :disabled="creatingSlots"
+                                class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm cursor-pointer bg-white"
+                                style="font-variant-numeric: tabular-nums;">
+                            <span class="material-icons absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm pointer-events-none">access_time</span>
+                        </div>
+                        <!-- Custom Time Picker for End Time -->
+                        <div 
+                            x-show="timePicker.showEnd"
+                            @click.away="closeTimePicker()"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 scale-95"
+                            x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-95"
+                            class="absolute z-[110] mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-3"
+                            style="display: none; min-width: 200px;">
+                            <div class="flex gap-2">
+                                <!-- Hours Column -->
+                                <div class="flex-1">
+                                    <div class="text-xs font-semibold text-gray-700 mb-1 text-center">Hour</div>
+                                    <div class="border border-gray-200 rounded-md overflow-hidden max-h-48 overflow-y-auto" id="end-hour-scroll">
+                                        <template x-for="hour in getHours()" :key="hour">
+                                            <div 
+                                                @click="timePicker.endHour = hour"
+                                                :data-hour-end="hour"
+                                                :class="timePicker.endHour === hour ? 'bg-blue-500 text-white' : 'bg-white text-gray-700 hover:bg-gray-100'"
+                                                class="px-3 py-1.5 text-center text-sm cursor-pointer transition-colors"
+                                                x-text="hour">
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                                <!-- Minutes Column -->
+                                <div class="flex-1">
+                                    <div class="text-xs font-semibold text-gray-700 mb-1 text-center">Minute</div>
+                                    <div class="border border-gray-200 rounded-md overflow-hidden max-h-48 overflow-y-auto" id="end-minute-scroll">
+                                        <template x-for="minute in getMinutes()" :key="minute">
+                                            <div 
+                                                @click="timePicker.endMinute = minute"
+                                                :data-minute-end="minute"
+                                                :class="timePicker.endMinute === minute ? 'bg-blue-500 text-white' : 'bg-white text-gray-700 hover:bg-gray-100'"
+                                                class="px-3 py-1.5 text-center text-sm cursor-pointer transition-colors"
+                                                x-text="minute">
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex gap-2 mt-3">
+                                <button 
+                                    @click="closeTimePicker()"
+                                    class="flex-1 px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors">
+                                    Cancel
+                                </button>
+                                <button 
+                                    @click="selectTime('end')"
+                                    class="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors">
+                                    Select
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-0.5">Format: 00:00 to 23:59 (24-hour format)</p>
+
+                <!-- Slot Duration -->
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Slot Duration (hours) <span class="text-red-500">*</span></label>
+                    <input 
+                        type="number"
+                        x-model.number="createForm.slotDuration"
+                        @input="calculatePreview()"
+                        min="0.5"
+                        step="0.5"
+                        :disabled="creatingSlots"
+                        class="w-full px-2 sm:px-3 py-1.5 sm:py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm"
+                        placeholder="e.g., 1, 1.5, 2">
+                </div>
+
+                <!-- Days of Week -->
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Days of Week <span class="text-red-500">*</span></label>
+                    <div class="space-y-1.5">
+                        <label class="flex items-center">
+                            <input 
+                                type="checkbox"
+                                x-model="createForm.weekdays"
+                                @change="calculatePreview()"
+                                :disabled="creatingSlots"
+                                class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                            <span class="ml-2 text-xs sm:text-sm text-gray-700">Weekdays (Mon-Fri)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input 
+                                type="checkbox"
+                                x-model="createForm.weekends"
+                                @change="calculatePreview()"
+                                :disabled="creatingSlots"
+                                class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                            <span class="ml-2 text-xs sm:text-sm text-gray-700">Weekends (Sat-Sun)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pricing Mode -->
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Pricing Mode <span class="text-red-500">*</span></label>
+                    <select 
+                        x-model="createForm.pricingMode"
+                        :disabled="creatingSlots"
+                        class="w-full px-2 sm:px-3 py-1.5 sm:py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm bg-white">
+                        <option value="auto">Auto Pricing</option>
+                        <option value="my">My Pricing</option>
+                    </select>
+                    <p class="mt-0.5 text-xs text-gray-500">To use My Pricing, first add pricing in Pricing Management.</p>
+                </div>
+
+                <!-- Options (Mutually Exclusive - Must Select One) -->
+                <div class="space-y-1.5">
+                    <label class="flex items-center">
+                        <input 
+                            type="radio"
+                            name="slotOption"
+                            x-model="createForm.slotOption"
+                            value="skip"
+                            :disabled="creatingSlots"
+                            class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                        <span class="ml-2 text-xs sm:text-sm text-gray-700">Skip existing slots</span>
+                    </label>
+                    <label class="flex items-center">
+                        <input 
+                            type="radio"
+                            name="slotOption"
+                            x-model="createForm.slotOption"
+                            value="delete"
+                            :disabled="creatingSlots"
+                            class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                        <span class="ml-2 text-xs sm:text-sm text-gray-700">Create all new by deleting existing slots</span>
+                    </label>
+                </div>
+
+                <!-- Preview Section -->
+                <div class="bg-blue-50 border border-blue-200 rounded-md p-2">
+                    <h4 class="text-xs font-semibold text-blue-900 mb-1.5">Preview</h4>
+                    <div class="space-y-1 text-xs text-blue-800">
+                        <p x-show="createForm.startDate && createForm.endDate">
+                            <span class="font-medium">Date Range:</span> 
+                            <span x-text="createForm.startDate"></span> to <span x-text="createForm.endDate"></span>
+                        </p>
+                        <p>
+                            <span class="font-medium">Total slots that will be created:</span> 
+                            <span class="font-bold text-blue-900" x-text="previewTotal">0</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Progress Bar (shown during creation) -->
+                <div x-show="creatingSlots" class="space-y-2" style="display: none;">
+                    <div class="flex items-center justify-between text-xs sm:text-sm text-gray-700">
+                        <span>Creating slots...</span>
+                        <span x-text="createProgress + '%'">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                            class="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                            :style="'width: ' + createProgress + '%'">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="sticky bottom-0 bg-gray-50 border-t border-gray-200 px-3 py-2 flex items-center justify-end gap-2">
+                <button 
+                    @click="closeCreateModal()"
+                    :disabled="creatingSlots"
+                    class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Cancel
+                </button>
+                <button 
+                    @click="submitCreateSlots()"
+                    :disabled="creatingSlots || previewTotal === 0"
+                    class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span x-show="!creatingSlots">Create Slots</span>
+                    <span x-show="creatingSlots" style="display: none;">Creating...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Slot Modal -->
+    <div 
+        x-show="showEditModal"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed top-14 md:top-16 left-0 right-0 bottom-0 bg-black bg-opacity-50 z-[100] flex items-start justify-center pt-2 sm:pt-3 overflow-y-auto"
+        style="display: none;"
+        @click.away="closeEditModal()">
+        <div 
+            @click.stop
+            class="bg-white rounded-lg shadow-xl w-full max-w-md mx-2 sm:mx-4 mt-2 max-h-[90vh] overflow-y-auto">
+            <!-- Modal Header -->
+            <div class="sticky top-0 bg-white border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between z-10">
+                <h3 class="text-sm sm:text-base font-semibold text-gray-900">Edit Slot</h3>
+                <button 
+                    @click="closeEditModal()"
+                    :disabled="editingSlot"
+                    class="text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span class="material-icons text-lg">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-3 sm:p-4 space-y-3 sm:space-y-4">
+                <!-- Price -->
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Price (₹) <span class="text-red-500">*</span></label>
+                    <input 
+                        type="number"
+                        x-model.number="editForm.price"
+                        :disabled="editingSlot"
+                        min="0"
+                        step="0.01"
+                        class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm"
+                        placeholder="0.00">
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="sticky bottom-0 bg-gray-50 border-t border-gray-200 px-3 py-2 flex items-center justify-end gap-2">
+                <button 
+                    @click="closeEditModal()"
+                    :disabled="editingSlot"
+                    class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Cancel
+                </button>
+                <button 
+                    type="button"
+                    @click.prevent="saveEditSlot()"
+                    :disabled="editingSlot || !editForm.price"
+                    class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span x-show="!editingSlot">Save</span>
+                    <span x-show="editingSlot" style="display: none;">Saving...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Slots by Date Range Modal -->
+    <div 
+        x-show="showEditSlotsModal"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed top-14 md:top-16 left-0 right-0 bottom-0 bg-black bg-opacity-50 z-[100] flex items-start justify-center pt-2 sm:pt-3 overflow-y-auto"
+        style="display: none;"
+        @click.away="!editingSlots && closeEditSlotsModal()">
+        <div 
+            @click.stop
+            class="bg-white rounded-lg shadow-xl w-full max-w-md mx-2 sm:mx-4 mt-2">
+            <!-- Modal Header -->
+            <div class="border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-semibold text-gray-900">Edit Slots by Date Range</h3>
+                <button 
+                    @click="closeEditSlotsModal()"
+                    :disabled="editingSlots"
+                    class="text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span class="material-icons text-lg">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-3 sm:p-4 space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <span class="material-icons text-blue-600 text-xl">edit</span>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-sm sm:text-base font-medium text-gray-900 mb-1">Update Slots</h4>
+                        <p class="text-xs sm:text-sm text-gray-600 mb-2">
+                            Select a date range and enter a new price. All slots within the selected date range will be updated with the new price.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Date Range Inputs -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Start Date <span class="text-red-500">*</span></label>
+                        <input 
+                            type="date"
+                            x-model="editSlotsForm.startDate"
+                            :disabled="editingSlots"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">End Date <span class="text-red-500">*</span></label>
+                        <input 
+                            type="date"
+                            x-model="editSlotsForm.endDate"
+                            :disabled="editingSlots"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Price (₹) <span class="text-red-500">*</span></label>
+                        <input 
+                            type="number"
+                            x-model.number="editSlotsForm.price"
+                            :disabled="editingSlots"
+                            min="0"
+                            step="0.01"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm"
+                            placeholder="0.00">
+                        <p class="mt-1 text-xs text-gray-500">All slots in the selected date range will be updated with this price.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="border-t border-gray-200 px-3 py-2 flex items-center justify-end gap-2">
+                <button 
+                    @click="closeEditSlotsModal()"
+                    :disabled="editingSlots"
+                    class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Cancel
+                </button>
+                <button 
+                    @click="confirmEditSlots()"
+                    :disabled="editingSlots || !editSlotsForm.startDate || !editSlotsForm.endDate || !editSlotsForm.price"
+                    class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span x-show="!editingSlots">Save Changes</span>
+                    <span x-show="editingSlots" style="display: none;">Updating...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Block Slots by Date Range Modal -->
+    <div 
+        x-show="showBlockSlotsModal"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed top-14 md:top-16 left-0 right-0 bottom-0 bg-black bg-opacity-50 z-[100] flex items-start justify-center pt-2 sm:pt-3 overflow-y-auto"
+        style="display: none;"
+        @click.away="!blockingSlots && !unblockingSlots && closeBlockSlotsModal()">
+        <div 
+            @click.stop
+            class="bg-white rounded-lg shadow-xl w-full max-w-md mx-2 sm:mx-4 mt-2">
+            <!-- Modal Header -->
+            <div class="border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-semibold text-gray-900">Block/Unblock Slots by Date Range</h3>
+                <button 
+                    @click="closeBlockSlotsModal()"
+                    :disabled="blockingSlots || unblockingSlots"
+                    class="text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span class="material-icons text-lg">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-3 sm:p-4 space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0">
+                        <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                            <span class="material-icons text-orange-600 text-xl">block</span>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-sm sm:text-base font-medium text-gray-900 mb-1">Block or Unblock Slots</h4>
+                        <p class="text-xs sm:text-sm text-gray-600 mb-2">
+                            Select a date range and choose to block or unblock slots within that range.
+                        </p>
+                        <p class="text-xs sm:text-sm text-gray-600 mb-2">
+                            <span class="font-medium">Block:</span> Only available slots will be blocked. Already booked slots will remain unchanged.
+                        </p>
+                        <p class="text-xs sm:text-sm text-gray-600 mb-2">
+                            <span class="font-medium">Unblock:</span> Only blocked slots will be unblocked and become available for booking.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Date Range Inputs -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Start Date <span class="text-red-500">*</span></label>
+                        <input 
+                            type="date"
+                            x-model="blockSlotsForm.startDate"
+                            :disabled="blockingSlots || unblockingSlots"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">End Date <span class="text-red-500">*</span></label>
+                        <input 
+                            type="date"
+                            x-model="blockSlotsForm.endDate"
+                            :disabled="blockingSlots || unblockingSlots"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-xs sm:text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="border-t border-gray-200 px-3 py-2 flex items-center justify-between gap-2">
+                <button 
+                    @click="closeBlockSlotsModal()"
+                    :disabled="blockingSlots || unblockingSlots"
+                    class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Cancel
+                </button>
+                <div class="flex gap-2">
+                    <button 
+                        @click="confirmUnblockSlots()"
+                        :disabled="blockingSlots || unblockingSlots || !blockSlotsForm.startDate || !blockSlotsForm.endDate"
+                        class="px-3 py-1.5 text-xs font-medium text-white bg-green-600 rounded-md hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span x-show="!unblockingSlots">Unblock Slots</span>
+                        <span x-show="unblockingSlots" style="display: none;">Unblocking...</span>
+                    </button>
+                    <button 
+                        @click="confirmBlockSlots()"
+                        :disabled="blockingSlots || unblockingSlots || !blockSlotsForm.startDate || !blockSlotsForm.endDate"
+                        class="px-3 py-1.5 text-xs font-medium text-white bg-orange-600 rounded-md hover:bg-orange-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span x-show="!blockingSlots">Block Slots</span>
+                        <span x-show="blockingSlots" style="display: none;">Blocking...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Slot Confirmation Modal -->
+    <div 
+        x-show="showDeleteModal"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed top-14 md:top-16 left-0 right-0 bottom-0 bg-black bg-opacity-50 z-[100] flex items-start justify-center pt-2 sm:pt-3 overflow-y-auto"
+        style="display: none;"
+        @click.away="closeDeleteModal()">
+        <div 
+            @click.stop
+            class="bg-white rounded-lg shadow-xl w-full max-w-md mx-2 sm:mx-4 mt-2">
+            <!-- Modal Header -->
+            <div class="border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-semibold text-gray-900">Confirm Delete</h3>
+                <button 
+                    @click="closeDeleteModal()"
+                    :disabled="deletingSlot"
+                    class="text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span class="material-icons text-lg">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-3 sm:p-4">
+                <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0">
+                        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                            <span class="material-icons text-red-600 text-xl">warning</span>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-sm sm:text-base font-medium text-gray-900 mb-1">Delete Slot?</h4>
+                        <p class="text-xs sm:text-sm text-gray-600 mb-2">
+                            Are you sure you want to delete <span class="font-medium" x-text="deleteForm.slotInfo || 'this slot'"></span>?
+                        </p>
+                        <p class="text-xs sm:text-sm font-medium text-red-600">
+                            This action is irreversible.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="border-t border-gray-200 px-3 py-2 flex items-center justify-end gap-2">
+                <button 
+                    @click="closeDeleteModal()"
+                    :disabled="deletingSlot"
+                    class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Back
+                </button>
+                <button 
+                    @click="confirmDeleteSlot()"
+                    :disabled="deletingSlot"
+                    class="px-3 py-1.5 text-xs font-medium text-white bg-red-600 rounded-md hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span x-show="!deletingSlot">Delete</span>
+                    <span x-show="deletingSlot" style="display: none;">Deleting...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Slots by Date Range Modal -->
+    <div 
+        x-show="showDeleteSlotsModal"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed top-14 md:top-16 left-0 right-0 bottom-0 bg-black bg-opacity-50 z-[100] flex items-start justify-center pt-2 sm:pt-3 overflow-y-auto"
+        style="display: none;"
+        @click.away="!deletingSlots && closeDeleteSlotsModal()">
+        <div 
+            @click.stop
+            class="bg-white rounded-lg shadow-xl w-full max-w-md mx-2 sm:mx-4 mt-2">
+            <!-- Modal Header -->
+            <div class="border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-semibold text-gray-900">Delete Slots by Date Range</h3>
+                <button 
+                    @click="closeDeleteSlotsModal()"
+                    :disabled="deletingSlots"
+                    class="text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span class="material-icons text-lg">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-3 sm:p-4 space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="flex-shrink-0">
+                        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                            <span class="material-icons text-red-600 text-xl">warning</span>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-sm sm:text-base font-medium text-gray-900 mb-1">Delete Slots?</h4>
+                        <p class="text-xs sm:text-sm text-gray-600 mb-2">
+                            Select a date range to delete all slots within that range. This action is irreversible.
+                        </p>
+                        <p class="text-xs sm:text-sm font-medium text-red-600">
+                            All slots in the selected date range will be permanently deleted.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Date Range Inputs -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Start Date <span class="text-red-500">*</span></label>
+                        <input 
+                            type="date"
+                            x-model="deleteSlotsForm.startDate"
+                            :disabled="deletingSlots"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">End Date <span class="text-red-500">*</span></label>
+                        <input 
+                            type="date"
+                            x-model="deleteSlotsForm.endDate"
+                            :disabled="deletingSlots"
+                            class="w-full px-2 py-1.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-xs sm:text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="border-t border-gray-200 px-3 py-2 flex items-center justify-end gap-2">
+                <button 
+                    @click="closeDeleteSlotsModal()"
+                    :disabled="deletingSlots"
+                    class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Cancel
+                </button>
+                <button 
+                    @click="confirmDeleteSlots()"
+                    :disabled="deletingSlots || !deleteSlotsForm.startDate || !deleteSlotsForm.endDate"
+                    class="px-3 py-1.5 text-xs font-medium text-white bg-red-600 rounded-md hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span x-show="!deletingSlots">Delete Slots</span>
+                    <span x-show="deletingSlots" style="display: none;">Deleting...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
