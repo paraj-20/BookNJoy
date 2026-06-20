@@ -374,6 +374,7 @@ def admin_approve_owner_request(request, request_id):
             zip_code=owner_request.pincode,
             country=owner_request.country,
             is_active=True,
+            is_default=True,  # First turf from owner form is default
         )
         
         # Create default Unit for the turf
